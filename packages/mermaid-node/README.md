@@ -30,7 +30,7 @@
 - 🪟 **Transparent Canvas Background**: Defaults to `transparent: true` matching client-side output for seamless blending onto document pages.
 - 📝 **Sequence Diagram Auto-Normalization**: Automatically fixes multi-word actor names in sequence diagrams to ensure they render reliably.
 - 🌈 **15+ Built-In Themes**: Includes `zinc-light`, `github-light`, `tokyo-night`, `dracula`, `nord`, and custom two-color/enriched palettes.
-- 💾 **Persistent Caching**: Caches diagram SVGs using `@m2d/core/cache` to eliminate repeated computation across requests.
+- 💾 **Persistent Caching**: Caches diagram SVGs using `@m2d/cache` to eliminate repeated computation across requests.
 
 > 💡 **Looking for browser / client-side Mermaid rendering?** Use [`@m2d/mermaid`](https://npmjs.com/package/@m2d/mermaid) powered by official `mermaid.js`.
 

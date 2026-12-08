@@ -3,12 +3,12 @@ title: Caching Architecture
 description: Multi-tiered caching engine with timestamped TTL and lock-free concurrency.
 ---
 
-# Caching Architecture (`@m2d/core/cache`)
+# Caching Architecture (`@m2d/cache`)
 
-`@m2d/core` includes a persistent, multi-tiered caching engine designed for document generation pipelines. It is accessible via the subpath import:
+`@m2d/cache` provides a persistent, multi-tiered caching engine designed for document generation pipelines:
 
 ```typescript
-import { createPersistentCache, simpleCleanup } from "@m2d/core/cache";
+import { createPersistentCache, simpleCleanup } from "@m2d/cache";
 ```
 
 ---
@@ -43,7 +43,7 @@ Records are timestamped upon creation and purged periodically via `simpleCleanup
 
 ## Consumer Validation via `shouldCache`
 
-`@m2d/core` maintains strict domain independence. The core cache engine does not inspect the contents of stored objects. Instead, consumer plugins decide whether a generated result is valid to persist using the `shouldCache` predicate:
+`@m2d/cache` maintains strict domain independence. The cache engine does not inspect the contents of stored objects. Instead, consumer plugins decide whether a generated result is valid to persist using the `shouldCache` predicate:
 
 ```typescript
 const cache = createPersistentCache({

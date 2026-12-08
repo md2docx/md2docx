@@ -28,15 +28,13 @@ export async function GET(
 }
 
 /**
- * On-demand generation for OG images:
- * Pre-generate only critical root entry points at build time, generating others when requested.
+ * Full SSG for OG images:
+ * Pre-generates all documentation OG images at build time (zero ISR writes).
  */
-export function generateStaticParams() {
-  const defaultPages = source
-    .getPages()
-    .filter((p) => p.slugs.length === 0 || p.slugs[0] === "overview");
+export const dynamicParams = false;
 
-  return defaultPages.map((page) => ({
+export function generateStaticParams() {
+  return source.getPages().map((page) => ({
     lang: page.locale,
     slug: getPageImage(page).segments,
   }));

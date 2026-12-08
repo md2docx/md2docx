@@ -97,22 +97,15 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 }
 
 /**
- * ISR (Incremental Static Regeneration):
- * - Build top-level entry paths at build time.
- * - Generate documentation pages on-demand when visited, and cache them statically.
+ * Full SSG at build time:
+ * - Pre-render all documentation pages in generateStaticParams.
+ * - Reject unknown slugs with a static 404 (zero on-demand ISR writes).
  */
-export const dynamicParams = true;
+export const dynamicParams = false;
 export const revalidate = false;
 
 export async function generateStaticParams() {
-  return [
-    { slug: [] },
-    { slug: ["overview"] },
-    { slug: ["getting-started"] },
-    ...PKG_MAX_VERSION.map((pkg) => ({
-      slug: [pkg.dir],
-    })),
-  ];
+  return source.generateParams();
 }
 
 export async function generateMetadata(

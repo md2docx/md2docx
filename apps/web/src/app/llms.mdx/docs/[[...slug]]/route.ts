@@ -28,9 +28,16 @@ export async function GET(
 }
 
 /**
- * On-demand generation for LLM documentation endpoints:
- * Pre-generates only critical entry points at build time, generating others when requested.
+ * Full SSG for LLM documentation endpoints:
+ * Pre-generates all documentation markdown endpoints at build time (zero ISR writes).
  */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return [{ slug: ["overview.mdx"] }, { slug: ["getting-started.mdx"] }];
+  return source.getPages().map((page) => {
+    if (page.slugs.length === 0) return { slug: [] };
+    const slug = [...page.slugs];
+    slug[slug.length - 1] = `${slug[slug.length - 1]}.mdx`;
+    return { slug };
+  });
 }

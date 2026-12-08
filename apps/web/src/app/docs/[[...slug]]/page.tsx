@@ -105,7 +105,13 @@ export const dynamicParams = false;
 export const revalidate = false;
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  return [
+    { slug: [] },
+    ...PKG_MAX_VERSION.map((pkg) => ({
+      slug: [pkg.dir],
+    })),
+    ...source.generateParams(),
+  ];
 }
 
 export async function generateMetadata(
@@ -113,7 +119,16 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);
-  if (!page) notFound();
+  if (!page) {
+    if (
+      !params.slug?.length ||
+      params.slug[0] === DEFAULT_PKG_DIR ||
+      (params.slug?.length === 1 && params.slug[0] !== "overview")
+    ) {
+      return {};
+    }
+    notFound();
+  }
 
   return {
     title: page.data.title,

@@ -6,9 +6,6 @@ on:
     paths:
       - "apps/web/**"
       - ".github/workflows/deploy-web.yml"
-  workflow_run:
-    workflows: ["Release"]
-    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -38,6 +35,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build Workspace Packages
+        run: |
+          pnpm turbo telemetry disable
+          pnpm build
+        env:
+          TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+          TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
@@ -59,11 +64,4 @@ jobs:
           curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
-            --data '{"purge_everything":true}'
-
-      - name: Sync Personal Fork (Optional)
-        if: env.FORK_SYNC_TOKEN != ''
-        env:
-          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
-        run: |
-          git push "https://x-access-token:${FORK_SYNC_TOKEN}@github.com/mayank1513/md2docx.git" HEAD:main
+            --data '{"hosts":["md2docx.mayankchaudhari.com"]}'

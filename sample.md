@@ -214,6 +214,16 @@ export async function compileEnterpriseDocumentWithLongConfigurationPipeline(mar
 export const createDistributedEnterpriseDocumentPipelineConfig = (workspaceId: string, environment: "production" | "staging", concurrencyLimit = 4) => ({ workspaceId, environment, concurrencyLimit, telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events", retryPolicy: { maxAttempts: 5, backoffMs: 250 } });
 ```
 
+### Git Diff (With Line Numbers & Row Shading)
+
+```diff showLineNumbers
+--- a/src/compiler.ts
++++ b/src/compiler.ts
+@@ -12,4 +12,4 @@
+-export const compile = (md: string) => toParagraph(md);
++export const compile = (md: string) => toDocx(md, { autoLayout: { enabled: true } });
+```
+
 ### Python
 
 ```python

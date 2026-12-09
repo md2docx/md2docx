@@ -667,3 +667,35 @@ export const applyAutoLayout = <TNode extends RootContent>(
 
   tree.children = nextChildren;
 };
+
+/**
+ * Creates a concurrency limiter that bounds the number of simultaneously
+ * executing async tasks.
+ *
+ * @param concurrency - Maximum number of concurrent tasks (values < 1 are clamped to 1).
+ * @returns A wrapper function that schedules an async task within the concurrency limit.
+ */
+export const createConcurrencyLimiter = (concurrency: number) => {
+  const limit = Math.max(1, Math.floor(concurrency));
+  let active = 0;
+  const queue: Array<() => void> = [];
+
+  const next = () => {
+    active--;
+    const run = queue.shift();
+    if (run) run();
+  };
+
+  return <T>(fn: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const execute = () => {
+        active++;
+        Promise.resolve().then(fn).then(resolve, reject).finally(next);
+      };
+      if (active < limit) {
+        execute();
+      } else {
+        queue.push(execute);
+      }
+    });
+};

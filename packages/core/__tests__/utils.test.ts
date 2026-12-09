@@ -4,6 +4,7 @@ import type { Paragraph, Root } from "mdast";
 import { describe, it } from "vitest";
 import {
   applyAutoLayout,
+  createConcurrencyLimiter,
   getSectionPrintableWidth,
   mergeOptions,
   resolveAutoLayout,
@@ -297,5 +298,45 @@ describe("applyAutoLayout", () => {
     expect(
       (tree.children[1] as any).data?.properties?.page?.size?.orientation,
     ).toBe("landscape");
+  });
+});
+
+describe.concurrent("createConcurrencyLimiter", () => {
+  it("bounds simultaneous in-flight tasks to the configured concurrency", async ({
+    expect,
+  }) => {
+    const limit = createConcurrencyLimiter(2);
+    let active = 0;
+    let maxActive = 0;
+
+    const results = await Promise.all(
+      [1, 2, 3, 4, 5].map((n) =>
+        limit(async () => {
+          active++;
+          maxActive = Math.max(maxActive, active);
+          await new Promise((r) => setTimeout(r, 10));
+          active--;
+          return n * 2;
+        }),
+      ),
+    );
+
+    expect(results).toEqual([2, 4, 6, 8, 10]);
+    expect(maxActive).toBeLessThanOrEqual(2);
+    expect(active).toBe(0);
+  });
+
+  it("releases the slot when a task rejects or throws synchronously", async ({
+    expect,
+  }) => {
+    const limit = createConcurrencyLimiter(1);
+    await expect(
+      limit(() => {
+        throw new Error("sync boom");
+      }),
+    ).rejects.toThrow("sync boom");
+
+    const ok = await limit(async () => "recovered");
+    expect(ok).toBe("recovered");
   });
 });

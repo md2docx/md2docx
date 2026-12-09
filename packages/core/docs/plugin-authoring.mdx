@@ -86,3 +86,5 @@ flowchart TD
    Import `warnOnce` from `@m2d/core/utils` to avoid flooding the developer's console when encountering recurring unsupported patterns.
 3. **Resilient Error Modes**:
    Never allow an unexpected error to crash the `toDocx` conversion. Provide configurable error strategies (`"warn" | "throw" | "silent"`) and render visible warning badges in Word.
+4. **Bound Concurrent Async Work**:
+   Use `createConcurrencyLimiter(limit)` from `@m2d/core/utils` when your `preprocess` hook schedules heavy async tasks (such as diagram rendering or remote fetches) so large documents don't overwhelm the event loop.

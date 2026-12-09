@@ -6,7 +6,7 @@ import { wasmImagePlugin } from "@m2d/image-wasm";
 import { md2docx } from "@m2d/md2docx";
 import { type Mdast2DocxPluginProps, remarkDocx } from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
-import type { Root } from "mdast";
+import type { Parent, Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
   clearInMemoryCache,
@@ -23,6 +23,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import type { DocxWorkerRequest, DocxWorkerResponse } from "./docx.worker";
 import type { CodeEngine, ImageEngine, PluginId, TargetId } from "./types";
 
 export type DemoAutoLayoutOptions = NonNullable<
@@ -39,9 +40,108 @@ export interface GenerateDocxOptions {
   imageEngine?: ImageEngine;
   autoLayout?: DemoAutoLayoutOptions;
   enableIdbCache?: boolean;
+  /** Offload CPU-heavy AST compilation and DOCX packing to a Web Worker. @default true */
+  useWorker?: boolean;
   title?: string;
   creator?: string;
 }
+
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+let docxWorker: Worker | null = null;
+let workerDisabled = false;
+let nextWorkerReqId = 1;
+const pendingWorkerRequests = new Map<
+  number,
+  { resolve: (buf: ArrayBuffer) => void; reject: (err: Error) => void }
+>();
+
+const getDocxWorker = (): Worker | null => {
+  if (workerDisabled || typeof Worker === "undefined") return null;
+  if (!docxWorker) {
+    try {
+      docxWorker = new Worker(new URL("./docx.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      docxWorker.onmessage = (event: MessageEvent<DocxWorkerResponse>) => {
+        const res = event.data;
+        const pending = pendingWorkerRequests.get(res.id);
+        if (!pending) return;
+        pendingWorkerRequests.delete(res.id);
+        if ("error" in res) {
+          pending.reject(new Error(res.error));
+        } else {
+          pending.resolve(res.buffer);
+        }
+      };
+      docxWorker.onerror = (err) => {
+        workerDisabled = true;
+        docxWorker = null;
+        for (const [id, pending] of pendingWorkerRequests.entries()) {
+          pendingWorkerRequests.delete(id);
+          pending.reject(new Error(err.message || "DOCX Web Worker failed"));
+        }
+      };
+    } catch {
+      workerDisabled = true;
+      return null;
+    }
+  }
+  return docxWorker;
+};
+
+const runInDocxWorker = (
+  req: Omit<DocxWorkerRequest, "id">,
+  transfer: Transferable[] = [],
+): Promise<ArrayBuffer> => {
+  const worker = getDocxWorker();
+  if (!worker) {
+    return Promise.reject(new Error("Web Worker unavailable"));
+  }
+  const id = nextWorkerReqId++;
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    pendingWorkerRequests.set(id, { resolve, reject });
+    worker.postMessage({ ...req, id } satisfies DocxWorkerRequest, transfer);
+  });
+};
+
+const collectDefinitions = (
+  node: Parent | Root,
+  defs: Record<string, string> = {},
+): Record<string, string> => {
+  for (const child of node.children ?? []) {
+    if (child.type === "definition") {
+      defs[child.identifier.toUpperCase()] = child.url;
+    } else if ("children" in child && Array.isArray(child.children)) {
+      collectDefinitions(child as Parent, defs);
+    }
+  }
+  return defs;
+};
+
+const collectImageBuffers = (
+  node: Parent | Root,
+  buffers: Set<ArrayBuffer> = new Set(),
+): Transferable[] => {
+  for (const child of node.children ?? []) {
+    if (child.type === "image" || (child.type as string) === "svg") {
+      const data = (child as { data?: { data?: unknown } }).data?.data;
+      if (data instanceof ArrayBuffer) {
+        buffers.add(data);
+      } else if (
+        ArrayBuffer.isView(data) &&
+        data.buffer instanceof ArrayBuffer
+      ) {
+        buffers.add(data.buffer);
+      }
+    }
+    if ("children" in child && Array.isArray(child.children)) {
+      collectImageBuffers(child as Parent, buffers);
+    }
+  }
+  return Array.from(buffers);
+};
 
 let cachedShikiPromise: ReturnType<typeof createCodeShikiPlugin> | null = null;
 /**
@@ -166,6 +266,7 @@ export const generateDocxBlob = async ({
   imageEngine = "worker",
   autoLayout,
   enableIdbCache = true,
+  useWorker = true,
   title = "Md2Docx Document",
   creator,
 }: GenerateDocxOptions): Promise<Blob> => {
@@ -179,6 +280,99 @@ export const generateDocxBlob = async ({
       : {};
 
   try {
+    if (useWorker && typeof Worker !== "undefined" && !workerDisabled) {
+      try {
+        const needsDomPreprocess =
+          enabledPlugins?.html !== false ||
+          enabledPlugins?.mermaid !== false ||
+          (enabledPlugins?.image !== false && imageEngine !== "wasm");
+
+        if (!needsDomPreprocess) {
+          const buffer = await runInDocxWorker({
+            mode: "markdown",
+            markdown,
+            docxProps,
+            enabledPlugins,
+            coverPage,
+            infoBox,
+            codeEngine,
+            imageEngine,
+            autoLayout,
+            enableIdbCache,
+          });
+          return new Blob([buffer], { type: DOCX_MIME });
+        }
+
+        // Run only DOM-dependent preprocessing (HTML, Mermaid, Canvas image rasterization) on the main thread,
+        // then transfer the resolved AST + image ArrayBuffers to the Worker for compilation & ZIP packing.
+        const processor = unified()
+          .use(remarkParse)
+          .use(remarkGfm)
+          .use(remarkMath)
+          .use(remarkFrontmatter)
+          .use(remarkSection);
+        const ast = processor.runSync(processor.parse(markdown)) as Root;
+        const definitions = collectDefinitions(ast);
+
+        const domPlugins = [];
+        if (enabledPlugins?.html !== false) domPlugins.push(htmlPlugin());
+        if (enabledPlugins?.mermaid !== false) {
+          domPlugins.push(
+            mermaidPlugin({
+              ...(imageEngine === "wasm"
+                ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
+                : {}),
+              ...cacheModeOverride,
+            }),
+          );
+        }
+        if (enabledPlugins?.image !== false) {
+          domPlugins.push(
+            imageEngine === "wasm"
+              ? wasmImagePlugin({
+                  ...(autoLayout ? { layout: autoLayout } : {}),
+                  ...cacheModeOverride,
+                })
+              : imagePlugin({
+                  useWorker: imageEngine !== "main",
+                  ...(autoLayout ? { layout: autoLayout } : {}),
+                  ...cacheModeOverride,
+                }),
+          );
+        }
+
+        for (const plugin of domPlugins) {
+          // biome-ignore lint/suspicious/noExplicitAny: plugin preprocess compatibility
+          await (plugin as any).preprocess?.(
+            ast,
+            definitions,
+            docxProps,
+            autoLayout,
+          );
+        }
+
+        const transfer = collectImageBuffers(ast);
+        const buffer = await runInDocxWorker(
+          {
+            mode: "ast",
+            ast,
+            docxProps,
+            enabledPlugins,
+            coverPage,
+            infoBox,
+            codeEngine,
+            imageEngine,
+            autoLayout,
+            enableIdbCache,
+          },
+          transfer,
+        );
+        return new Blob([buffer], { type: DOCX_MIME });
+      } catch {
+        // Fall back to main-thread compilation if Worker execution fails
+      }
+    }
+
     if (target === "md2docx" || target === "remark-docx") {
       const pluginProps: Mdast2DocxPluginProps = {};
       if (enabledPlugins?.frontmatter === false) {

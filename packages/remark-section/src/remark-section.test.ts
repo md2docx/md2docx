@@ -351,4 +351,77 @@ describe("@m2d/remark-section", () => {
     expect(errors.some((e) => e.includes("Invalid section type"))).toBe(true);
     expect(built.properties?.page?.margin?.top).toBe(360);
   });
+
+  it("supports end fence meta and end: true to revert to default sectionProps", async () => {
+    const md = [
+      "Intro",
+      "",
+      "~~~layout",
+      "orientation: landscape",
+      "~~~",
+      "",
+      "Wide",
+      "",
+      "~~~layout end",
+      "~~~",
+      "",
+      "Back to default",
+      "",
+      "~~~section",
+      "end: true",
+      "~~~",
+      "",
+      "Still default",
+    ].join("\n");
+
+    const tree = await transformMd(md);
+    expect(tree.children).toHaveLength(4);
+
+    const endSec = tree.children[2] as { data?: ISectionProps };
+    expect(endSec.data).toBeUndefined();
+
+    const endKeySec = tree.children[3] as { data?: ISectionProps };
+    expect(endKeySec.data).toBeUndefined();
+  });
+
+  it("supports reset fence meta and reset: true to break header/footer inheritance", async () => {
+    const md = [
+      "~~~layout",
+      'header: "Appendix"',
+      'footer: "Confidential"',
+      "~~~",
+      "",
+      "Custom section",
+      "",
+      "~~~layout reset",
+      "~~~",
+      "",
+      "Clean section",
+      "",
+      "~~~section",
+      "reset: true",
+      "type: continuous",
+      'header: "New Chapter"',
+      "~~~",
+      "",
+      "New chapter body",
+    ].join("\n");
+
+    const tree = await transformMd(md);
+    expect(tree.children).toHaveLength(3);
+
+    const resetSec = tree.children[1] as { data?: ISectionProps };
+    expect(resetSec.data).toEqual({
+      headerAst: false,
+      footerAst: false,
+    });
+
+    const resetWithHeaderSec = tree.children[2] as { data?: ISectionProps };
+    expect(resetWithHeaderSec.data?.headerAst).toBeDefined();
+    expect(resetWithHeaderSec.data?.headerAst).not.toBe(false);
+    expect(resetWithHeaderSec.data?.footerAst).toBe(false);
+    expect(resetWithHeaderSec.data?.properties?.type).toBe(
+      SectionType.CONTINUOUS,
+    );
+  });
 });

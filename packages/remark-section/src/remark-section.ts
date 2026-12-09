@@ -452,12 +452,37 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
           allowedLangs.has(node.lang.toLowerCase())
         ) {
           flushSection();
+          const metaTokens = new Set(
+            (node.meta ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean),
+          );
           const rawConfig = parseSectionConfig(
             node.value,
             options?.parser,
             options?.onError,
           );
-          currentData = buildSectionProps(rawConfig, parseMd, options?.onError);
+          const isReset =
+            metaTokens.has("reset") ||
+            resolveBooleanOption(rawConfig.reset, "reset", options?.onError) ===
+              true;
+          const isEnd =
+            !isReset &&
+            (metaTokens.has("end") ||
+              resolveBooleanOption(rawConfig.end, "end", options?.onError) ===
+                true);
+
+          const built = buildSectionProps(rawConfig, parseMd, options?.onError);
+
+          if (isReset) {
+            currentData = {
+              ...built,
+              ...(built.headerAst === undefined ? { headerAst: false } : {}),
+              ...(built.footerAst === undefined ? { footerAst: false } : {}),
+            };
+          } else if (isEnd) {
+            currentData = Object.keys(built).length > 0 ? built : undefined;
+          } else {
+            currentData = built;
+          }
           hasStartedSection = true;
         } else if (node.type === "section") {
           flushSection();

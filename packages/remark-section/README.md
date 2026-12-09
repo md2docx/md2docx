@@ -74,11 +74,10 @@ footer: false
 
 Wide tables or Mermaid diagrams go here.
 
-~~~section
-orientation: portrait
+~~~layout reset
 ~~~
 
-Back to portrait.
+Back to default portrait layout (without inheriting the Appendix header).
 `;
 
 const processor = unified().use(remarkParse).use(remarkSection);

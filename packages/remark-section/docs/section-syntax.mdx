@@ -63,7 +63,32 @@ processor.use(remarkSection, {
 | `header` / `footer` | `string \| false` | Markdown string compiled to `headerAst` / `footerAst`. Word inherits the previous section's header/footer when omitted; pass `false` to explicitly suppress it. |
 | `useTitle` | `boolean` | Overrides `ISectionProps.useTitle` for this section. |
 | `trimInnerSpaces` | `boolean` | Overrides `ISectionProps.trimInnerSpaces` for this section. |
+| `end` | `boolean` | Reverts to the document's default `sectionProps` (can also be passed as `~~~section end` / `~~~layout end`). |
+| `reset` | `boolean` | Breaks Word header/footer inheritance (`headerAst: false`, `footerAst: false` unless overridden) and applies default `sectionProps` (can also be passed as `~~~section reset` / `~~~layout reset`). |
 
-> **Note on Suppressing Headers & Footers:** Because Word (`.docx`) sections inherit headers and footers from the preceding section by default, omitting `header` or `footer` keeps the previous section's header/footer. To turn off a header or footer on a specific section, you **must** explicitly set `header: false` or `footer: false`.
+---
+
+## Ending or Resetting a Section
+
+Because `~~~section` / `~~~layout` fences act as section boundaries, use `end` or `reset` to return to document defaults after a custom section:
+
+- **`end`** (`~~~layout end` or `end: true`): Applies the document's default `sectionProps` (e.g. reverts `orientation`, `pageSize`, and `margin` back to root defaults).
+- **`reset`** (`~~~layout reset` or `reset: true`): Explicitly breaks Word's section-to-section header/footer inheritance (`headerAst: false`, `footerAst: false` unless overridden in the same block) and applies default `sectionProps`.
+
+```markdown
+~~~layout
+orientation: landscape
+header: "Appendix — Wide Diagram"
+~~~
+
+Wide content here.
+
+~~~layout reset
+~~~
+
+Back to default layout with no inherited Appendix header.
+```
+
+> **Note on Suppressing Headers & Footers:** Because Word (`.docx`) sections inherit headers and footers from the preceding section by default, omitting `header` or `footer` keeps the previous section's header/footer. Use `~~~layout reset` (or set `header: false` / `footer: false`) when you want to stop inheriting a custom header or footer.
 >
 > **Empty & Consecutive Sections:** Consecutive `~~~section` / `~~~layout` fences preserve empty `SectionNode`s so explicit DOCX section breaks and header/footer boundaries are never silently dropped.

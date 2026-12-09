@@ -289,6 +289,31 @@ const createEmptyLineRun = (
     ...(lineBreak ? { break: 1 } : {}),
   });
 
+const buildMultilineRuns = (
+  codeLines: CodeLine[],
+  theme: ICodeTheme,
+  fontFamily: string,
+  fontSize: number,
+  tabSize: number,
+): TextRun[] => {
+  const children: TextRun[] = [];
+  codeLines.forEach((line, lineIndex) => {
+    const lineRuns = createRunsForLine(
+      line,
+      theme,
+      fontFamily,
+      fontSize,
+      tabSize,
+      lineIndex > 0,
+    );
+    if (lineRuns.length === 0) {
+      lineRuns.push(createEmptyLineRun(fontFamily, fontSize, lineIndex > 0));
+    }
+    children.push(...lineRuns);
+  });
+  return children;
+};
+
 const createCodeParagraph = (
   children: TextRun[],
   paraProps: Record<string, unknown>,
@@ -363,20 +388,17 @@ export const codePlugin: CodePluginFactory = (
         autoLayout as AutoLayoutOptions<Code> | undefined,
       );
 
-      // Apply font scaling (and opt-in autoRotate/autoResize) when global/plugin autoLayout is enabled
-      if (globalOrPluginLayout?.enabled) {
-        const codeLayout: AutoLayoutOptions<Code> = {
-          ...globalOrPluginLayout,
-          autoRotate: options.layout?.autoRotate ?? false,
-          autoResize: options.layout?.autoResize ?? false,
-        };
+      const applyLayoutPass = (
+        matchAutoRotate: boolean,
+        layoutConfig: AutoLayoutOptions<Code>,
+      ) => {
         applyAutoLayout<Code>(
           tree,
           (node) => {
             if (node.type !== "code") return undefined;
             const { lineNumbers, gutterStart, autoRotate } =
               resolveCodeBlockOptions(node, mergedOptions);
-            if (autoRotate) return undefined;
+            if (autoRotate !== matchAutoRotate) return undefined;
             const { fontSize } = resolveNodeStyling(
               node,
               mergedOptions,
@@ -394,7 +416,7 @@ export const codePlugin: CodePluginFactory = (
               ),
             };
           },
-          codeLayout,
+          layoutConfig,
           undefined,
           (codeNode, scale) => {
             if (Number.isFinite(scale) && scale > 0 && scale < 1) {
@@ -402,48 +424,26 @@ export const codePlugin: CodePluginFactory = (
             }
           },
         );
+      };
+
+      // Apply font scaling (and opt-in autoRotate/autoResize) when global/plugin autoLayout is enabled
+      if (globalOrPluginLayout?.enabled) {
+        applyLayoutPass(false, {
+          ...globalOrPluginLayout,
+          autoRotate: options.layout?.autoRotate ?? false,
+          autoResize: options.layout?.autoResize ?? false,
+        });
       }
 
       // Handle per-block `autoRotate` meta opt-in even when global autoRotate is false
-      applyAutoLayout<Code>(
-        tree,
-        (node) => {
-          if (node.type !== "code") return undefined;
-          const { lineNumbers, gutterStart, autoRotate } =
-            resolveCodeBlockOptions(node, mergedOptions);
-          if (!autoRotate) return undefined;
-          const { fontSize } = resolveNodeStyling(
-            node,
-            mergedOptions,
-            options.customThemes,
-          );
-          return {
-            node,
-            metrics: measureCodeWidthTwips(
-              node,
-              fontSize,
-              mergedOptions.tabSize,
-              lineNumbers,
-              gutterStart,
-              options.gutterWidthPercent,
-            ),
-          };
+      applyLayoutPass(true, {
+        enabled: true,
+        autoScaleFont: globalOrPluginLayout?.autoScaleFont ?? {
+          minScale: 0.7,
         },
-        {
-          enabled: true,
-          autoScaleFont: globalOrPluginLayout?.autoScaleFont ?? {
-            minScale: 0.7,
-          },
-          autoRotate: true,
-          autoResize: options.layout?.autoResize ?? false,
-        },
-        undefined,
-        (codeNode, scale) => {
-          if (Number.isFinite(scale) && scale > 0 && scale < 1) {
-            autoFontScales.set(codeNode, scale);
-          }
-        },
-      );
+        autoRotate: true,
+        autoResize: options.layout?.autoResize ?? false,
+      });
     },
 
     block: (node, paraProps) => {
@@ -478,24 +478,13 @@ export const codePlugin: CodePluginFactory = (
       );
 
       if (!lineNumbers && blockType === "paragraph") {
-        const children: TextRun[] = [];
-        codeLines.forEach((line, lineIndex) => {
-          const lineRuns = createRunsForLine(
-            line,
-            theme,
-            fontFamily,
-            fontSize,
-            tabSize,
-            lineIndex > 0,
-          );
-          if (lineRuns.length === 0) {
-            lineRuns.push(
-              createEmptyLineRun(fontFamily, fontSize, lineIndex > 0),
-            );
-          }
-          children.push(...lineRuns);
-        });
-
+        const children = buildMultilineRuns(
+          codeLines,
+          theme,
+          fontFamily,
+          fontSize,
+          tabSize,
+        );
         return [createCodeParagraph(children, paraProps, bgHex, borderHex)];
       }
 
@@ -504,23 +493,13 @@ export const codePlugin: CodePluginFactory = (
         codeLines.some((l) => l.diffType === "add" || l.diffType === "delete");
 
       if (!lineNumbers && !hasDiffLines) {
-        const children: TextRun[] = [];
-        codeLines.forEach((line, lineIndex) => {
-          const lineRuns = createRunsForLine(
-            line,
-            theme,
-            fontFamily,
-            fontSize,
-            tabSize,
-            lineIndex > 0,
-          );
-          if (lineRuns.length === 0) {
-            lineRuns.push(
-              createEmptyLineRun(fontFamily, fontSize, lineIndex > 0),
-            );
-          }
-          children.push(...lineRuns);
-        });
+        const children = buildMultilineRuns(
+          codeLines,
+          theme,
+          fontFamily,
+          fontSize,
+          tabSize,
+        );
 
         return [
           new Table({

@@ -195,6 +195,19 @@ export async function convertMarkdown(md: string): Promise<Blob> {
 }
 ```
 
+### TypeScript (With Line Numbers & Long-Line Wrapping, start line number at 10)
+
+```typescript showLineNumbers start=10
+import { toDocx } from "@m2d/core";
+import { codePlugin } from "@m2d/code";
+
+export async function compileEnterpriseDocumentWithLongConfigurationPipeline(markdownInput: string, customDocumentTitle: string): Promise<Blob> {
+  const configurationSummary = { engine: "mdast2docx-universal-compiler", theme: "github-light", lineNumbers: true, preserveWhitespace: true, autoLayout: { enabled: true, autoScaleFont: { minScale: 0.7 } } };
+  console.log("Compiling document with extended configuration pipeline:", customDocumentTitle, configurationSummary.engine, configurationSummary.theme);
+  return await toDocx(markdownInput, { plugins: [codePlugin({ lineNumbers: true, theme: "github-light" })], outputType: "blob" });
+}
+```
+
 ### Python
 
 ```python

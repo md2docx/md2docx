@@ -1,5 +1,5 @@
 import { toDocx } from "@m2d/core";
-import { Paragraph, TextRun } from "docx";
+import { Paragraph, Table, TextRun } from "docx";
 import type { Code, InlineCode, Root } from "mdast";
 import { describe, expect, test } from "vitest";
 import {
@@ -254,10 +254,10 @@ def calculate(value: int) -> bool:
 
       expect(codeNode.type).toBe("");
       expect(result?.length).toBe(1);
-      expect(result?.[0]).toBeInstanceOf(Paragraph);
+      expect(result?.[0]).toBeInstanceOf(Table);
     });
 
-    test("renders Paragraph with code block border and runs", () => {
+    test("renders 2-column Table with gutter line numbers when lineNumbers is true", () => {
       const plugin = codePlugin({ lineNumbers: true });
       const codeNode: Code = {
         type: "code",
@@ -273,12 +273,12 @@ def calculate(value: int) -> bool:
       );
 
       expect(result?.length).toBe(1);
-      const para = result?.[0] as Paragraph;
-      expect(para).toBeInstanceOf(Paragraph);
+      const table = result?.[0] as Table;
+      expect(table).toBeInstanceOf(Table);
     });
 
-    test("respects meta override and renders paragraph", () => {
-      const plugin = codePlugin();
+    test("respects meta override showLineNumbers and renders table", () => {
+      const plugin = codePlugin({ blockType: "paragraph" });
       const codeNode: Code = {
         type: "code",
         lang: "python",
@@ -294,7 +294,7 @@ def calculate(value: int) -> bool:
       );
 
       expect(result?.length).toBe(1);
-      expect(result?.[0]).toBeInstanceOf(Paragraph);
+      expect(result?.[0]).toBeInstanceOf(Table);
     });
 
     test("renders paragraph when blockType is paragraph and lineNumbers is false", () => {
@@ -377,7 +377,7 @@ def calculate(value: int) -> bool:
       );
 
       expect(result?.length).toBe(1);
-      expect(result?.[0]).toBeInstanceOf(Paragraph);
+      expect(result?.[0]).toBeInstanceOf(Table);
     });
 
     test("coalesces consecutive runs sharing identical styling to reduce OpenXML bloat", () => {
@@ -660,7 +660,7 @@ def calculate(value: int) -> bool:
         () => [],
       );
 
-      expect(result?.[0]).toBeInstanceOf(Paragraph);
+      expect(result?.[0]).toBeInstanceOf(Table);
     });
 
     test("falls back to default github-light theme for unknown theme names", () => {
@@ -684,7 +684,7 @@ def calculate(value: int) -> bool:
         () => [],
       );
 
-      expect(result?.[0]).toBeInstanceOf(Paragraph);
+      expect(result?.[0]).toBeInstanceOf(Table);
     });
 
     test("tokenizes Markdown thematic breaks (* * *, ---, ___)", () => {
@@ -719,6 +719,61 @@ def calculate(value: int) -> bool:
       expect(lines[1]?.find((t) => t.value === "--brand-color")?.type).toBe(
         "keyword",
       );
+    });
+
+    test("supports noLineNumbers, =false, start=N, and blockType=paragraph meta overrides", () => {
+      const pluginWithLines = codePlugin({
+        lineNumbers: true,
+        blockType: "paragraph",
+      });
+      const disabledNode: Code = {
+        type: "code",
+        lang: "ts",
+        meta: "noLineNumbers",
+        value: "const a = 1;",
+      };
+      const disabledResult = pluginWithLines.block?.(
+        disabledNode as unknown as Parameters<
+          NonNullable<typeof pluginWithLines.block>
+        >[0],
+        {},
+        () => [],
+        () => [],
+      );
+      expect(disabledResult?.[0]).toBeInstanceOf(Paragraph);
+
+      const falseNode: Code = {
+        type: "code",
+        lang: "ts",
+        meta: "showLineNumbers=false blockType=table",
+        value: "const b = 2;",
+      };
+      const falseResult = pluginWithLines.block?.(
+        falseNode as unknown as Parameters<
+          NonNullable<typeof pluginWithLines.block>
+        >[0],
+        {},
+        () => [],
+        () => [],
+      );
+      expect(falseResult?.[0]).toBeInstanceOf(Table);
+
+      const defaultPlugin = codePlugin();
+      const startNode: Code = {
+        type: "code",
+        lang: "ts",
+        meta: "lines start=42",
+        value: "const x = 1;\nconst y = 2;",
+      };
+      const startResult = defaultPlugin.block?.(
+        startNode as unknown as Parameters<
+          NonNullable<typeof defaultPlugin.block>
+        >[0],
+        {},
+        () => [],
+        () => [],
+      );
+      expect(startResult?.[0]).toBeInstanceOf(Table);
     });
   });
 });

@@ -1,5 +1,15 @@
 import type { EmptyNode, IPlugin } from "@m2d/core";
-import { AlignmentType, BorderStyle, Paragraph, TextRun } from "docx";
+import {
+  AlignmentType,
+  BorderStyle,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
+} from "docx";
 import { cleanHex, resolveTheme } from "./themes";
 import { parseCodeLines } from "./tokenizer";
 import type {
@@ -18,7 +28,7 @@ export const defaultCodeOptions: Required<
   gutterStart: 1,
   fontFamily: "Consolas",
   fontSize: 19,
-  blockType: "paragraph",
+  blockType: "table",
   highlightInline: true,
   diffHighlight: true,
   tabSize: 2,
@@ -148,6 +158,139 @@ const resolveNodeStyling = (
   return { theme, fontFamily, fontSize };
 };
 
+const resolveCodeBlockOptions = (
+  node: unknown,
+  defaults: typeof defaultCodeOptions,
+) => {
+  const meta = (node as { meta?: string }).meta ?? "";
+  const nodeData = (node as { data?: Record<string, unknown> }).data ?? {};
+
+  const disableMatch =
+    /\b(?:noLineNumbers|(?:showLineNumbers|lineNumbers|lines)=false)\b/i.test(
+      meta,
+    );
+  const enableMatch =
+    /\b(?:showLineNumbers|lineNumbers|lines)(?:=true)?\b/i.test(meta);
+
+  const lineNumbers =
+    typeof nodeData.lineNumbers === "boolean"
+      ? nodeData.lineNumbers
+      : disableMatch
+        ? false
+        : enableMatch
+          ? true
+          : defaults.lineNumbers;
+
+  const startMatch = meta.match(/\b(?:gutterStart|start)=(\d+)\b/i);
+  const parsedStart = startMatch
+    ? Number.parseInt(startMatch[1], 10)
+    : undefined;
+  const gutterStart =
+    typeof nodeData.gutterStart === "number"
+      ? nodeData.gutterStart
+      : parsedStart !== undefined && Number.isFinite(parsedStart)
+        ? parsedStart
+        : defaults.gutterStart;
+
+  const blockTypeMatch = meta.match(/\bblockType=(paragraph|table)\b/i);
+  const blockType =
+    nodeData.blockType === "paragraph" || nodeData.blockType === "table"
+      ? nodeData.blockType
+      : blockTypeMatch
+        ? (blockTypeMatch[1].toLowerCase() as "paragraph" | "table")
+        : defaults.blockType;
+
+  return { lineNumbers, gutterStart, blockType };
+};
+
+const getLineBackground = (
+  line: CodeLine,
+  theme: ICodeTheme,
+  diffHighlight: boolean,
+): string => {
+  if (diffHighlight) {
+    if (line.diffType === "add") return cleanHex(theme.diffAddBackground);
+    if (line.diffType === "delete") return cleanHex(theme.diffDeleteBackground);
+  }
+  return cleanHex(theme.background);
+};
+
+const createTableBorder = (borderColor: string) => ({
+  top: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
+  bottom: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
+  left: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
+  right: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
+  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "auto" },
+  insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
+});
+
+const NO_CELL_BORDERS = {
+  top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+  bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
+  left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+  right: { style: BorderStyle.NONE, size: 0, color: "auto" },
+};
+
+const createEmptyLineRun = (
+  fontFamily: string,
+  fontSize: number,
+  lineBreak = false,
+) =>
+  new TextRun({
+    text: " ",
+    font: { name: fontFamily },
+    size: fontSize,
+    style: "code",
+    ...(lineBreak ? { break: 1 } : {}),
+  });
+
+const createCodeParagraph = (
+  children: TextRun[],
+  paraProps: Record<string, unknown>,
+  bgHex?: string,
+  borderHex?: string,
+) =>
+  new Paragraph({
+    ...(borderHex
+      ? {
+          border: {
+            bottom: {
+              style: BorderStyle.SINGLE,
+              space: 5,
+              size: 1,
+              color: borderHex,
+            },
+            left: {
+              style: BorderStyle.SINGLE,
+              space: 10,
+              size: 1,
+              color: borderHex,
+            },
+            right: {
+              style: BorderStyle.SINGLE,
+              space: 5,
+              size: 1,
+              color: borderHex,
+            },
+            top: {
+              style: BorderStyle.SINGLE,
+              space: 6,
+              size: 1,
+              color: borderHex,
+            },
+          },
+        }
+      : {}),
+    ...(bgHex
+      ? { shading: { type: ShadingType.CLEAR, fill: bgHex, color: "auto" } }
+      : {}),
+    ...paraProps,
+    alignment: AlignmentType.LEFT,
+    style: "blockCode",
+    keepLines: true,
+    children,
+  });
+
 /**
  * Code highlighting and formatting plugin for md2docx.
  */
@@ -174,7 +317,13 @@ export const codePlugin: CodePluginFactory = (
         mergedOptions,
         options.customThemes,
       );
+      const { lineNumbers, gutterStart, blockType } = resolveCodeBlockOptions(
+        node,
+        mergedOptions,
+      );
       const tabSize = mergedOptions.tabSize;
+      const borderHex = cleanHex(theme.border ?? "#e1e4e8");
+      const bgHex = cleanHex(theme.background);
 
       const codeLines = parseCodeLines(
         rawCode,
@@ -183,46 +332,165 @@ export const codePlugin: CodePluginFactory = (
         options.tokenizer,
       );
 
-      const children: TextRun[] = [];
+      if (!lineNumbers && blockType === "paragraph") {
+        const children: TextRun[] = [];
+        codeLines.forEach((line, lineIndex) => {
+          const lineRuns = createRunsForLine(
+            line,
+            theme,
+            fontFamily,
+            fontSize,
+            tabSize,
+            lineIndex > 0,
+          );
+          if (lineRuns.length === 0) {
+            lineRuns.push(
+              createEmptyLineRun(fontFamily, fontSize, lineIndex > 0),
+            );
+          }
+          children.push(...lineRuns);
+        });
 
-      codeLines.forEach((line, lineIndex) => {
+        return [createCodeParagraph(children, paraProps, bgHex, borderHex)];
+      }
+
+      const hasDiffLines =
+        mergedOptions.diffHighlight &&
+        codeLines.some((l) => l.diffType === "add" || l.diffType === "delete");
+
+      if (!lineNumbers && !hasDiffLines) {
+        const children: TextRun[] = [];
+        codeLines.forEach((line, lineIndex) => {
+          const lineRuns = createRunsForLine(
+            line,
+            theme,
+            fontFamily,
+            fontSize,
+            tabSize,
+            lineIndex > 0,
+          );
+          if (lineRuns.length === 0) {
+            lineRuns.push(
+              createEmptyLineRun(fontFamily, fontSize, lineIndex > 0),
+            );
+          }
+          children.push(...lineRuns);
+        });
+
+        return [
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: createTableBorder(borderHex),
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 100, type: WidthType.PERCENTAGE },
+                    shading: {
+                      type: ShadingType.CLEAR,
+                      fill: bgHex,
+                      color: "auto",
+                    },
+                    margins: { top: 100, bottom: 100, left: 140, right: 140 },
+                    borders: NO_CELL_BORDERS,
+                    children: [createCodeParagraph(children, paraProps)],
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ];
+      }
+
+      const maxLineNumber = gutterStart + codeLines.length - 1;
+      const gutterWidth =
+        options.gutterWidthPercent ??
+        Math.min(18, Math.max(6, String(maxLineNumber).length * 2 + 3));
+      const codeWidth = 100 - gutterWidth;
+      const gutterColor = cleanHex(theme.gutterText);
+      const defaultGutterBg = cleanHex(theme.gutterBackground);
+
+      const rows = codeLines.map((line, lineIndex) => {
         const lineRuns = createRunsForLine(
           line,
           theme,
           fontFamily,
           fontSize,
           tabSize,
-          lineIndex > 0,
+          false,
         );
-
         if (lineRuns.length === 0) {
-          lineRuns.push(
-            new TextRun({
-              text: " ",
-              font: { name: fontFamily },
-              size: fontSize,
-              style: "code",
-              ...(lineIndex > 0 ? { break: 1 } : {}),
-            }),
-          );
+          lineRuns.push(createEmptyLineRun(fontFamily, fontSize, false));
         }
 
-        children.push(...lineRuns);
+        const rowBg = getLineBackground(
+          line,
+          theme,
+          mergedOptions.diffHighlight,
+        );
+        const gutterBg =
+          line.diffType === "add" || line.diffType === "delete"
+            ? rowBg
+            : defaultGutterBg;
+
+        const isFirst = lineIndex === 0;
+        const isLast = lineIndex === codeLines.length - 1;
+        const cellMargins = {
+          top: isFirst ? 80 : 20,
+          bottom: isLast ? 80 : 20,
+          left: 120,
+          right: 120,
+        };
+
+        const codeCell = new TableCell({
+          width: {
+            size: lineNumbers ? codeWidth : 100,
+            type: WidthType.PERCENTAGE,
+          },
+          shading: { type: ShadingType.CLEAR, fill: rowBg, color: "auto" },
+          margins: cellMargins,
+          borders: NO_CELL_BORDERS,
+          children: [
+            createCodeParagraph(lineRuns, {
+              ...paraProps,
+              spacing: { before: 0, after: 0 },
+            }),
+          ],
+        });
+
+        if (!lineNumbers) {
+          return new TableRow({ children: [codeCell] });
+        }
+
+        const gutterCell = new TableCell({
+          width: { size: gutterWidth, type: WidthType.PERCENTAGE },
+          shading: { type: ShadingType.CLEAR, fill: gutterBg, color: "auto" },
+          margins: { ...cellMargins, left: 80, right: 100 },
+          borders: NO_CELL_BORDERS,
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              spacing: { before: 0, after: 0 },
+              children: [
+                new TextRun({
+                  text: String(gutterStart + lineIndex),
+                  font: { name: fontFamily },
+                  size: fontSize,
+                  color: gutterColor,
+                }),
+              ],
+            }),
+          ],
+        });
+
+        return new TableRow({ children: [gutterCell, codeCell] });
       });
 
       return [
-        new Paragraph({
-          border: {
-            bottom: { style: BorderStyle.SINGLE, space: 5, size: 1 },
-            left: { style: BorderStyle.SINGLE, space: 10, size: 1 },
-            right: { style: BorderStyle.SINGLE, space: 5, size: 1 },
-            top: { style: BorderStyle.SINGLE, space: 6, size: 1 },
-          },
-          ...paraProps,
-          alignment: AlignmentType.LEFT,
-          style: "blockCode",
-          keepLines: true,
-          children,
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: createTableBorder(borderHex),
+          rows,
         }),
       ];
     },
@@ -247,6 +515,11 @@ export const codePlugin: CodePluginFactory = (
           size: fontSize,
           style: "code",
           color: cleanHex(theme.text),
+          shading: {
+            type: ShadingType.CLEAR,
+            fill: cleanHex(theme.background),
+            color: "auto",
+          },
         }),
       ];
     },

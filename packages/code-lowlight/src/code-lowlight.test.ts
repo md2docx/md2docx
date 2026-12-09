@@ -199,5 +199,24 @@ describe("@m2d/code-lowlight", () => {
       expect(buffer).toBeInstanceOf(Uint8Array);
       expect((buffer as Uint8Array).byteLength).toBeGreaterThan(1000);
     });
+
+    test("forwards autoLayout via preprocess", async () => {
+      const plugin = codeLowlightPlugin();
+      const longLine = `const x = ${'"a"'.repeat(80)};`;
+      const ast: Root = {
+        type: "root",
+        children: [
+          {
+            type: "code",
+            lang: "javascript",
+            meta: "showLineNumbers autoRotate",
+            value: longLine,
+          },
+        ],
+      };
+
+      await plugin.preprocess?.(ast, {}, {}, { enabled: true });
+      expect(ast.children[0]?.type).toBe("section");
+    });
   });
 });

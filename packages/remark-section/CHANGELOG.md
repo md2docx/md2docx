@@ -1,5 +1,17 @@
 # @m2d/remark-section
 
+## 2.1.0
+
+### Minor Changes
+
+- [`60950ee`](https://github.com/md2docx/md2docx/commit/60950ee10d3a8f3ed512bdb12e91edf1863e4ad2) Thanks [@mayank1513](https://github.com/mayank1513)! - Add explicit `end` (`~~~section end` / `end: true`) and `reset` (`~~~section reset` / `reset: true`) syntax to revert to default section properties and break Word header/footer inheritance.
+
+### Patch Changes
+
+- Updated dependencies [[`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/core@2.1.0
+  - @m2d/frontmatter@2.0.1
+
 ## 2.0.0
 
 ### Major Changes

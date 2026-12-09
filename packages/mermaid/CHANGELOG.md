@@ -1,5 +1,17 @@
 # @m2d/mermaid
 
+## 2.1.0
+
+### Minor Changes
+
+- [`c02f258`](https://github.com/md2docx/md2docx/commit/c02f2588383a2516c07c865d22ec42884ad5258a) Thanks [@mayank1513](https://github.com/mayank1513)! - Bound concurrent Mermaid diagram rendering (`concurrency` option, default `4`), cache plugin-level helpers, and gate intermediate recovery warnings behind `debug?: boolean`.
+
+### Patch Changes
+
+- [`0733137`](https://github.com/md2docx/md2docx/commit/07331376ff91801699467ccf842d1905fdffb934) Thanks [@mayank1513](https://github.com/mayank1513)! - Reuse `createConcurrencyLimiter` from `@m2d/core/utils`.
+- Updated dependencies [[`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/core@2.1.0
+
 ## 2.0.0
 
 ### Major Changes

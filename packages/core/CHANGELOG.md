@@ -1,5 +1,11 @@
 # @m2d/core
 
+## 2.1.0
+
+### Minor Changes
+
+- [`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9) Thanks [@mayank1513](https://github.com/mayank1513)! - Add `createConcurrencyLimiter` utility for bounded-concurrency async task execution.
+
 ## 2.0.0
 
 ### Major Changes

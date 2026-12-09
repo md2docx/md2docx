@@ -1,5 +1,17 @@
 # @m2d/mermaid-node
 
+## 2.1.0
+
+### Minor Changes
+
+- [`6b62d04`](https://github.com/md2docx/md2docx/commit/6b62d04851768073bdebfc89dc8611f1dfd90b87) Thanks [@mayank1513](https://github.com/mayank1513)! - Bound concurrent Mermaid diagram rendering (`concurrency` option, default `4`) and gate intermediate recovery warnings behind `debug?: boolean`.
+
+### Patch Changes
+
+- [`1f67e50`](https://github.com/md2docx/md2docx/commit/1f67e50f263b5ec794fc5459327e2a22e3b4eb74) Thanks [@mayank1513](https://github.com/mayank1513)! - Reuse `createConcurrencyLimiter` from `@m2d/core/utils`.
+- Updated dependencies [[`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/core@2.1.0
+
 ## 2.0.0
 
 ### Major Changes

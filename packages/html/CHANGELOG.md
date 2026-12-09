@@ -1,5 +1,12 @@
 # @m2d/html
 
+## 2.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/core@2.1.0
+
 ## 2.0.0
 
 ### Major Changes

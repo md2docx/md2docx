@@ -1,5 +1,14 @@
 # @m2d/code-shiki
 
+## 2.0.1
+
+### Patch Changes
+
+- [`e33ea39`](https://github.com/md2docx/md2docx/commit/e33ea39668766c0663085150fe3dbec288068bc8) Thanks [@mayank1513](https://github.com/mayank1513)! - Forward `autoLayout` options in `@m2d/code-shiki` `preprocess` and document `layout` support across `@m2d/code-shiki` and `@m2d/code-lowlight`.
+- Updated dependencies [[`384c999`](https://github.com/md2docx/md2docx/commit/384c999f56b9bca9099f21ecc42b42d2ffdd7155), [`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/code@2.1.0
+  - @m2d/core@2.1.0
+
 ## 2.0.0
 
 ### Major Changes

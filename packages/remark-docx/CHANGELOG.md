@@ -1,5 +1,21 @@
 # @m2d/remark-docx
 
+## 2.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`384c999`](https://github.com/md2docx/md2docx/commit/384c999f56b9bca9099f21ecc42b42d2ffdd7155), [`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9), [`c02f258`](https://github.com/md2docx/md2docx/commit/c02f2588383a2516c07c865d22ec42884ad5258a), [`0733137`](https://github.com/md2docx/md2docx/commit/07331376ff91801699467ccf842d1905fdffb934)]:
+  - @m2d/code@2.1.0
+  - @m2d/core@2.1.0
+  - @m2d/mermaid@2.1.0
+  - @m2d/emoji@2.0.1
+  - @m2d/frontmatter@2.0.1
+  - @m2d/html@2.0.1
+  - @m2d/image@2.0.1
+  - @m2d/list@2.0.1
+  - @m2d/math@2.0.1
+  - @m2d/table@2.0.1
+
 ## 2.0.0
 
 ### Major Changes

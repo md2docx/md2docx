@@ -1,5 +1,16 @@
 # @m2d/code
 
+## 2.1.0
+
+### Minor Changes
+
+- [`384c999`](https://github.com/md2docx/md2docx/commit/384c999f56b9bca9099f21ecc42b42d2ffdd7155) Thanks [@mayank1513](https://github.com/mayank1513)! - Implement Word OpenXML `Table` rendering (`blockType: "table"` default), 2-column gutter line numbering (`lineNumbers` / `showLineNumbers`), per-block fence `meta` overrides (`showLineNumbers`, `noLineNumbers`, `=false`, `start=<n>`, `blockType=paragraph|table`, `autoRotate`), adaptive `autoLayout` font scaling and opt-in landscape rotation, per-row diff background shading, and inline code background shading.
+
+### Patch Changes
+
+- Updated dependencies [[`7ba8b42`](https://github.com/md2docx/md2docx/commit/7ba8b4230035519233c6644e6ccdd69368886ea9)]:
+  - @m2d/core@2.1.0
+
 ## 2.0.0
 
 ### Major Changes

@@ -775,5 +775,24 @@ def calculate(value: int) -> bool:
       );
       expect(startResult?.[0]).toBeInstanceOf(Table);
     });
+
+    test("applies autoScaleFont and autoRotate via preprocess", async () => {
+      const plugin = codePlugin();
+      const longLine = "const x = " + '"a"'.repeat(80) + ";";
+      const tree: Root = {
+        type: "root",
+        children: [
+          {
+            type: "code",
+            lang: "ts",
+            meta: "showLineNumbers autoRotate",
+            value: longLine,
+          },
+        ],
+      };
+
+      await plugin.preprocess?.(tree, {}, {});
+      expect(tree.children[0]?.type).toBe("section");
+    });
   });
 });

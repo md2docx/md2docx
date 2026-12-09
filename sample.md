@@ -208,6 +208,12 @@ export async function compileEnterpriseDocumentWithLongConfigurationPipeline(mar
 }
 ```
 
+### TypeScript (Auto-Rotate Wide Code Block)
+
+```typescript showLineNumbers autoRotate
+export const createDistributedEnterpriseDocumentPipelineConfig = (workspaceId: string, environment: "production" | "staging", concurrencyLimit = 4) => ({ workspaceId, environment, concurrencyLimit, telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events", retryPolicy: { maxAttempts: 5, backoffMs: 250 } });
+```
+
 ### Python
 
 ```python

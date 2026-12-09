@@ -1,4 +1,6 @@
 import type { EmptyNode, IPlugin } from "@m2d/core";
+import type { AutoLayoutOptions } from "@m2d/core/utils";
+import type { Code } from "mdast";
 
 /**
  * Standard token classification for syntax highlighting.
@@ -147,6 +149,13 @@ export interface ICodePluginOptions {
    * Optional custom tokenizer override.
    */
   tokenizer?: (code: string, language?: string) => Token[][];
+
+  /**
+   * Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
+   * By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while
+   * `autoRotate` / `autoResize` remain opt-in (via `layout.autoRotate: true` or fence `meta` `autoRotate`).
+   */
+  layout?: AutoLayoutOptions<Code>;
 }
 
 export type CodePluginFactory = (

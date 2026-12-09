@@ -1,5 +1,10 @@
 import type { EmptyNode, IPlugin } from "@m2d/core";
 import {
+  type AutoLayoutOptions,
+  applyAutoLayout,
+  mergeOptions,
+} from "@m2d/core/utils";
+import {
   AlignmentType,
   BorderStyle,
   Paragraph,
@@ -10,6 +15,7 @@ import {
   TextRun,
   WidthType,
 } from "docx";
+import type { Code, Root, RootContent } from "mdast";
 import { cleanHex, resolveTheme } from "./themes";
 import { parseCodeLines } from "./tokenizer";
 import type {
@@ -21,7 +27,10 @@ import type {
 } from "./types";
 
 export const defaultCodeOptions: Required<
-  Omit<ICodePluginOptions, "customThemes" | "tokenizer" | "gutterWidthPercent">
+  Omit<
+    ICodePluginOptions,
+    "customThemes" | "tokenizer" | "gutterWidthPercent" | "layout"
+  >
 > = {
   theme: "github-light",
   lineNumbers: false,
@@ -200,7 +209,43 @@ const resolveCodeBlockOptions = (
         ? (blockTypeMatch[1].toLowerCase() as "paragraph" | "table")
         : defaults.blockType;
 
-  return { lineNumbers, gutterStart, blockType };
+  const autoRotate = /\bautoRotate\b/i.test(meta);
+
+  return { lineNumbers, gutterStart, blockType, autoRotate };
+};
+
+const measureCodeWidthTwips = (
+  node: Code,
+  fontSize: number,
+  tabSize: number,
+  lineNumbers: boolean,
+  gutterStart: number,
+  gutterWidthPercent?: number,
+) => {
+  const lines = (node.value ?? "").split(/\r\n|\r|\n/);
+  const tabSpaces = tabSize > 0 ? " ".repeat(tabSize) : "\t";
+  let maxChars = 0;
+  for (const line of lines) {
+    const expanded = tabSize > 0 ? line.replace(/\t/g, tabSpaces) : line;
+    if (expanded.length > maxChars) maxChars = expanded.length;
+  }
+
+  // Monospace character advance is ~0.6 of font height: 0.6 * (fontSize / 2 pt) * 20 twips/pt = fontSize * 6
+  const codeWidthTwips = maxChars * fontSize * 6;
+  if (!lineNumbers) {
+    return { widthTwips: codeWidthTwips + 280 };
+  }
+
+  const maxLineNumber = gutterStart + lines.length - 1;
+  const gutterPercent =
+    gutterWidthPercent ??
+    Math.min(18, Math.max(6, String(maxLineNumber).length * 2 + 3));
+
+  return {
+    widthTwips: Math.round(
+      (codeWidthTwips + 240) / Math.max(0.1, 1 - gutterPercent / 100),
+    ),
+  };
 };
 
 const getLineBackground = (
@@ -301,8 +346,106 @@ export const codePlugin: CodePluginFactory = (
     ...defaultCodeOptions,
     ...options,
   };
+  const autoFontScales = new WeakMap<Code, number>();
 
   return {
+    preprocess: (tree: Root, _definitions, _docxProps, autoLayout) => {
+      const clearScales = (node: Root | RootContent) => {
+        if (node.type === "code") autoFontScales.delete(node);
+        if ("children" in node && Array.isArray(node.children)) {
+          for (const child of node.children) clearScales(child as RootContent);
+        }
+      };
+      clearScales(tree);
+
+      const globalOrPluginLayout = mergeOptions<AutoLayoutOptions<Code>>(
+        options.layout,
+        autoLayout as AutoLayoutOptions<Code> | undefined,
+      );
+
+      // Apply font scaling (and opt-in autoRotate/autoResize) when global/plugin autoLayout is enabled
+      if (globalOrPluginLayout?.enabled) {
+        const codeLayout: AutoLayoutOptions<Code> = {
+          ...globalOrPluginLayout,
+          autoRotate: options.layout?.autoRotate ?? false,
+          autoResize: options.layout?.autoResize ?? false,
+        };
+        applyAutoLayout<Code>(
+          tree,
+          (node) => {
+            if (node.type !== "code") return undefined;
+            const { lineNumbers, gutterStart, autoRotate } =
+              resolveCodeBlockOptions(node, mergedOptions);
+            if (autoRotate) return undefined;
+            const { fontSize } = resolveNodeStyling(
+              node,
+              mergedOptions,
+              options.customThemes,
+            );
+            return {
+              node,
+              metrics: measureCodeWidthTwips(
+                node,
+                fontSize,
+                mergedOptions.tabSize,
+                lineNumbers,
+                gutterStart,
+                options.gutterWidthPercent,
+              ),
+            };
+          },
+          codeLayout,
+          undefined,
+          (codeNode, scale) => {
+            if (Number.isFinite(scale) && scale > 0 && scale < 1) {
+              autoFontScales.set(codeNode, scale);
+            }
+          },
+        );
+      }
+
+      // Handle per-block `autoRotate` meta opt-in even when global autoRotate is false
+      applyAutoLayout<Code>(
+        tree,
+        (node) => {
+          if (node.type !== "code") return undefined;
+          const { lineNumbers, gutterStart, autoRotate } =
+            resolveCodeBlockOptions(node, mergedOptions);
+          if (!autoRotate) return undefined;
+          const { fontSize } = resolveNodeStyling(
+            node,
+            mergedOptions,
+            options.customThemes,
+          );
+          return {
+            node,
+            metrics: measureCodeWidthTwips(
+              node,
+              fontSize,
+              mergedOptions.tabSize,
+              lineNumbers,
+              gutterStart,
+              options.gutterWidthPercent,
+            ),
+          };
+        },
+        {
+          enabled: true,
+          autoScaleFont: globalOrPluginLayout?.autoScaleFont ?? {
+            minScale: 0.7,
+          },
+          autoRotate: true,
+          autoResize: options.layout?.autoResize ?? false,
+        },
+        undefined,
+        (codeNode, scale) => {
+          if (Number.isFinite(scale) && scale > 0 && scale < 1) {
+            autoFontScales.set(codeNode, scale);
+          }
+        },
+      );
+    },
+
     block: (node, paraProps) => {
       if (node.type !== "code") return [];
 
@@ -312,11 +455,13 @@ export const codePlugin: CodePluginFactory = (
       const rawCode = (node as unknown as { value?: string }).value ?? "";
       const rawLang = (node as unknown as { lang?: string }).lang;
 
-      const { theme, fontFamily, fontSize } = resolveNodeStyling(
-        node,
-        mergedOptions,
-        options.customThemes,
-      );
+      const {
+        theme,
+        fontFamily,
+        fontSize: baseFontSize,
+      } = resolveNodeStyling(node, mergedOptions, options.customThemes);
+      const fontScale = autoFontScales.get(node as unknown as Code) ?? 1;
+      const fontSize = Math.max(12, Math.round(baseFontSize * fontScale));
       const { lineNumbers, gutterStart, blockType } = resolveCodeBlockOptions(
         node,
         mergedOptions,

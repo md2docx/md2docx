@@ -1,4 +1,4 @@
-name: Deploy Web (SSG to Vercel + Cloudflare Purge)
+name: Deploy Web (SSG to GitHub Pages + Cloudflare Purge)
 
 on:
   push:
@@ -10,18 +10,16 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: deploy-web-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  build:
     runs-on: ubuntu-latest
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
     steps:
       - uses: actions/checkout@v7
@@ -41,22 +39,38 @@ jobs:
       - name: Build Workspace Packages
         run: |
           pnpm turbo telemetry disable
-          pnpm build
+          pnpm turbo run build --filter=!@app/web
         env:
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel@latest
+      - name: Drop dynamic /api/docx route for static export
+        run: rm -rf apps/web/src/app/api/docx
 
-      - name: Pull Vercel Environment
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
-      - name: Build Project Artifacts (Full SSG)
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build Static Site (@app/web)
+        run: pnpm --filter @app/web build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_STATIC_EXPORT: "true"
 
-      - name: Deploy Prebuilt Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --archive=tgz --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
       - name: Purge Cloudflare Cache
         if: env.CLOUDFLARE_ZONE_ID != '' && env.CLOUDFLARE_API_TOKEN != ''

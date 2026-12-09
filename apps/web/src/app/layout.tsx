@@ -91,7 +91,9 @@ export default function Layout({ children }: LayoutProps<"/">) {
         data-cf-beacon='{"token": "b4d82b44a09b4f30b2291d2896ebd6a0"}'
       ></script>
       <body className="flex flex-col min-h-screen">
-        <RootProvider>{children}</RootProvider>
+        <RootProvider search={{ options: { type: "static" } }}>
+          {children}
+        </RootProvider>
         <div
           id="invisible-mermaid-container"
           className="fixed z-1 pointer-events-none opacity-0"

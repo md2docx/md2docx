@@ -34,7 +34,14 @@ export async function GET(
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return source.getPages().map((page) => ({
+  const pages =
+    process.env.ISR === "true"
+      ? source
+          .getPages()
+          .filter((p) => p.slugs.length === 0 || p.slugs[0] === "overview")
+      : source.getPages();
+
+  return pages.map((page) => ({
     lang: page.locale,
     slug: getPageImage(page).segments,
   }));

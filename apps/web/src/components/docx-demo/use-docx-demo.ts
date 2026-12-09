@@ -365,7 +365,10 @@ export const useDocxDemo = () => {
   );
 
   const handleExportDocx = () => {
-    if (executionMode === "client") {
+    if (
+      process.env.NEXT_PUBLIC_STATIC_EXPORT === "true" ||
+      executionMode === "client"
+    ) {
       handleClientGenerate();
     } else {
       handleServerGenerate();

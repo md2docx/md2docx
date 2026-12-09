@@ -106,18 +106,20 @@ export const ActionBar = ({
               <Zap className="w-3.5 h-3.5 text-primary" />
               <span>Browser (Blob)</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onSelectExecutionMode("server")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                executionMode === "server"
-                  ? "bg-card text-foreground shadow-xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Server className="w-3.5 h-3.5 text-blue-500" />
-              <span>Node.js API</span>
-            </button>
+            {process.env.NEXT_PUBLIC_STATIC_EXPORT !== "true" && (
+              <button
+                type="button"
+                onClick={() => onSelectExecutionMode("server")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                  executionMode === "server"
+                    ? "bg-card text-foreground shadow-xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Server className="w-3.5 h-3.5 text-blue-500" />
+                <span>Node.js API</span>
+              </button>
+            )}
           </div>
 
           {/* Unified Export Button */}

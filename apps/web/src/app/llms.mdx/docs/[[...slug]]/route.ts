@@ -34,6 +34,10 @@ export async function GET(
 export const dynamicParams = false;
 
 export function generateStaticParams() {
+  if (process.env.ISR === "true") {
+    return [{ slug: ["overview.mdx"] }, { slug: ["getting-started.mdx"] }];
+  }
+
   return source.getPages().map((page) => {
     if (page.slugs.length === 0) return { slug: [] };
     const slug = [...page.slugs];

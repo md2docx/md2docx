@@ -2,6 +2,7 @@ import { docs } from "fumadocs-mdx:collections/server";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createLimiter } from "@turboforge/cli-kit";
+import type * as PageTree from "fumadocs-core/page-tree";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 import { defaultPkgDir } from "@/meta.json";
@@ -74,4 +75,66 @@ export async function getLLMText(page: InferPageType<typeof source>) {
   return `# ${page.data.title}
 
 ${processed}`;
+}
+
+const otherPkgDirs = PKG_MAX_VERSION.map((p) => p.dir).filter(
+  (dir) => dir !== DEFAULT_PKG_DIR,
+);
+
+const findFirstPageUrl = (node: PageTree.Node): string | undefined => {
+  if (node.type === "page") return node.url;
+  if (node.type === "folder") {
+    if (node.index) return node.index.url;
+    for (const child of node.children) {
+      const found = findFirstPageUrl(child);
+      if (found) return found;
+    }
+  }
+  return undefined;
+};
+
+const matchesPackageDir = (url: string, pkgDir: string): boolean => {
+  if (pkgDir !== DEFAULT_PKG_DIR) {
+    return url === `/docs/${pkgDir}` || url.startsWith(`/docs/${pkgDir}/`);
+  }
+  return (
+    url === "/docs" ||
+    (url.startsWith("/docs/") &&
+      !otherPkgDirs.some(
+        (dir) => url === `/docs/${dir}` || url.startsWith(`/docs/${dir}/`),
+      ))
+  );
+};
+
+let cachedFullTree: PageTree.Root | null = null;
+const scopedTreeCache = new Map<string, PageTree.Root>();
+
+/**
+ * Returns a PageTree scoped to the single package corresponding to `slug`,
+ * avoiding serializing all packages' trees into every static page.
+ */
+export function getScopedPageTree(slug?: string[]): PageTree.Root {
+  const pkgDir =
+    slug?.length && otherPkgDirs.includes(slug[0])
+      ? slug[0]
+      : DEFAULT_PKG_DIR || "";
+
+  const cached = scopedTreeCache.get(pkgDir);
+  if (cached) return cached;
+
+  if (!cachedFullTree) {
+    cachedFullTree = source.getPageTree();
+  }
+
+  const matchedFolder = cachedFullTree.children.find((node) => {
+    const url = findFirstPageUrl(node);
+    return url ? matchesPackageDir(url, pkgDir) : false;
+  });
+
+  const scoped: PageTree.Root = matchedFolder
+    ? { name: cachedFullTree.name, children: [matchedFolder] }
+    : cachedFullTree;
+
+  scopedTreeCache.set(pkgDir, scoped);
+  return scoped;
 }

@@ -10,7 +10,10 @@ const searchSource = {
     }),
 };
 
-export const { GET, staticGET } = createFromSource(searchSource, {
+export const dynamic = "force-static";
+export const revalidate = false;
+
+export const { staticGET: GET } = createFromSource(searchSource, {
   language: "english",
   buildIndex: async (page) => {
     const data = page.data as {

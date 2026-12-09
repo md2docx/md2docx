@@ -1,4 +1,5 @@
 import { Callout } from "fumadocs-ui/components/callout";
+import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import {
   DocsBody,
   DocsDescription,
@@ -9,9 +10,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LLMCopyButton, ViewOptions } from "@/components/ai/page-actions";
+import { getRootToggleOptions } from "@/lib/docs-nav";
+import { baseOptions } from "@/lib/layout.shared";
 import {
   DEFAULT_PKG_DIR,
   getPageImage,
+  getScopedPageTree,
   PKG_MAX_VERSION,
   source,
 } from "@/lib/source";
@@ -37,62 +41,73 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     }
   }
 
-  const _lastSegment = params.slug?.pop() ?? "";
+  const scopedTree = getScopedPageTree(params.slug);
+  const toggleOptions = await getRootToggleOptions();
+
+  const _lastSegment = params.slug?.at(-1) ?? "";
 
   const MDX = page.data.body;
 
   const markdownUrl = `/llms.mdx${page.url}.mdx`;
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      {page.data.lastModified && (
-        <p className="text-sm text-muted-foreground -mt-4 mb-2">
-          Updated {formatLastUpdated(page.data.lastModified)}
-        </p>
-      )}
-      <DocsDescription className="mb-0">
-        {page.data.description}
-      </DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
-        <LLMCopyButton {...{ markdownUrl }} />
-        <ViewOptions
-          {...{ markdownUrl }}
-          // update it to match your repo
-          githubUrl={
-            page.data.editURL ||
-            `https://github.com/${GIT_CONFIG.user}/${GIT_CONFIG.repo}/blob/${GIT_CONFIG.branch}/docs/content/docs/${page.path}`
-          }
-        />
-      </div>
-      <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            // this allows you to link to other pages with relative file paths
-            a: ({ href, ...props }) => {
-              if (href?.startsWith("http")) {
-                return (
-                  <a
-                    {...props}
-                    href={href.replace(
-                      "/blob/main/",
-                      `/blob/${page.data.commitHash ?? GIT_CONFIG.branch}/`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                );
-              }
-              const cleanedHref =
-                href?.replace(/index\.mdx?/, "")?.replace(/\.mdx?$/, "") ?? "";
-              return <Link {...props} href={cleanedHref} />;
-            },
-            // @ts-expect-error -- ok
-            // biome-ignore lint/complexity/noUselessFragments: Required to suppress default icon
-            blockquote: (props) => <Callout {...props} icon={<></>} />,
-          })}
-        />
-      </DocsBody>
-    </DocsPage>
+    <DocsLayout
+      tree={scopedTree}
+      {...baseOptions()}
+      links={[]}
+      tabs={toggleOptions}
+    >
+      <DocsPage toc={page.data.toc} full={page.data.full}>
+        <DocsTitle>{page.data.title}</DocsTitle>
+        {page.data.lastModified && (
+          <p className="text-sm text-muted-foreground -mt-4 mb-2">
+            Updated {formatLastUpdated(page.data.lastModified)}
+          </p>
+        )}
+        <DocsDescription className="mb-0">
+          {page.data.description}
+        </DocsDescription>
+        <div className="flex flex-row gap-2 items-center border-b pb-6">
+          <LLMCopyButton {...{ markdownUrl }} />
+          <ViewOptions
+            {...{ markdownUrl }}
+            // update it to match your repo
+            githubUrl={
+              page.data.editURL ||
+              `https://github.com/${GIT_CONFIG.user}/${GIT_CONFIG.repo}/blob/${GIT_CONFIG.branch}/docs/content/docs/${page.path}`
+            }
+          />
+        </div>
+        <DocsBody>
+          <MDX
+            components={getMDXComponents({
+              // this allows you to link to other pages with relative file paths
+              a: ({ href, ...props }) => {
+                if (href?.startsWith("http")) {
+                  return (
+                    <a
+                      {...props}
+                      href={href.replace(
+                        "/blob/main/",
+                        `/blob/${page.data.commitHash ?? GIT_CONFIG.branch}/`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  );
+                }
+                const cleanedHref =
+                  href?.replace(/index\.mdx?/, "")?.replace(/\.mdx?$/, "") ??
+                  "";
+                return <Link {...props} href={cleanedHref} />;
+              },
+              // @ts-expect-error -- ok
+              // biome-ignore lint/complexity/noUselessFragments: Required to suppress default icon
+              blockquote: (props) => <Callout {...props} icon={<></>} />,
+            })}
+          />
+        </DocsBody>
+      </DocsPage>
+    </DocsLayout>
   );
 }
 
@@ -105,13 +120,20 @@ export const dynamicParams = false;
 export const revalidate = false;
 
 export async function generateStaticParams() {
-  return [
+  const entryParams = [
     { slug: [] },
+    { slug: ["overview"] },
+    { slug: ["getting-started"] },
     ...PKG_MAX_VERSION.map((pkg) => ({
       slug: [pkg.dir],
     })),
-    ...source.generateParams(),
   ];
+
+  if (process.env.ISR === "true") {
+    return entryParams;
+  }
+
+  return [...entryParams, ...source.generateParams()];
 }
 
 export async function generateMetadata(

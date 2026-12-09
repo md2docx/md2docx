@@ -45,10 +45,47 @@ export interface IMermaidPluginOptions {
 
   /** Clean up the entries that are not used for following minutes. @default 30 * 24 * 60 -- that is 30 days */
   maxAgeMinutes?: number;
+
+  /**
+   * Maximum number of Mermaid diagrams rendered concurrently.
+   * @default 4
+   */
+  concurrency?: number;
+
+  /**
+   * Enable verbose warning logs during Mermaid syntax recovery attempts.
+   * @default false
+   */
+  debug?: boolean;
 }
 
 /** Namespace used for persistent cache cleanup */
 const NAMESPACE = "mmd";
+
+const createConcurrencyLimiter = (concurrency: number) => {
+  const limit = Math.max(1, Math.floor(concurrency));
+  let active = 0;
+  const queue: Array<() => void> = [];
+
+  const next = () => {
+    active--;
+    const run = queue.shift();
+    if (run) run();
+  };
+
+  return <T>(fn: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const execute = () => {
+        active++;
+        Promise.resolve().then(fn).then(resolve, reject).finally(next);
+      };
+      if (active < limit) {
+        execute();
+      } else {
+        queue.push(execute);
+      }
+    });
+};
 
 /**
  * Default configuration for Mermaid rendering.
@@ -146,6 +183,53 @@ export const defaultMermaidFixer = (value: string, _error?: Error): string => {
   );
 };
 
+const parseMermaidMetaDimensions = (
+  meta?: string | null,
+): { width?: number; height?: number } => {
+  if (!meta) return {};
+  const trimmed = meta.trim();
+  if (!trimmed) return {};
+  const parseVal = (raw: string): number | undefined => {
+    const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
+    if (!m) return undefined;
+    const num = Number.parseFloat(m[1]);
+    return m[2]?.toLowerCase() === "in"
+      ? Math.round(num * 96)
+      : Math.round(num);
+  };
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed) as {
+        width?: number | string;
+        height?: number | string;
+      };
+      const parsedWidth =
+        typeof parsed.width === "number"
+          ? parsed.width
+          : typeof parsed.width === "string"
+            ? parseVal(parsed.width)
+            : undefined;
+      const parsedHeight =
+        typeof parsed.height === "number"
+          ? parsed.height
+          : typeof parsed.height === "string"
+            ? parseVal(parsed.height)
+            : undefined;
+      return {
+        ...(parsedWidth ? { width: parsedWidth } : {}),
+        ...(parsedHeight ? { height: parsedHeight } : {}),
+      };
+    } catch {
+      // Fall through to key=value parsing
+    }
+  }
+  const widthMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(trimmed);
+  const heightMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(trimmed);
+  const width = widthMatch ? parseVal(widthMatch[1]) : undefined;
+  const height = heightMatch ? parseVal(heightMatch[1]) : undefined;
+  return { ...(width ? { width } : {}), ...(height ? { height } : {}) };
+};
+
 /**
  * Attempts to render Mermaid diagram into SVG, falling back to custom or built-in auto-fixers on failure.
  *
@@ -162,10 +246,12 @@ const renderMermaidDiagram = async (
   try {
     return await mermaid.render(mId, value);
   } catch (error) {
-    console.warn(
-      "[m2d/mermaid] Initial render failed, attempting recovery:",
-      error,
-    );
+    if (options?.debug) {
+      console.warn(
+        "[m2d/mermaid] Initial render failed, attempting recovery:",
+        error,
+      );
+    }
 
     if (options?.fixMermaid) {
       try {
@@ -174,7 +260,12 @@ const renderMermaidDiagram = async (
           options.fixMermaid(value, error as Error),
         );
       } catch (error1) {
-        console.warn("[m2d/mermaid] Custom fixMermaid attempt failed:", error1);
+        if (options.debug) {
+          console.warn(
+            "[m2d/mermaid] Custom fixMermaid attempt failed:",
+            error1,
+          );
+        }
       }
     }
 
@@ -186,11 +277,17 @@ const renderMermaidDiagram = async (
           return await mermaid.render(mId, autoFixed);
         }
       } catch (error2) {
-        console.warn(
-          "[m2d/mermaid] Built-in auto-fixer attempt failed:",
-          error2,
-        );
+        if (options?.debug) {
+          console.warn(
+            "[m2d/mermaid] Built-in auto-fixer attempt failed:",
+            error2,
+          );
+        }
       }
+    }
+
+    if (options?.debug) {
+      console.warn("[m2d/mermaid] Failed to render diagram:", error);
     }
 
     return undefined;
@@ -232,6 +329,12 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   const mermaidProcessor = (value: string, _config?: MermaidConfig) =>
     renderMermaidDiagram(value, options);
 
+  const cachedRenderer = createPersistentCache(mermaidProcessor, NAMESPACE, {
+    ...cacheConfig,
+    shouldCache: (res) => Boolean(res?.svg?.length),
+  });
+  const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
+
   const preprocess = (node: Root | RootContent | PhrasingContent) => {
     // Recursively walk the AST
     (node as Parent).children?.forEach(preprocess);
@@ -252,60 +355,11 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
           .map((line) => line.trim())
           .join("\n");
       }
-      const parseMermaidMetaDimensions = (
-        meta?: string | null,
-      ): { width?: number; height?: number } => {
-        if (!meta) return {};
-        const trimmed = meta.trim();
-        if (!trimmed) return {};
-        const parseVal = (raw: string): number | undefined => {
-          const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
-          if (!m) return undefined;
-          const num = Number.parseFloat(m[1]);
-          return m[2]?.toLowerCase() === "in"
-            ? Math.round(num * 96)
-            : Math.round(num);
-        };
-        if (trimmed.startsWith("{")) {
-          try {
-            const parsed = JSON.parse(trimmed) as {
-              width?: number | string;
-              height?: number | string;
-            };
-            const parsedWidth =
-              typeof parsed.width === "number"
-                ? parsed.width
-                : typeof parsed.width === "string"
-                  ? parseVal(parsed.width)
-                  : undefined;
-            const parsedHeight =
-              typeof parsed.height === "number"
-                ? parsed.height
-                : typeof parsed.height === "string"
-                  ? parseVal(parsed.height)
-                  : undefined;
-            return {
-              ...(parsedWidth ? { width: parsedWidth } : {}),
-              ...(parsedHeight ? { height: parsedHeight } : {}),
-            };
-          } catch {
-            // Fall through to key=value parsing
-          }
-        }
-        const widthMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(trimmed);
-        const heightMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(trimmed);
-        const width = widthMatch ? parseVal(widthMatch[1]) : undefined;
-        const height = heightMatch ? parseVal(heightMatch[1]) : undefined;
-        return { ...(width ? { width } : {}), ...(height ? { height } : {}) };
-      };
 
       const metaDims = parseMermaidMetaDimensions(node.meta);
       const svgNode: SVG = {
         type: "svg",
-        value: createPersistentCache(mermaidProcessor, NAMESPACE, {
-          ...cacheConfig,
-          shouldCache: (res) => Boolean(res?.svg?.length),
-        })(value, finalConfig),
+        value: limit(() => cachedRenderer(value, finalConfig)),
         data: { ...node.data, ...metaDims, mermaid: value }, // Preserve original source & optional size hints
       };
 

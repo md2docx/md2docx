@@ -100,6 +100,12 @@ export interface IMermaidPluginOptions {
 
   /** Duration in minutes before cached records expire (default: 30 days) */
   maxAgeMinutes?: number;
+
+  /** Maximum number of concurrent Mermaid renders (default: 4) */
+  concurrency?: number;
+
+  /** Enable verbose recovery/debug warnings during rendering (default: false) */
+  debug?: boolean;
 }
 ```
 

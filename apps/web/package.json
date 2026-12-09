@@ -6,6 +6,7 @@
     "build": "fumadocs-mdx && next build",
     "dev": "fumadocs-mdx && next dev",
     "start": "next start",
+    "serve": "serve out",
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -69,6 +70,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
+    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "zod": "^4.6.7"

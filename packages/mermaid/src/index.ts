@@ -11,6 +11,7 @@ import type {
   RootContent,
   SVG,
 } from "@m2d/core";
+import { createConcurrencyLimiter } from "@m2d/core/utils";
 import mermaid, { type MermaidConfig, type RenderResult } from "mermaid";
 
 export interface IMermaidPluginOptions {
@@ -61,31 +62,6 @@ export interface IMermaidPluginOptions {
 
 /** Namespace used for persistent cache cleanup */
 const NAMESPACE = "mmd";
-
-const createConcurrencyLimiter = (concurrency: number) => {
-  const limit = Math.max(1, Math.floor(concurrency));
-  let active = 0;
-  const queue: Array<() => void> = [];
-
-  const next = () => {
-    active--;
-    const run = queue.shift();
-    if (run) run();
-  };
-
-  return <T>(fn: () => Promise<T>): Promise<T> =>
-    new Promise<T>((resolve, reject) => {
-      const execute = () => {
-        active++;
-        Promise.resolve().then(fn).then(resolve, reject).finally(next);
-      };
-      if (active < limit) {
-        execute();
-      } else {
-        queue.push(execute);
-      }
-    });
-};
 
 /**
  * Default configuration for Mermaid rendering.

@@ -262,7 +262,7 @@ export const codeShikiPlugin = (
   return {
     ...basePlugin,
 
-    preprocess: async (tree, definitions, docxProps) => {
+    preprocess: async (tree, definitions, docxProps, autoLayout) => {
       if (!activeHighlighter) {
         const docLangs = collectCodeLanguages(tree) as BundledLanguage[];
         const targetLangs = Array.from(
@@ -290,7 +290,7 @@ export const codeShikiPlugin = (
         }
       }
 
-      await basePlugin.preprocess?.(tree, definitions, docxProps);
+      await basePlugin.preprocess?.(tree, definitions, docxProps, autoLayout);
     },
 
     block: (node, paraProps, blockChildren, inlineChildren) => {

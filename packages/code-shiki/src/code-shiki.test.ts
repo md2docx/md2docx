@@ -322,5 +322,24 @@ describe("@m2d/code-shiki", () => {
 
       expect(runs).toBeDefined();
     });
+
+    test("forwards autoLayout to basePlugin.preprocess", async () => {
+      const plugin = await createCodeShiki({ langs: ["typescript"] });
+      const longLine = `const x = ${'"a"'.repeat(80)};`;
+      const ast: Root = {
+        type: "root",
+        children: [
+          {
+            type: "code",
+            lang: "typescript",
+            meta: "showLineNumbers autoRotate",
+            value: longLine,
+          },
+        ],
+      };
+
+      await plugin.preprocess?.(ast, {}, {}, { enabled: true });
+      expect(ast.children[0]?.type).toBe("section");
+    });
   });
 });

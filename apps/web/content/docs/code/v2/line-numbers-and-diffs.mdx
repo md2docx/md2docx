@@ -23,17 +23,27 @@ const plugin = codePlugin({
 
 ### Per-Block Line Number Overrides
 
-You can also enable line numbering on individual markdown code blocks using meta strings:
+You can enable, disable, or customize line numbering on individual markdown code blocks using fence `meta` parameters:
 
 ````markdown
-```typescript showLineNumbers
+```typescript showLineNumbers start=10
 import \{ toDocx \} from "@m2d/core";
 
 const buffer = await toDocx(ast);
 ```
+
+```typescript noLineNumbers
+// Disables line numbers even when lineNumbers: true is set globally
+const plain = true;
+```
 ````
 
-Supported meta tags include `showLineNumbers`, `lineNumbers`, and `lines`.
+Supported meta tags:
+- **Enable:** `showLineNumbers`, `lineNumbers`, `lines` (or `=true`)
+- **Disable:** `noLineNumbers`, `showLineNumbers=false`, `lineNumbers=false`, `lines=false`
+- **Starting line:** `start=<n>` or `gutterStart=<n>`
+- **Block type:** `blockType=table` or `blockType=paragraph`
+- **Adaptive layout:** `autoRotate` (scales font down and switches an overflowing code block to a landscape section)
 
 ---
 

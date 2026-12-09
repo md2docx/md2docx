@@ -1,5 +1,5 @@
 {
-  "title": "Version 2.0.0",
+  "title": "Version 2.1.0",
   "description": "Remark plugin to split MDAST into DOCX sections via ~~~section and ~~~layout fenced blocks (simple YAML & JSON).",
   "pages": [
     "overview",

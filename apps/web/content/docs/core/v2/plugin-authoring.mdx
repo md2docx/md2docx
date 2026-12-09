@@ -13,14 +13,28 @@ description: Guide to authoring custom plugins for @m2d/core lifecycle hooks.
 
 ```typescript
 import type { IPlugin, Root, EmptyNode } from "@m2d/core";
-import type * as docx from "docx";
+import type {
+  AutoLayoutOptions,
+  BlockNodeChildrenProcessor,
+  Definitions,
+  DocxSection,
+  ExtendedRootContent,
+  FootnoteDefinitions,
+  IDocxProps,
+  InlineChildrenProcessor,
+  InlineDocxNodes,
+  MutableParaOptions,
+  MutableRunOptions,
+} from "@m2d/core/utils";
+import type { Paragraph, Table } from "docx";
 
 export interface IPlugin<T extends Node = EmptyNode> {
   /** Modifies or enriches the AST before rendering begins */
   preprocess?: (
     tree: Root,
-    docxProps: IDocxProps,
-    sectionProps?: ISectionProps,
+    definitions: Definitions,
+    docxProps?: IDocxProps,
+    autoLayout?: AutoLayoutOptions,
   ) => void | Promise<void>;
 
   /** Handles block-level elements (paragraphs, tables, callouts) */
@@ -29,19 +43,19 @@ export interface IPlugin<T extends Node = EmptyNode> {
     paraProps: MutableParaOptions,
     blockChildrenProcessor: BlockNodeChildrenProcessor,
     inlineChildrenProcessor: InlineChildrenProcessor,
-  ) => (docx.Paragraph | docx.Table)[];
+  ) => (Paragraph | Table)[];
 
   /** Handles phrasing/inline-level elements (runs, badges, links) */
   inline?: (
-    node: ExtendedPhrasingContent<T>,
-    runProps: docx.IRunOptions,
+    node: ExtendedRootContent<T>,
+    runProps: MutableRunOptions,
     definitions: Definitions,
     footnoteDefinitions: FootnoteDefinitions,
     inlineChildrenProcessor: InlineChildrenProcessor,
-  ) => docx.IRun[];
+  ) => InlineDocxNodes[];
 
-  /** Final cleanup or cache flushing after document packaging */
-  postprocess?: (sections: docx.ISectionOptions[]) => void | Promise<void>;
+  /** Final cleanup or transformations after document assembly */
+  postprocess?: (sections: DocxSection[]) => void | Promise<void>;
 }
 ```
 
@@ -51,7 +65,7 @@ export interface IPlugin<T extends Node = EmptyNode> {
 
 ```mermaid
 flowchart TD
-    A["Input Markdown AST (Root)"] --> B["preprocess(tree, docxProps, sectionProps)"]
+    A["Input Markdown AST (Root)"] --> B["preprocess(tree, definitions, docxProps, autoLayout)"]
     B --> C["Section Parsing & Hierarchy Resolution"]
     C --> D{"AST Node Classification"}
     D -->|"Block Node"| E["plugin.block(node, paraProps, ...)"]
@@ -72,3 +86,5 @@ flowchart TD
    Import `warnOnce` from `@m2d/core/utils` to avoid flooding the developer's console when encountering recurring unsupported patterns.
 3. **Resilient Error Modes**:
    Never allow an unexpected error to crash the `toDocx` conversion. Provide configurable error strategies (`"warn" | "throw" | "silent"`) and render visible warning badges in Word.
+4. **Bound Concurrent Async Work**:
+   Use `createConcurrencyLimiter(limit)` from `@m2d/core/utils` when your `preprocess` hook schedules heavy async tasks (such as diagram rendering or remote fetches) so large documents don't overwhelm the event loop.

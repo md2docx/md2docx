@@ -20,7 +20,7 @@ Configuration options for the Shiki code highlighting plugin.
 
 > `optional` **blockType?**: `"table"` \| `"paragraph"`
 
-Defined in: [code/src/types.ts:126](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L126)
+Defined in: [code/src/types.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L128)
 
 Block presentation type when lineNumbers is false:
 - "table": renders a padded single-cell table with background shading and border.
@@ -42,7 +42,7 @@ Block presentation type when lineNumbers is false:
 
 > `optional` **customThemes?**: `Record`\<`string`, `Partial`\<[`ICodeTheme`](ICodeTheme.mdx)\>\>
 
-Defined in: [code/src/types.ts:88](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L88)
+Defined in: [code/src/types.ts:90](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L90)
 
 Additional custom themes catalog mapped by name.
 
@@ -56,7 +56,7 @@ Additional custom themes catalog mapped by name.
 
 > `optional` **diffHighlight?**: `boolean`
 
-Defined in: [code/src/types.ts:138](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L138)
+Defined in: [code/src/types.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L140)
 
 Whether to detect and style git diff additions and deletions.
 
@@ -76,7 +76,7 @@ true
 
 > `optional` **fontFamily?**: `string`
 
-Defined in: [code/src/types.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L112)
+Defined in: [code/src/types.ts:114](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L114)
 
 Monospace font family for code blocks and inline code runs.
 
@@ -96,7 +96,7 @@ Monospace font family for code blocks and inline code runs.
 
 > `optional` **fontSize?**: `number`
 
-Defined in: [code/src/types.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L118)
+Defined in: [code/src/types.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L120)
 
 Font size in half-points (e.g. 19 = 9.5pt, 20 = 10pt, 24 = 12pt).
 
@@ -116,7 +116,7 @@ Font size in half-points (e.g. 19 = 9.5pt, 20 = 10pt, 24 = 12pt).
 
 > `optional` **gutterStart?**: `number`
 
-Defined in: [code/src/types.ts:100](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L100)
+Defined in: [code/src/types.ts:102](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L102)
 
 Starting line number for gutter.
 
@@ -136,7 +136,7 @@ Starting line number for gutter.
 
 > `optional` **gutterWidthPercent?**: `number`
 
-Defined in: [code/src/types.ts:106](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L106)
+Defined in: [code/src/types.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L108)
 
 Width percentage allocated to gutter column when lineNumbers is true.
 Auto-calculated based on line count if not specified.
@@ -166,7 +166,7 @@ If omitted, a shared singleton highlighter is automatically managed.
 
 > `optional` **highlightInline?**: `boolean`
 
-Defined in: [code/src/types.ts:132](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L132)
+Defined in: [code/src/types.ts:134](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L134)
 
 Whether to intercept and highlight inlineCode MDAST nodes.
 
@@ -196,11 +196,27 @@ Additional languages to preload when auto-initializing Shiki.
 
 ***
 
+### layout?
+
+> `optional` **layout?**: `AutoLayoutOptions`\<`Code`\>
+
+Defined in: [code/src/types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+
+Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
+By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while
+`autoRotate` / `autoResize` remain opt-in (via `layout.autoRotate: true` or fence `meta` `autoRotate`).
+
+#### Inherited from
+
+[`ICodeShikiOptions`](ICodeShikiOptions.mdx).[`layout`](ICodeShikiOptions.mdx#layout)
+
+***
+
 ### lineNumbers?
 
 > `optional` **lineNumbers?**: `boolean`
 
-Defined in: [code/src/types.ts:94](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L94)
+Defined in: [code/src/types.ts:96](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L96)
 
 Whether to display line numbers in a gutter column.
 
@@ -235,7 +251,7 @@ Defaults to matching the plugin `theme` option if string, or "github-light".
 
 > `optional` **tabSize?**: `number`
 
-Defined in: [code/src/types.ts:144](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L144)
+Defined in: [code/src/types.ts:146](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L146)
 
 Number of spaces to replace tab (\t) characters with.
 
@@ -255,7 +271,7 @@ Number of spaces to replace tab (\t) characters with.
 
 > `optional` **theme?**: [`PresetThemeName`](../type-aliases/PresetThemeName.mdx) \| `string` & `object` \| [`ICodeTheme`](ICodeTheme.mdx)
 
-Defined in: [code/src/types.ts:83](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L83)
+Defined in: [code/src/types.ts:85](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L85)
 
 Active theme name or custom theme object.
 
@@ -291,7 +307,7 @@ Shiki themes to preload during creation.
 
 > `optional` **tokenizer?**: (`code`, `language?`) => [`Token`](Token.mdx)[][]
 
-Defined in: [code/src/types.ts:149](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L149)
+Defined in: [code/src/types.ts:151](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L151)
 
 Optional custom tokenizer override.
 

@@ -49,7 +49,7 @@ const plugin = imagePlugin({
 
 ## Caching Architecture
 
-`@m2d/image` integrates with `@m2d/core/cache` to eliminate redundant network requests and expensive canvas conversions:
+`@m2d/image` integrates with `@m2d/cache` to eliminate redundant network requests and expensive canvas conversions:
 
 1. **L1 In-Memory Cache**: Reuses in-flight Promises during simultaneous conversions.
 2. **L2 IndexedDB Persistence**: Stores converted binary image buffers in browser IndexedDB under the `img` namespace.

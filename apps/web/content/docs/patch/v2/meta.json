@@ -1,5 +1,5 @@
 {
-  "title": "Version 2.0.0",
+  "title": "Version 2.0.1",
   "description": "AST-driven DOCX template patching powered by @m2d/core and docx patchDocument. Inject MDAST trees (tables, lists, headings, inline runs) into pre-designed .docx templates.",
   "pages": [
     "overview",

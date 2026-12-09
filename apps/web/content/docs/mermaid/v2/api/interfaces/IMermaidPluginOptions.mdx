@@ -6,7 +6,7 @@
 
 # Interface: IMermaidPluginOptions
 
-Defined in: [index.ts:16](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L16)
+Defined in: [index.ts:17](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L17)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [index.ts:16](https://github.com/md2docx/md2docx/blob/main/packages/
 
 > `optional` **autoFix?**: `boolean`
 
-Defined in: [index.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L36)
+Defined in: [index.ts:37](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L37)
 
 Whether to automatically attempt best-effort repair of common Mermaid syntax errors
 (e.g. unquoted labels containing special characters like @, :, /, parentheses).
@@ -31,7 +31,7 @@ true
 
 > `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
 
-Defined in: [index.ts:41](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L41)
+Defined in: [index.ts:42](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L42)
 
 In-memory cache object, useful for cache sharing across plugins/tabs.
 
@@ -41,9 +41,41 @@ In-memory cache object, useful for cache sharing across plugins/tabs.
 
 > `optional` **cacheConfig?**: `CacheConfigType`\<`RenderResult` \| `undefined`\>
 
-Defined in: [index.ts:44](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L44)
+Defined in: [index.ts:45](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L45)
 
 Configure caching
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [index.ts:54](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L54)
+
+Maximum number of Mermaid diagrams rendered concurrently.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### debug?
+
+> `optional` **debug?**: `boolean`
+
+Defined in: [index.ts:60](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L60)
+
+Enable verbose warning logs during Mermaid syntax recovery attempts.
+
+#### Default
+
+```ts
+false
+```
 
 ***
 
@@ -51,7 +83,7 @@ Configure caching
 
 > `optional` **fixMermaid?**: (`mermaidCode`, `error`) => `string`
 
-Defined in: [index.ts:29](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L29)
+Defined in: [index.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L30)
 
 Optional fixer function to repair invalid Mermaid code before retrying render.
 
@@ -75,7 +107,7 @@ Optional fixer function to repair invalid Mermaid code before retrying render.
 
 > `optional` **maxAgeMinutes?**: `number`
 
-Defined in: [index.ts:47](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L47)
+Defined in: [index.ts:48](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L48)
 
 Clean up the entries that are not used for following minutes.
 
@@ -91,7 +123,7 @@ Clean up the entries that are not used for following minutes.
 
 > `optional` **mermaidConfig?**: `MermaidConfig`
 
-Defined in: [index.ts:24](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L24)
+Defined in: [index.ts:25](https://github.com/md2docx/md2docx/blob/main/packages/mermaid/src/index.ts#L25)
 
 Options for configuring Mermaid rendering.
 

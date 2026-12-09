@@ -103,6 +103,7 @@ const docxBlob = await toDocx(ast, {
 | `fontFamily`    | `string`                        | `"Consolas"`             | Monospace font family for Word code runs.                                                            |
 | `fontSize`      | `number`                        | `19`                     | Half-points font size (19 = 9.5pt).                                                                  |
 | `diffHighlight` | `boolean`                       | `true`                   | Highlights unified diff additions (`+`) and deletions (`-`).                                         |
+| `layout`        | `AutoLayoutOptions<Code>`       | `undefined`              | Adaptive layout options (`autoScaleFont`, opt-in `autoRotate` / `autoResize`).                       |
 
 ---
 

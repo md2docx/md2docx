@@ -6,7 +6,7 @@
 
 # Interface: IMermaidNodePluginOptions
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:24](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L24)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:25](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L25)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/mermaid-node/src/mermaid-node.ts:24](https://github.com/md
 
 > `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:50](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L50)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:51](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L51)
 
 In-memory cache object, useful for cache sharing across plugins.
 
@@ -24,9 +24,41 @@ In-memory cache object, useful for cache sharing across plugins.
 
 > `optional` **cacheConfig?**: `CacheConfigType`\<[`RenderResultLike`](RenderResultLike.mdx) \| `undefined`\>
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:53](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L53)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:54](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L54)
 
 Configure caching
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:60](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L60)
+
+Maximum number of Mermaid diagrams rendered concurrently.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### debug?
+
+> `optional` **debug?**: `boolean`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:66](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L66)
+
+Enable verbose warning logs on Mermaid render or recovery failures.
+
+#### Default
+
+```ts
+false
+```
 
 ***
 
@@ -34,7 +66,7 @@ Configure caching
 
 > `optional` **fixMermaid?**: (`mermaidCode`, `error`) => `string`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:45](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L45)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:46](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L46)
 
 Optional fixer function to repair invalid Mermaid code before retrying render.
 
@@ -58,7 +90,7 @@ Optional fixer function to repair invalid Mermaid code before retrying render.
 
 > `optional` **renderOptions?**: [`RenderOptions`](RenderOptions.mdx)
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:40](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L40)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:41](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L41)
 
 Additional render options passed to beautiful-mermaid (e.g. font, padding, nodeSpacing, layerSpacing, componentSpacing).
 
@@ -68,7 +100,7 @@ Additional render options passed to beautiful-mermaid (e.g. font, padding, nodeS
 
 > `optional` **theme?**: [`MermaidTheme`](../type-aliases/MermaidTheme.mdx)
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:29](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L29)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L30)
 
 Built-in theme name (e.g. 'zinc-light', 'zinc-dark', 'github-light', 'github-dark', 'dracula') or custom theme object.
 
@@ -84,7 +116,7 @@ Built-in theme name (e.g. 'zinc-light', 'zinc-dark', 'github-light', 'github-dar
 
 > `optional` **transparent?**: `boolean`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:35](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L35)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L36)
 
 Whether to render with a transparent background.
 

@@ -51,10 +51,47 @@ export interface IMermaidNodePluginOptions {
 
   /** Configure caching */
   cacheConfig?: CacheConfigType<RenderResultLike | undefined>;
+
+  /**
+   * Maximum number of Mermaid diagrams rendered concurrently.
+   * @default 4
+   */
+  concurrency?: number;
+
+  /**
+   * Enable verbose warning logs on Mermaid render or recovery failures.
+   * @default false
+   */
+  debug?: boolean;
 }
 
 /** Cache namespace for Node.js Mermaid rendering */
 const NAMESPACE = "mmd-node";
+
+const createConcurrencyLimiter = (concurrency: number) => {
+  const limit = Math.max(1, Math.floor(concurrency));
+  let active = 0;
+  const queue: Array<() => void> = [];
+
+  const next = () => {
+    active--;
+    const run = queue.shift();
+    if (run) run();
+  };
+
+  return <T>(fn: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const execute = () => {
+        active++;
+        Promise.resolve().then(fn).then(resolve, reject).finally(next);
+      };
+      if (active < limit) {
+        execute();
+      } else {
+        queue.push(execute);
+      }
+    });
+};
 
 const defaultCacheConfig = {
   cacheMode: "both",
@@ -379,13 +416,17 @@ const renderDiagram = async (
         const svg = inlineSvgCssVariables(rawSvg, isTransparent);
         return { svg, diagramType: "mermaid" };
       } catch (fixErr) {
-        console.warn(
-          "[m2d/mermaid-node] Custom fixMermaid attempt failed:",
-          fixErr,
-        );
+        if (options.debug) {
+          console.warn(
+            "[m2d/mermaid-node] Custom fixMermaid attempt failed:",
+            fixErr,
+          );
+        }
       }
     }
-    console.warn("[m2d/mermaid-node] Failed to render diagram:", error);
+    if (options?.debug) {
+      console.warn("[m2d/mermaid-node] Failed to render diagram:", error);
+    }
     return undefined;
   }
 };
@@ -440,10 +481,12 @@ export const mermaidNodePlugin: (
       shouldCache: (res) => Boolean(res?.svg?.length),
     },
   );
+  const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
+  const limitedRenderer = (code: string) => limit(() => cachedRenderer(code));
 
   return {
     preprocess: async (root: Root) => {
-      walkAndTransform(root, cachedRenderer);
+      walkAndTransform(root, limitedRenderer);
     },
   };
 };

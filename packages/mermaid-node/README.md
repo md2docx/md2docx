@@ -106,6 +106,12 @@ export interface IMermaidNodePluginOptions {
 
   /** Persistent cache configuration */
   cacheConfig?: CacheConfigType;
+
+  /** Maximum number of concurrent Mermaid renders (default: 4) */
+  concurrency?: number;
+
+  /** Enable verbose recovery/debug warnings during rendering (default: false) */
+  debug?: boolean;
 }
 ```
 

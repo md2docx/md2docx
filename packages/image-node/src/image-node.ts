@@ -399,8 +399,20 @@ export const nodeImagePlugin: (options?: INodeImagePluginOptions) => IPlugin = (
   const resolver = options?.imageResolver ?? defaultNodeImageResolver;
 
   const preprocess = async (root: Root, definitions: Definitions) => {
+    const isHeaderFooter = Boolean(
+      (root as { data?: { isHeaderFooter?: boolean } }).data?.isHeaderFooter,
+    );
+    const effectiveOptions = isHeaderFooter
+      ? { ...options, maxH: Math.min(options?.maxH ?? 8, 0.3) }
+      : options;
     const promises: Promise<void>[] = [];
-    collectImagePromises(root, promises, definitions, resolver, options);
+    collectImagePromises(
+      root,
+      promises,
+      definitions,
+      resolver,
+      effectiveOptions,
+    );
     await Promise.all(promises);
   };
 

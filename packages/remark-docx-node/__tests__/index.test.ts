@@ -132,6 +132,7 @@ describe("remarkDocx Node compiler plugin", () => {
 
     const result = await processor.process("# Main").then((res) => res.result);
     expect(result).toBeInstanceOf(Blob);
-    expect(customSpy).toHaveBeenCalledTimes(1);
+    // 1 body AST + 3 header ASTs (default/first/even) + 1 frontmatter footer AST
+    expect(customSpy).toHaveBeenCalledTimes(5);
   });
 });

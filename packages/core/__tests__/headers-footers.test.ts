@@ -105,4 +105,50 @@ describe("headers and footers via toSections and toDocx", () => {
     expect(blob instanceof Blob).toBe(true);
     expect((blob as Blob).size).toBeGreaterThan(0);
   });
+
+  it("expands %page%, %pages%, and tab-stop alignment in headerAst and footerAst", async () => {
+    const rootNode: Root = {
+      type: "root",
+      children: [
+        { type: "paragraph", children: [{ type: "text", value: "Body" }] },
+      ],
+    };
+
+    const {
+      sections: [section],
+    } = await toSections(rootNode, {
+      sectionProps: {
+        headerAst: {
+          type: "root",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Left\tRight" }],
+            },
+          ],
+        },
+        footerAst: {
+          type: "root",
+          children: [
+            {
+              type: "paragraph",
+              children: [
+                { type: "text", value: "Footer\tPage %page% of %pages%" },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    const headerStr = JSON.stringify(section.headers?.default);
+    const footerStr = JSON.stringify(section.footers?.default);
+
+    expect(headerStr).toContain("w:tabs");
+    expect(headerStr).toContain("w:tab");
+    expect(footerStr).toContain("w:tabs");
+    expect(footerStr).toContain("w:tab");
+    expect(footerStr).toContain("PAGE");
+    expect(footerStr).toContain("NUMPAGES");
+  });
 });

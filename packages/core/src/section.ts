@@ -9,9 +9,13 @@ import {
   InternalHyperlink,
   type IParagraphOptions,
   type IPropertiesOptions,
+  PageNumber,
   Paragraph,
   ShadingType,
+  Tab,
   type Table,
+  TabStopPosition,
+  TabStopType,
   TextRun,
 } from "docx";
 import type { Blockquote, Root, RootContent } from "mdast";
@@ -41,6 +45,36 @@ import {
 } from "./utils";
 
 /**
+ * Splits header/footer text on `%page%`, `%pages%`, and `\t`, converting
+ * placeholders and tabs into Word `PageNumber` / `Tab` `TextRun`s.
+ */
+const renderHeaderFooterText = (
+  value: string,
+  newRunProps: MutableRunOptions,
+  normalizeText: (text: string) => string,
+): TextRun[] => {
+  const parts = value.split(/(%page%|%pages%|\t)/g);
+  const runs: TextRun[] = [];
+  for (const part of parts) {
+    if (!part) continue;
+    if (part === "%page%") {
+      runs.push(
+        new TextRun({ children: [PageNumber.CURRENT], ...newRunProps }),
+      );
+    } else if (part === "%pages%") {
+      runs.push(
+        new TextRun({ children: [PageNumber.TOTAL_PAGES], ...newRunProps }),
+      );
+    } else if (part === "\t") {
+      runs.push(new TextRun({ children: [new Tab()], ...newRunProps }));
+    } else {
+      runs.push(...parseFormattedTextRuns(part, newRunProps, normalizeText));
+    }
+  }
+  return runs;
+};
+
+/**
  * Creates an inline content processor that converts MDAST inline elements to DOCX-compatible runs.
  * @param definitions - Map of definitions
  * @param footnoteDefinitions - Map of footnote definitions
@@ -52,9 +86,11 @@ export const createInlineProcessor = (
   footnoteDefinitions: FootnoteDefinitions,
   plugins: IPlugin[],
   trimInnerSpaces: boolean,
+  isHeaderFooter = false,
 ) => {
   const normalizeText = (text: string) =>
     trimInnerSpaces ? text.replace(/ +/g, " ") : text;
+
   /** inline node children processor */
   const processInlineNodeChildren: InlineChildrenProcessor = (
     node,
@@ -90,11 +126,17 @@ export const createInlineProcessor = (
                         break: 1,
                       }),
                   )
-                : parseFormattedTextRuns(
-                    node.value,
-                    newRunProps,
-                    normalizeText,
-                  )),
+                : isHeaderFooter && /%page%|%pages%|\t/.test(node.value)
+                  ? renderHeaderFooterText(
+                      node.value,
+                      newRunProps,
+                      normalizeText,
+                    )
+                  : parseFormattedTextRuns(
+                      node.value,
+                      newRunProps,
+                      normalizeText,
+                    )),
             ];
           case "checkbox":
             // skipcq: JS-0066
@@ -341,12 +383,14 @@ const createBlockProcessor = (
   useTitle: boolean,
   docxProps?: IDocxProps,
   bookmarkCounts = new Map<string, number>(),
+  isHeaderFooter = false,
 ): BlockNodeChildrenProcessor => {
   const processInlineNodeChildren = createInlineProcessor(
     definitions,
     footnoteDefinitions,
     plugins,
     trimInnerSpaces,
+    isHeaderFooter,
   );
 
   const processBlockNodeChildren: BlockNodeChildrenProcessor = (
@@ -381,10 +425,37 @@ const createBlockProcessor = (
                   new TextRun(" "),
                 ]
               : [];
+          const tabCount = isHeaderFooter
+            ? (getTextContent(node).match(/\t/g)?.length ?? 0)
+            : 0;
+          const autoTabStops =
+            tabCount > 0 && !newParaProps.tabStops
+              ? {
+                  tabStops:
+                    tabCount >= 2
+                      ? [
+                          {
+                            type: TabStopType.CENTER,
+                            position: Math.round(TabStopPosition.MAX / 2),
+                          },
+                          {
+                            type: TabStopType.RIGHT,
+                            position: TabStopPosition.MAX,
+                          },
+                        ]
+                      : [
+                          {
+                            type: TabStopType.RIGHT,
+                            position: TabStopPosition.MAX,
+                          },
+                        ],
+                }
+              : {};
           return [
             ...docxNodes,
             new Paragraph({
               ...preStyles,
+              ...autoTabStops,
               ...newParaProps,
               children: [
                 ...checkbox,
@@ -597,6 +668,13 @@ const compileHeaderFooter = async <T extends Header | Footer>({
   for (const key of ["default", "first", "even"] as const) {
     const ast = astMap[key];
     if (ast) {
+      for (const plugin of plugins) {
+        await plugin?.preprocess?.(
+          ast,
+          definitions,
+          docxProps ?? DEFAULT_DOCX_PROPS,
+        );
+      }
       const subSection = await compileSectionContent(ast.children, {
         definitions,
         sectionProps: {
@@ -606,6 +684,7 @@ const compileHeaderFooter = async <T extends Header | Footer>({
         },
         docxProps,
         plugins,
+        isHeaderFooter: true,
       });
       result[key] = new Constructor({
         children: subSection.children as (Paragraph | Table)[],
@@ -622,6 +701,7 @@ interface CompileSectionContentOptions {
   docxProps?: IDocxProps;
   plugins?: IPlugin[];
   bookmarkCounts?: Map<string, number>;
+  isHeaderFooter?: boolean;
 }
 
 /**
@@ -640,6 +720,7 @@ const compileSectionContent = async (
     docxProps,
     plugins = [],
     bookmarkCounts,
+    isHeaderFooter = false,
   }: CompileSectionContentOptions,
 ): Promise<DocxSection> => {
   const { useTitle, trimInnerSpaces, headerAst, footerAst, ...sectionProps } = {
@@ -655,6 +736,7 @@ const compileSectionContent = async (
     useTitle,
     docxProps,
     bookmarkCounts,
+    isHeaderFooter,
   );
 
   const commonHeaderFooterOptions = {

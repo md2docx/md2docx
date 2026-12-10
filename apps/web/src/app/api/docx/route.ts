@@ -28,6 +28,8 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { buildDocxHeaderFooterSectionProps } from "../../../components/docx-demo/header-footer";
+import type { HeaderFooterMode } from "../../../components/docx-demo/types";
 
 const docxProcessor = unified()
   .use(remarkFrontmatter)
@@ -120,6 +122,7 @@ const generateDocxResponse = async (
   layoutOptions?: LayoutOptions,
   target = "md2docx",
   codeEngine = "code",
+  sectionProps?: Record<string, unknown>,
 ): Promise<NextResponse> => {
   const start = performance.now();
   let buffer: unknown;
@@ -167,7 +170,14 @@ const generateDocxResponse = async (
       .use(remarkMath)
       .use(remarkFrontmatter)
       .use(remarkSection)
-      .use(remarkDocxNode, "arraybuffer", fileProps, undefined, pluginProps);
+      .use(
+        remarkDocxNode,
+        "arraybuffer",
+        fileProps,
+        // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+        sectionProps as any,
+        pluginProps,
+      );
 
     const res = await processor.process(markdown);
     buffer = await res.result;
@@ -176,6 +186,8 @@ const generateDocxResponse = async (
     const mdast = docxProcessor.runSync(docxProcessor.parse(markdown)) as Root;
     buffer = await toDocx(mdast, {
       docxProps: fileProps,
+      // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+      sectionProps: sectionProps as any,
       plugins: (await getServerPlugins(
         pluginsConfig,
         layoutOptions,
@@ -241,6 +253,19 @@ export const POST = async (req: NextRequest) => {
     const plugins = body?.plugins as Record<string, boolean> | undefined;
     const coverPage = body?.coverPage as boolean | undefined;
     const infoBox = body?.infoBox as boolean | undefined;
+    const headerFooterMode =
+      (body?.headerFooterMode as HeaderFooterMode | undefined) ?? "frontmatter";
+    const resolvedMode =
+      headerFooterMode === "markdown" && target === "mdast2docx"
+        ? "docx"
+        : headerFooterMode;
+    const sectionProps = buildDocxHeaderFooterSectionProps({
+      mode: resolvedMode,
+      headerMarkdown: body?.headerMarkdown as string | undefined,
+      footerMarkdown: body?.footerMarkdown as string | undefined,
+      headerAstJson: body?.headerAstJson as string | undefined,
+      footerAstJson: body?.footerAstJson as string | undefined,
+    });
     return await generateDocxResponse(
       md,
       "document.docx",
@@ -252,6 +277,7 @@ export const POST = async (req: NextRequest) => {
       },
       target,
       codeEngine,
+      sectionProps,
     );
   } catch (error) {
     console.error("Error generating DOCX from body:", error);

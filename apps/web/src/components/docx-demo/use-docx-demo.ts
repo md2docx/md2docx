@@ -334,6 +334,11 @@ export const useDocxDemo = () => {
           coverPage,
           infoBox,
           codeEngine,
+          headerFooterMode,
+          headerMarkdown,
+          footerMarkdown,
+          headerAstJson,
+          footerAstJson,
         }),
       });
 

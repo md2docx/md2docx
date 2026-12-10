@@ -151,4 +151,31 @@ describe("headers and footers via toSections and toDocx", () => {
     expect(footerStr).toContain("PAGE");
     expect(footerStr).toContain("NUMPAGES");
   });
+
+  it("applies configurable headerStyle and footerStyle spacing and borderColor or disables them", async () => {
+    const rootNode: Root = {
+      type: "root",
+      children: [
+        { type: "paragraph", children: [{ type: "text", value: "Body" }] },
+      ],
+    };
+
+    const {
+      sections: [customSec],
+    } = await toSections(rootNode, {
+      sectionProps: {
+        headerAst: sampleHeaderAst,
+        footerAst: sampleFooterAst,
+        headerStyle: { spacing: 240, borderColor: "#2563EB", borderSize: 6 },
+        footerStyle: false,
+      },
+    });
+
+    const customHeaderStr = JSON.stringify(customSec.headers?.default);
+    const suppressedFooterStr = JSON.stringify(customSec.footers?.default);
+
+    expect(customHeaderStr).toContain("240");
+    expect(customHeaderStr).toContain("2563EB");
+    expect(suppressedFooterStr).not.toContain("E2E8F0");
+  });
 });

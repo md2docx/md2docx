@@ -121,6 +121,31 @@ export interface IDefaultMdastToDocxSectionProps
    * Pre-parsed MDAST Root for section footers.
    */
   footerAst?: FooterAst;
+
+  /**
+   * Styling options for `headerAst`, or `false` to disable default header spacing/border.
+   */
+  headerStyle?: HeaderFooterStyleOptions | false;
+
+  /**
+   * Styling options for `footerAst`, or `false` to disable default footer spacing/border.
+   */
+  footerStyle?: HeaderFooterStyleOptions | false;
+}
+
+/**
+ * Styling options for compiled `headerAst` / `footerAst` paragraphs
+ * (spacing, bottom/top border, and vertical text alignment when paired with inline images).
+ */
+export interface HeaderFooterStyleOptions {
+  /** Spacing below header (or above footer) in twips. Set to `0` or `false` to disable. @default 160 (header) / 120 (footer) */
+  spacing?: number | false;
+  /** Border color hex (e.g. `"E2E8F0"` or `"#E2E8F0"`) for header bottom / footer top rule, or `false` to disable. @default "E2E8F0" */
+  borderColor?: string | false;
+  /** Border thickness in eighths of a point. @default 4 */
+  borderSize?: number;
+  /** Vertical text offset in half-points when a header/footer paragraph contains an inline image. Set `0` or `false` to disable. @default 8 */
+  textOffset?: number | false;
 }
 
 /**

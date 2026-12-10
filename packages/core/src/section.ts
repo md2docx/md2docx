@@ -26,6 +26,7 @@ import type {
   FooterAst,
   FootnoteDefinitions,
   HeaderAst,
+  HeaderFooterStyleOptions,
   IDefaultMdastToDocxSectionProps,
   IDocxProps,
   InlineChildrenProcessor,
@@ -373,6 +374,67 @@ const extractCallout = (
 };
 
 /**
+ * Resolves default spacing, border, and vertical text-offset options for
+ * `headerAst` / `footerAst` paragraphs unless explicitly disabled (`false`).
+ */
+const resolveHeaderFooterParaOptions = (
+  kind: "header" | "footer" | false,
+  sectionProps?: ISectionProps,
+): { paraOptions: IParagraphOptions; textOffset: number } => {
+  if (!kind) return { paraOptions: {}, textOffset: 0 };
+  const isHeader = kind === "header";
+  const styleOpt: HeaderFooterStyleOptions | false | undefined = isHeader
+    ? sectionProps?.headerStyle
+    : sectionProps?.footerStyle;
+  if (styleOpt === false) return { paraOptions: {}, textOffset: 0 };
+
+  const spacingTwips =
+    styleOpt?.spacing === false
+      ? 0
+      : (styleOpt?.spacing ?? (isHeader ? 160 : 120));
+  const rawBorderColor =
+    styleOpt?.borderColor === false
+      ? undefined
+      : (styleOpt?.borderColor ?? "E2E8F0").replace(/^#/, "");
+  const borderSize = styleOpt?.borderSize ?? 4;
+  const textOffset =
+    styleOpt?.textOffset === false ? 0 : (styleOpt?.textOffset ?? 8);
+
+  const paraOptions: IParagraphOptions = {
+    ...(spacingTwips > 0
+      ? {
+          spacing: isHeader
+            ? { after: spacingTwips }
+            : { before: spacingTwips },
+        }
+      : {}),
+    ...(rawBorderColor
+      ? {
+          border: isHeader
+            ? {
+                bottom: {
+                  style: BorderStyle.SINGLE,
+                  size: borderSize,
+                  color: rawBorderColor,
+                  space: 6,
+                },
+              }
+            : {
+                top: {
+                  style: BorderStyle.SINGLE,
+                  size: borderSize,
+                  color: rawBorderColor,
+                  space: 6,
+                },
+              },
+        }
+      : {}),
+  };
+
+  return { paraOptions, textOffset };
+};
+
+/**
  * Creates a block-level MDAST children processor for a section.
  */
 const createBlockProcessor = (
@@ -383,15 +445,18 @@ const createBlockProcessor = (
   useTitle: boolean,
   docxProps?: IDocxProps,
   bookmarkCounts = new Map<string, number>(),
-  isHeaderFooter = false,
+  headerFooterKind: "header" | "footer" | false = false,
+  sectionProps?: ISectionProps,
 ): BlockNodeChildrenProcessor => {
   const processInlineNodeChildren = createInlineProcessor(
     definitions,
     footnoteDefinitions,
     plugins,
     trimInnerSpaces,
-    isHeaderFooter,
+    Boolean(headerFooterKind),
   );
+  const { paraOptions: hfParaOptions, textOffset: hfTextOffset } =
+    resolveHeaderFooterParaOptions(headerFooterKind, sectionProps);
 
   const processBlockNodeChildren: BlockNodeChildrenProcessor = (
     parent,
@@ -425,7 +490,7 @@ const createBlockProcessor = (
                   new TextRun(" "),
                 ]
               : [];
-          const tabCount = isHeaderFooter
+          const tabCount = headerFooterKind
             ? (getTextContent(node).match(/\t/g)?.length ?? 0)
             : 0;
           const autoTabStops =
@@ -451,16 +516,29 @@ const createBlockProcessor = (
                         ],
                 }
               : {};
+          const hasInlineImage =
+            Boolean(headerFooterKind) &&
+            hfTextOffset > 0 &&
+            Array.isArray(node.children) &&
+            node.children.some((c) => {
+              const t =
+                (c as { type?: string; _type?: string })._type ?? c.type;
+              return t === "image" || t === "svg" || t === "imageReference";
+            });
+          const inlineRunProps = hasInlineImage
+            ? { position: hfTextOffset, ...newParaProps }
+            : newParaProps;
           return [
             ...docxNodes,
             new Paragraph({
               ...preStyles,
+              ...hfParaOptions,
               ...autoTabStops,
               ...newParaProps,
               children: [
                 ...checkbox,
                 // @ts-expect-error -- passing all data
-                ...processInlineNodeChildren(node, newParaProps),
+                ...processInlineNodeChildren(node, inlineRunProps),
               ],
             }),
           ];
@@ -668,6 +746,10 @@ const compileHeaderFooter = async <T extends Header | Footer>({
   for (const key of ["default", "first", "even"] as const) {
     const ast = astMap[key];
     if (ast) {
+      (ast as { data?: Record<string, unknown> }).data = {
+        ...(ast as { data?: Record<string, unknown> }).data,
+        isHeaderFooter: true,
+      };
       for (const plugin of plugins) {
         await plugin?.preprocess?.(
           ast,
@@ -684,7 +766,7 @@ const compileHeaderFooter = async <T extends Header | Footer>({
         },
         docxProps,
         plugins,
-        isHeaderFooter: true,
+        headerFooterKind: Constructor === Header ? "header" : "footer",
       });
       result[key] = new Constructor({
         children: subSection.children as (Paragraph | Table)[],
@@ -701,7 +783,7 @@ interface CompileSectionContentOptions {
   docxProps?: IDocxProps;
   plugins?: IPlugin[];
   bookmarkCounts?: Map<string, number>;
-  isHeaderFooter?: boolean;
+  headerFooterKind?: "header" | "footer" | false;
 }
 
 /**
@@ -720,7 +802,7 @@ const compileSectionContent = async (
     docxProps,
     plugins = [],
     bookmarkCounts,
-    isHeaderFooter = false,
+    headerFooterKind = false,
   }: CompileSectionContentOptions,
 ): Promise<DocxSection> => {
   const { useTitle, trimInnerSpaces, headerAst, footerAst, ...sectionProps } = {
@@ -736,7 +818,8 @@ const compileSectionContent = async (
     useTitle,
     docxProps,
     bookmarkCounts,
-    isHeaderFooter,
+    headerFooterKind,
+    rawSectionProps,
   );
 
   const commonHeaderFooterOptions = {

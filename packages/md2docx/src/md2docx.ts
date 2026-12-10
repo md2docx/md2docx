@@ -1,6 +1,10 @@
-import type { IDocxProps, ISectionProps } from "@m2d/core";
+import type { IDocxProps } from "@m2d/core";
 import { warnOnce } from "@m2d/core/utils";
-import { type Mdast2DocxPluginProps, remarkDocx } from "@m2d/remark-docx";
+import {
+  type Mdast2DocxPluginProps,
+  type RemarkSectionProps,
+  remarkDocx,
+} from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
 import type { OutputType } from "docx";
 import remarkFrontmatter from "remark-frontmatter";
@@ -24,7 +28,7 @@ import { unified } from "unified";
 export const md2docx = async (
   md: string,
   docxProps: IDocxProps = {},
-  sectionProps?: ISectionProps,
+  sectionProps?: RemarkSectionProps,
   outputType: OutputType = "blob",
   pluginProps?: Mdast2DocxPluginProps,
 ) => {

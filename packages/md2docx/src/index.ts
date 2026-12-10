@@ -8,7 +8,10 @@ export {
   PatchType,
   patchDetector,
 } from "@m2d/patch";
-export type { Mdast2DocxPluginProps } from "@m2d/remark-docx";
+export type {
+  Mdast2DocxPluginProps,
+  RemarkSectionProps,
+} from "@m2d/remark-docx";
 export type { OutputType } from "docx";
 export * from "./md2docx";
 export * from "./patch";

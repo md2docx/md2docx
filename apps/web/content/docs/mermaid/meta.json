@@ -2,8 +2,8 @@
   "title": "@m2d/mermaid",
   "description": "Mermaid to DOCX Plugin",
   "tagLine": "Enhance Markdown-to-DOCX conversion with Mermaid and mindmap diagram support using this plugin for @m2d/core. Converts code blocks into SVG images with customizable Mermaid config.",
-  "lastModified": "2026-12-09T08:47:29.910Z",
-  "version": "2.1.0",
+  "lastModified": "2026-12-10T15:54:58.320Z",
+  "version": "2.1.1",
   "root": true,
   "icon": "GitGraph",
   "pages": [

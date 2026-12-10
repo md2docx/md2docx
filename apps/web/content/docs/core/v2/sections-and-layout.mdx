@@ -195,3 +195,28 @@ const docxBlob = await toDocx(mdast, {
 2. **`autoRotate`:** Wraps still-overflowing blocks in a **Landscape** `SectionNode` (splitting enclosing `SectionNode`s if needed).
 3. **`autoResize`:** Expands page dimensions to **A3** if content still overflows in Landscape.
 4. **`headerAst` / `footerAst` & `computeSectionProps`:** Suppress/override headers & footers or compute custom `ISectionProps` dynamically.
+
+---
+
+## Headers, Footers, Page Numbers & Alignment
+
+`headerAst` and `footerAst` (as well as `headerMarkdown` / `footerMarkdown` in `@m2d/md2docx` and `@m2d/remark-docx`, native `docx` `headers` / `footers`, or `header:` / `footer:` in frontmatter and `~~~section` fences) can be chosen based on your specific needs:
+
+- **Full Plugin Preprocessing:** Images (`![logo](https://.../logo.png)`), links, formatting, and HTML inside headers/footers are preprocessed automatically by active plugins, with unhinted header/footer images automatically capped to `0.3 in` height.
+- **Dynamic Page Numbers (`%page%` / `%pages%`):** Automatically expanded to Word `PAGE` and `NUMPAGES` fields (`PageNumber.CURRENT` / `PageNumber.TOTAL_PAGES`).
+- **Tab-Stop Alignment (`\t`):** Separating header/footer content with `\t` automatically inserts `<w:tab/>` and right/center tab stops:
+  - **1 `\t`:** Left-aligned + Right-aligned (`Left\tRight`)
+  - **2 `\t`s:** Left-aligned + Centered + Right-aligned (`Left\tCenter\tRight`)
+- **Configurable Spacing, Borders & Vertical Alignment (`headerStyle` / `footerStyle`):** Defaults to subtle spacing (`160` twips below headers / `120` above footers), a `0.5pt` `#E2E8F0` divider rule, and `8` half-point vertical text centering when paired with inline images. Customize any field or pass `false` to disable:
+
+```typescript
+await toDocx(mdast, {
+  plugins: [imagePlugin()],
+  sectionProps: {
+    headerAst: parseMarkdown("![Logo](https://example.com/logo.png)\t**Confidential**"),
+    footerAst: parseMarkdown("© 2026 Acme Corp\tPage %page% of %pages%"),
+    headerStyle: { spacing: 200, borderColor: "#2563EB", borderSize: 6, textOffset: 8 },
+    footerStyle: false, // disable default footer spacing & top border
+  },
+});
+```

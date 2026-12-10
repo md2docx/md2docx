@@ -2,8 +2,8 @@
   "title": "@m2d/code-shiki",
   "description": "Shiki Code Highlighting Plugin",
   "tagLine": "Shiki syntax highlighting and code block formatting plugin for md2docx.",
-  "lastModified": "2026-12-09T08:46:52.840Z",
-  "version": "2.0.1",
+  "lastModified": "2026-12-10T15:54:33.254Z",
+  "version": "2.0.2",
   "root": true,
   "icon": "Sparkles",
   "pages": [

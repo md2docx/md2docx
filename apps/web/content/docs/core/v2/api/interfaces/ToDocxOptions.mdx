@@ -6,7 +6,7 @@
 
 # Interface: ToDocxOptions
 
-Defined in: [packages/core/src/utils.ts:151](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L151)
+Defined in: [packages/core/src/utils.ts:176](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L176)
 
 Configuration options for `toDocx` and `toSections`.
 
@@ -16,7 +16,7 @@ Configuration options for `toDocx` and `toSections`.
 
 > `optional` **autoLayout?**: [`AutoLayoutOptions`](AutoLayoutOptions.mdx)\<[`RootContent`](../type-aliases/RootContent.mdx)\>
 
-Defined in: [packages/core/src/utils.ts:159](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L159)
+Defined in: [packages/core/src/utils.ts:184](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L184)
 
 Default adaptive layout / auto-scaling configuration shared across plugins.
 
@@ -26,7 +26,7 @@ Default adaptive layout / auto-scaling configuration shared across plugins.
 
 > `optional` **docxProps?**: [`IDocxProps`](../type-aliases/IDocxProps.mdx)
 
-Defined in: [packages/core/src/utils.ts:155](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L155)
+Defined in: [packages/core/src/utils.ts:180](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L180)
 
 Pure `docx.Document` options (`title`, `creator`, `styles`, `numbering`, etc.).
 
@@ -36,7 +36,7 @@ Pure `docx.Document` options (`title`, `creator`, `styles`, `numbering`, etc.).
 
 > `optional` **outputType?**: keyof OutputByType
 
-Defined in: [packages/core/src/utils.ts:161](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L161)
+Defined in: [packages/core/src/utils.ts:186](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L186)
 
 Desired output format (`"blob"`, `"buffer"`, `"base64"`, etc.).
 
@@ -52,7 +52,7 @@ Desired output format (`"blob"`, `"buffer"`, `"base64"`, etc.).
 
 > `optional` **plugins?**: [`Optional`](../type-aliases/Optional.mdx)\<[`IPlugin`](IPlugin.mdx)\<[`EmptyNode`](EmptyNode.mdx)\>\>[]
 
-Defined in: [packages/core/src/utils.ts:153](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L153)
+Defined in: [packages/core/src/utils.ts:178](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L178)
 
 Plugins to extend MDAST-to-DOCX conversion.
 
@@ -62,6 +62,6 @@ Plugins to extend MDAST-to-DOCX conversion.
 
 > `optional` **sectionProps?**: [`Optional`](../type-aliases/Optional.mdx)\<`IDefaultMdastToDocxSectionProps`\>
 
-Defined in: [packages/core/src/utils.ts:157](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L157)
+Defined in: [packages/core/src/utils.ts:182](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L182)
 
 Base section properties applied to each section (overridden by `SectionNode.data`).

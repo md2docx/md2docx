@@ -2,8 +2,8 @@
   "title": "@m2d/frontmatter",
   "description": "Front-matter Metadata Plugin",
   "tagLine": "Front-matter plugin for md2docx to map Markdown YAML/TOML metadata to native DOCX document properties.",
-  "lastModified": "2026-12-09T08:47:00.826Z",
-  "version": "2.0.1",
+  "lastModified": "2026-12-10T15:54:38.761Z",
+  "version": "2.0.2",
   "root": true,
   "icon": "FileText",
   "pages": [

@@ -6,7 +6,7 @@
 
 # Interface: AutoLayoutOptions\<TNode\>
 
-Defined in: [packages/core/src/utils.ts:414](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L414)
+Defined in: [packages/core/src/utils.ts:439](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L439)
 
 Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
 
@@ -22,7 +22,7 @@ Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
 
 > `optional` **autoResize?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:422](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L422)
+Defined in: [packages/core/src/utils.ts:447](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L447)
 
 Step up page dimensions (e.g. A4 → A3) if Landscape still overflows.
 
@@ -32,7 +32,7 @@ Step up page dimensions (e.g. A4 → A3) if Landscape still overflows.
 
 > `optional` **autoRotate?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:420](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L420)
+Defined in: [packages/core/src/utils.ts:445](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L445)
 
 Wrap overflowing content in a Landscape `SectionNode`.
 
@@ -42,7 +42,7 @@ Wrap overflowing content in a Landscape `SectionNode`.
 
 > `optional` **autoScaleFont?**: `boolean` \| \{ `minScale?`: `number`; \}
 
-Defined in: [packages/core/src/utils.ts:418](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L418)
+Defined in: [packages/core/src/utils.ts:443](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L443)
 
 Scale font sizes down (default `minScale: 0.75`) when content overflows before rotating.
 
@@ -52,7 +52,7 @@ Scale font sizes down (default `minScale: 0.75`) when content overflows before r
 
 > `optional` **computeSectionProps?**: (`ctx`) => [`Optional`](../type-aliases/Optional.mdx)\<`IDefaultMdastToDocxSectionProps`\> \| `undefined`
 
-Defined in: [packages/core/src/utils.ts:428](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L428)
+Defined in: [packages/core/src/utils.ts:453](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L453)
 
 Custom hook to compute or override `ISectionProps` for the wrapped `SectionNode`.
 
@@ -72,7 +72,7 @@ Custom hook to compute or override `ISectionProps` for the wrapped `SectionNode`
 
 > `optional` **enabled?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:416](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L416)
+Defined in: [packages/core/src/utils.ts:441](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L441)
 
 Master toggle (default: `false` to prevent unexpected page breaks).
 
@@ -82,7 +82,7 @@ Master toggle (default: `false` to prevent unexpected page breaks).
 
 > `optional` **footerAst?**: `FooterAst`
 
-Defined in: [packages/core/src/utils.ts:426](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L426)
+Defined in: [packages/core/src/utils.ts:451](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L451)
 
 Override or suppress (`false`) the footer on any generated `SectionNode`.
 
@@ -92,6 +92,6 @@ Override or suppress (`false`) the footer on any generated `SectionNode`.
 
 > `optional` **headerAst?**: `HeaderAst`
 
-Defined in: [packages/core/src/utils.ts:424](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L424)
+Defined in: [packages/core/src/utils.ts:449](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L449)
 
 Override or suppress (`false`) the header on any generated `SectionNode`.

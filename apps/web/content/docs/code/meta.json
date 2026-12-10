@@ -2,8 +2,8 @@
   "title": "@m2d/code",
   "description": "Code Highlighting & Gutter Plugin",
   "tagLine": "Token-level syntax highlighting and code block formatting plugin for md2docx with gutter line numbering, themes, and git diff support.",
-  "lastModified": "2026-12-09T08:46:47.569Z",
-  "version": "2.1.0",
+  "lastModified": "2026-12-10T15:54:29.671Z",
+  "version": "2.1.1",
   "root": true,
   "icon": "CodeXml",
   "pages": [

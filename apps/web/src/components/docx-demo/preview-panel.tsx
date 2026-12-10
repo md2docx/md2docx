@@ -22,7 +22,13 @@ import { highlightCode } from "./highlight";
 import { MermaidViewer } from "./mermaid-viewer";
 import { MetadataInspector } from "./metadata-inspector";
 import { TiptapRichEditor } from "./tiptap-rich-editor";
-import type { PluginId, PresetId, TargetId, ViewMode } from "./types";
+import type {
+  HeaderFooterMode,
+  PluginId,
+  PresetId,
+  TargetId,
+  ViewMode,
+} from "./types";
 
 interface PreviewPanelProps {
   viewMode: ViewMode;
@@ -33,6 +39,11 @@ interface PreviewPanelProps {
   activePluginCount: number;
   coverPage: boolean;
   infoBox: boolean;
+  headerFooterMode?: HeaderFooterMode;
+  headerMarkdown?: string;
+  footerMarkdown?: string;
+  headerAstJson?: string;
+  footerAstJson?: string;
   generatedCode: string;
   previewAstRef?: AstRef;
   docxBlob?: Blob | null;
@@ -42,6 +53,11 @@ interface PreviewPanelProps {
   onChangeMarkdown: (md: string) => void;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
+  onChangeHeaderFooterMode?: (mode: HeaderFooterMode) => void;
+  onChangeHeaderMarkdown?: (value: string) => void;
+  onChangeFooterMarkdown?: (value: string) => void;
+  onChangeHeaderAstJson?: (value: string) => void;
+  onChangeFooterAstJson?: (value: string) => void;
 }
 
 export const PreviewPanel = ({
@@ -53,6 +69,11 @@ export const PreviewPanel = ({
   activePluginCount,
   coverPage,
   infoBox,
+  headerFooterMode = "docx",
+  headerMarkdown,
+  footerMarkdown,
+  headerAstJson,
+  footerAstJson,
   generatedCode,
   previewAstRef,
   docxBlob = null,
@@ -62,6 +83,11 @@ export const PreviewPanel = ({
   onChangeMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
+  onChangeHeaderFooterMode,
+  onChangeHeaderMarkdown,
+  onChangeFooterMarkdown,
+  onChangeHeaderAstJson,
+  onChangeFooterAstJson,
 }: PreviewPanelProps) => {
   const [copiedCode, setCopiedCode] = useState(false);
   const [previewRenderTimeMs, setPreviewRenderTimeMs] = useState<number | null>(
@@ -369,8 +395,18 @@ export const PreviewPanel = ({
           markdown={markdown}
           coverPage={coverPage}
           infoBox={infoBox}
+          headerFooterMode={headerFooterMode}
+          headerMarkdown={headerMarkdown}
+          footerMarkdown={footerMarkdown}
+          headerAstJson={headerAstJson}
+          footerAstJson={footerAstJson}
           onToggleCoverPage={onToggleCoverPage}
           onToggleInfoBox={onToggleInfoBox}
+          onChangeHeaderFooterMode={onChangeHeaderFooterMode}
+          onChangeHeaderMarkdown={onChangeHeaderMarkdown}
+          onChangeFooterMarkdown={onChangeFooterMarkdown}
+          onChangeHeaderAstJson={onChangeHeaderAstJson}
+          onChangeFooterAstJson={onChangeFooterAstJson}
           onInsertFrontmatter={() => {
             const sampleHeader = `---
 title: "Project Architectural Overview"

@@ -61,6 +61,14 @@ export type ViewMode =
 
 export type ExecutionMode = "client" | "server";
 
+export type HeaderFooterMode =
+  | "docx"
+  | "ast"
+  | "markdown"
+  | "frontmatter"
+  | "section"
+  | "none";
+
 export interface FrontmatterLayoutOptions {
   coverPage: boolean;
   infoBox: boolean;

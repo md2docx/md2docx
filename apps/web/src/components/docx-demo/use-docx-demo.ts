@@ -7,9 +7,16 @@ import {
   TARGETS,
 } from "./constants";
 import { generateDocxBlob } from "./generator";
+import {
+  DEFAULT_DOCX_FOOTER_AST_JSON,
+  DEFAULT_DOCX_FOOTER_MD,
+  DEFAULT_DOCX_HEADER_AST_JSON,
+  DEFAULT_DOCX_HEADER_MD,
+} from "./header-footer";
 import type {
   CodeEngine,
   ExecutionMode,
+  HeaderFooterMode,
   ImageEngine,
   PluginId,
   PresetId,
@@ -35,6 +42,16 @@ export const useDocxDemo = () => {
   const [infoBox, setInfoBox] = useState(true);
   const [codeEngine, setCodeEngine] = useState<CodeEngine>("code");
   const [imageEngine, setImageEngine] = useState<ImageEngine>("worker");
+  const [headerFooterMode, setHeaderFooterMode] =
+    useState<HeaderFooterMode>("docx");
+  const [headerMarkdown, setHeaderMarkdown] = useState(DEFAULT_DOCX_HEADER_MD);
+  const [footerMarkdown, setFooterMarkdown] = useState(DEFAULT_DOCX_FOOTER_MD);
+  const [headerAstJson, setHeaderAstJson] = useState(
+    DEFAULT_DOCX_HEADER_AST_JSON,
+  );
+  const [footerAstJson, setFooterAstJson] = useState(
+    DEFAULT_DOCX_FOOTER_AST_JSON,
+  );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
   const [cacheVersion, setCacheVersion] = useState(0);
 
@@ -178,6 +195,11 @@ export const useDocxDemo = () => {
           imageEngine,
           autoLayout,
           enableIdbCache,
+          headerFooterMode,
+          headerMarkdown,
+          footerMarkdown,
+          headerAstJson,
+          footerAstJson,
           title:
             selectedPreset === "full"
               ? "Markdown Syntax Showcase"
@@ -215,6 +237,11 @@ export const useDocxDemo = () => {
     imageEngine,
     selectedPreset,
     enableIdbCache,
+    headerFooterMode,
+    headerMarkdown,
+    footerMarkdown,
+    headerAstJson,
+    footerAstJson,
     cacheVersion,
   ]);
 
@@ -251,6 +278,11 @@ export const useDocxDemo = () => {
         imageEngine,
         autoLayout,
         enableIdbCache,
+        headerFooterMode,
+        headerMarkdown,
+        footerMarkdown,
+        headerAstJson,
+        footerAstJson,
         title: docxProps.title,
         creator: docxProps.creator,
       });
@@ -394,6 +426,16 @@ export const useDocxDemo = () => {
     setCoverPage,
     infoBox,
     setInfoBox,
+    headerFooterMode,
+    setHeaderFooterMode,
+    headerMarkdown,
+    setHeaderMarkdown,
+    footerMarkdown,
+    setFooterMarkdown,
+    headerAstJson,
+    setHeaderAstJson,
+    footerAstJson,
+    setFooterAstJson,
     codeEngine,
     setCodeEngine,
     imageEngine,

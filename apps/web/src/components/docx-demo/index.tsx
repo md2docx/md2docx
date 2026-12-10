@@ -27,6 +27,16 @@ export const DocxDemo = () => {
     setExecutionMode,
     coverPage,
     infoBox,
+    headerFooterMode,
+    setHeaderFooterMode,
+    headerMarkdown,
+    setHeaderMarkdown,
+    footerMarkdown,
+    setFooterMarkdown,
+    headerAstJson,
+    setHeaderAstJson,
+    footerAstJson,
+    setFooterAstJson,
     toggleCoverPage,
     toggleInfoBox,
     codeEngine,
@@ -121,6 +131,11 @@ export const DocxDemo = () => {
             activePluginCount={activePluginCount}
             coverPage={coverPage}
             infoBox={infoBox}
+            headerFooterMode={headerFooterMode}
+            headerMarkdown={headerMarkdown}
+            footerMarkdown={footerMarkdown}
+            headerAstJson={headerAstJson}
+            footerAstJson={footerAstJson}
             generatedCode={generatedCode}
             previewAstRef={previewAstRef}
             docxBlob={liveBlob}
@@ -130,6 +145,11 @@ export const DocxDemo = () => {
             onChangeMarkdown={setMarkdown}
             onToggleCoverPage={toggleCoverPage}
             onToggleInfoBox={toggleInfoBox}
+            onChangeHeaderFooterMode={setHeaderFooterMode}
+            onChangeHeaderMarkdown={setHeaderMarkdown}
+            onChangeFooterMarkdown={setFooterMarkdown}
+            onChangeHeaderAstJson={setHeaderAstJson}
+            onChangeFooterAstJson={setFooterAstJson}
           />
 
           {/* Performance Profiling & Execution Action Bar */}

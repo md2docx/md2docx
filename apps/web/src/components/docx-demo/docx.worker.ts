@@ -1,6 +1,3 @@
-import { codePlugin } from "@m2d/code";
-import { codeLowlightPlugin } from "@m2d/code-lowlight";
-import { createCodeShikiPlugin } from "@m2d/code-shiki";
 import { frontmatterPlugin } from "@m2d/frontmatter";
 import { wasmImagePlugin } from "@m2d/image-wasm";
 import { remarkSection } from "@m2d/remark-section";
@@ -19,8 +16,15 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { resolveCodePlugin } from "./code-plugin";
 import type { DemoAutoLayoutOptions } from "./generator";
-import type { CodeEngine, ImageEngine, PluginId } from "./types";
+import { buildDocxHeaderFooterSectionProps } from "./header-footer";
+import type {
+  CodeEngine,
+  HeaderFooterMode,
+  ImageEngine,
+  PluginId,
+} from "./types";
 
 export interface DocxWorkerRequest {
   id: number;
@@ -38,40 +42,16 @@ export interface DocxWorkerRequest {
   imageEngine?: ImageEngine;
   autoLayout?: DemoAutoLayoutOptions;
   enableIdbCache?: boolean;
+  headerFooterMode?: HeaderFooterMode;
+  headerMarkdown?: string;
+  footerMarkdown?: string;
+  headerAstJson?: string;
+  footerAstJson?: string;
 }
 
 export type DocxWorkerResponse =
   | { id: number; buffer: ArrayBuffer }
   | { id: number; error: string };
-
-let cachedShikiPromise: ReturnType<typeof createCodeShikiPlugin> | null = null;
-
-const getShikiPlugin = () => {
-  if (!cachedShikiPromise) {
-    cachedShikiPromise = createCodeShikiPlugin({
-      langs: [
-        "javascript",
-        "typescript",
-        "python",
-        "json",
-        "html",
-        "css",
-        "sql",
-        "sh",
-        "diff",
-        "markdown",
-      ],
-      themes: ["github-light", "github-dark", "monokai"],
-    });
-  }
-  return cachedShikiPromise;
-};
-
-const resolveCodePlugin = async (codeEngine: CodeEngine = "code") => {
-  if (codeEngine === "lowlight") return codeLowlightPlugin();
-  if (codeEngine === "shiki") return await getShikiPlugin();
-  return codePlugin();
-};
 
 const mdProcessor = unified()
   .use(remarkParse)
@@ -123,13 +103,14 @@ const buildWorkerPlugins = async (req: DocxWorkerRequest) => {
         }),
       );
     } else {
-      // Pre-resolved image/svg nodes from main-thread DOM preprocess only need the inline hook.
+      // Main-thread DOM preprocess already resolved SVG/body images; keep full plugin
+      // with useWorker: false so raster images in headerAst/footerAst resolve in-worker.
       const img = imagePlugin({
         useWorker: false,
         ...(autoLayout ? { layout: autoLayout } : {}),
         ...cacheModeOverride,
       });
-      plugins.push({ inline: img.inline });
+      plugins.push(img);
     }
   }
 
@@ -158,8 +139,17 @@ self.onmessage = async (event: MessageEvent<DocxWorkerRequest>) => {
     }
 
     const plugins = await buildWorkerPlugins(req);
+    const sectionProps = buildDocxHeaderFooterSectionProps({
+      mode: req.headerFooterMode === "markdown" ? "docx" : req.headerFooterMode,
+      headerMarkdown: req.headerMarkdown,
+      footerMarkdown: req.footerMarkdown,
+      headerAstJson: req.headerAstJson,
+      footerAstJson: req.footerAstJson,
+    });
     const result = await toDocx(ast, {
       docxProps: req.docxProps,
+      // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+      sectionProps: sectionProps as any,
       // biome-ignore lint/suspicious/noExplicitAny: generic AST plugin compatibility
       plugins: plugins as any,
       autoLayout: req.autoLayout,

@@ -4,6 +4,8 @@ title: "Markdown Syntax Showcase"
 description: "A comprehensive reference document demonstrating all Markdown and extended MDAST syntax supported by md2docx."
 author: "Mayank Kumar Chaudhari"
 date: "2026-10-14"
+header: "md2docx — Markdown to Word Engine"
+footer: "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)"
 categories: [Markdown, DOCX, Syntax, Reference]
 tags: [md2docx, mdast, docx, unified, remark]
 ---

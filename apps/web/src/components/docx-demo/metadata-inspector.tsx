@@ -12,13 +12,24 @@ import {
   User,
 } from "lucide-react";
 import { useMemo } from "react";
+import type { HeaderFooterMode } from "./types";
 
 interface MetadataInspectorProps {
   markdown: string;
   coverPage?: boolean;
   infoBox?: boolean;
+  headerFooterMode?: HeaderFooterMode;
+  headerMarkdown?: string;
+  footerMarkdown?: string;
+  headerAstJson?: string;
+  footerAstJson?: string;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
+  onChangeHeaderFooterMode?: (mode: HeaderFooterMode) => void;
+  onChangeHeaderMarkdown?: (value: string) => void;
+  onChangeFooterMarkdown?: (value: string) => void;
+  onChangeHeaderAstJson?: (value: string) => void;
+  onChangeFooterAstJson?: (value: string) => void;
   onInsertFrontmatter: () => void;
 }
 
@@ -26,8 +37,18 @@ export const MetadataInspector = ({
   markdown,
   coverPage = false,
   infoBox = true,
+  headerFooterMode = "docx",
+  headerMarkdown = "",
+  footerMarkdown = "",
+  headerAstJson = "",
+  footerAstJson = "",
   onToggleCoverPage,
   onToggleInfoBox,
+  onChangeHeaderFooterMode,
+  onChangeHeaderMarkdown,
+  onChangeFooterMarkdown,
+  onChangeHeaderAstJson,
+  onChangeFooterAstJson,
   onInsertFrontmatter,
 }: MetadataInspectorProps) => {
   const metadata = useMemo(() => {
@@ -41,28 +62,148 @@ export const MetadataInspector = ({
     }
   }, [markdown]);
 
+  const headerFooterEditor = onChangeHeaderFooterMode ? (
+    <div className="p-3.5 rounded-xl border border-border bg-card/60 space-y-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <LayoutTemplate className="w-4 h-4 text-primary" />
+            <span>Header & Footer Configuration</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Switch between native docx, MDAST AST objects, Markdown, YAML
+            frontmatter, or section fences.
+          </p>
+        </div>
+        <select
+          value={headerFooterMode}
+          onChange={(e) =>
+            onChangeHeaderFooterMode(e.target.value as HeaderFooterMode)
+          }
+          className="bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs"
+          title="Choose how headers, footers, logo, and page numbers are added"
+        >
+          <option value="docx">
+            Header/Footer: Native docx (Logo + Link + Pages)
+          </option>
+          <option value="ast">
+            Header/Footer: MDAST (headerAst / footerAst)
+          </option>
+          <option value="markdown">
+            Header/Footer: Remark (headerMarkdown / footerMarkdown)
+          </option>
+          <option value="frontmatter">Header/Footer: YAML Frontmatter</option>
+          <option value="section">Header/Footer: ~~~section Fences</option>
+          <option value="none">Header/Footer: Suppressed (false)</option>
+        </select>
+      </div>
+
+      {(headerFooterMode === "docx" || headerFooterMode === "markdown") && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="docx-header-md"
+              className="block text-[11px] font-semibold text-muted-foreground mb-1"
+            >
+              Header (
+              {headerFooterMode === "docx" ? "Title / Text" : "Markdown"})
+            </label>
+            <textarea
+              id="docx-header-md"
+              rows={2}
+              value={headerMarkdown}
+              onChange={(e) => onChangeHeaderMarkdown?.(e.target.value)}
+              className="w-full font-mono text-xs p-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              spellCheck={false}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="docx-footer-md"
+              className="block text-[11px] font-semibold text-muted-foreground mb-1"
+            >
+              Footer (
+              {headerFooterMode === "docx"
+                ? "Credit + Page Numbers"
+                : "Markdown"}
+              )
+            </label>
+            <textarea
+              id="docx-footer-md"
+              rows={2}
+              value={footerMarkdown}
+              onChange={(e) => onChangeFooterMarkdown?.(e.target.value)}
+              className="w-full font-mono text-xs p-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+      )}
+
+      {headerFooterMode === "ast" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="docx-header-ast"
+              className="block text-[11px] font-semibold text-muted-foreground mb-1"
+            >
+              Header MDAST (`headerAst` JSON)
+            </label>
+            <textarea
+              id="docx-header-ast"
+              rows={7}
+              value={headerAstJson}
+              onChange={(e) => onChangeHeaderAstJson?.(e.target.value)}
+              className="w-full font-mono text-[11px] p-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              spellCheck={false}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="docx-footer-ast"
+              className="block text-[11px] font-semibold text-muted-foreground mb-1"
+            >
+              Footer MDAST (`footerAst` JSON)
+            </label>
+            <textarea
+              id="docx-footer-ast"
+              rows={7}
+              value={footerAstJson}
+              onChange={(e) => onChangeFooterAstJson?.(e.target.value)}
+              className="w-full font-mono text-[11px] p-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  ) : null;
+
   if (!metadata || Object.keys(metadata).length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-border rounded-xl bg-card/40 my-2">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-          <FileText className="w-6 h-6" />
+      <div className="space-y-4 my-2">
+        {headerFooterEditor}
+        <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-border rounded-xl bg-card/40">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+            <FileText className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-foreground">
+            No YAML Frontmatter Detected
+          </h3>
+          <p className="text-xs text-muted-foreground max-w-md mt-1.5 mb-6 leading-relaxed">
+            Frontmatter at the top of your Markdown document is automatically
+            extracted and written into authentic Microsoft Word metadata
+            properties and custom header / footer sections.
+          </p>
+          <button
+            type="button"
+            onClick={onInsertFrontmatter}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Insert Sample Frontmatter</span>
+          </button>
         </div>
-        <h3 className="text-base font-bold text-foreground">
-          No YAML Frontmatter Detected
-        </h3>
-        <p className="text-xs text-muted-foreground max-w-md mt-1.5 mb-6 leading-relaxed">
-          Frontmatter at the top of your Markdown document is automatically
-          extracted and written into authentic Microsoft Word metadata
-          properties and custom header / footer sections.
-        </p>
-        <button
-          type="button"
-          onClick={onInsertFrontmatter}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>Insert Sample Frontmatter</span>
-        </button>
       </div>
     );
   }
@@ -126,6 +267,8 @@ export const MetadataInspector = ({
 
   return (
     <div className="space-y-4 my-2">
+      {headerFooterEditor}
+
       {/* Overview Banner */}
       <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -152,7 +295,7 @@ export const MetadataInspector = ({
             sections.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onToggleCoverPage}

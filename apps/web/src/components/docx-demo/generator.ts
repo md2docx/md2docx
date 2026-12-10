@@ -1,6 +1,3 @@
-import { codePlugin } from "@m2d/code";
-import { codeLowlightPlugin } from "@m2d/code-lowlight";
-import { createCodeShikiPlugin } from "@m2d/code-shiki";
 import { frontmatterPlugin } from "@m2d/frontmatter";
 import { wasmImagePlugin } from "@m2d/image-wasm";
 import { md2docx } from "@m2d/md2docx";
@@ -23,8 +20,16 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { resolveCodePlugin } from "./code-plugin";
 import type { DocxWorkerRequest, DocxWorkerResponse } from "./docx.worker";
-import type { CodeEngine, ImageEngine, PluginId, TargetId } from "./types";
+import { buildDocxHeaderFooterSectionProps } from "./header-footer";
+import type {
+  CodeEngine,
+  HeaderFooterMode,
+  ImageEngine,
+  PluginId,
+  TargetId,
+} from "./types";
 
 export type DemoAutoLayoutOptions = NonNullable<
   Parameters<typeof toDocx>[1]
@@ -44,6 +49,11 @@ export interface GenerateDocxOptions {
   useWorker?: boolean;
   title?: string;
   creator?: string;
+  headerFooterMode?: HeaderFooterMode;
+  headerMarkdown?: string;
+  footerMarkdown?: string;
+  headerAstJson?: string;
+  footerAstJson?: string;
 }
 
 const DOCX_MIME =
@@ -143,44 +153,6 @@ const collectImageBuffers = (
   return Array.from(buffers);
 };
 
-let cachedShikiPromise: ReturnType<typeof createCodeShikiPlugin> | null = null;
-/**
- * Retrieves or initializes the shared browser-side Shiki highlighter plugin singleton.
- */
-const getShikiPlugin = () => {
-  if (!cachedShikiPromise) {
-    cachedShikiPromise = createCodeShikiPlugin({
-      langs: [
-        "javascript",
-        "typescript",
-        "python",
-        "json",
-        "html",
-        "css",
-        "sql",
-        "sh",
-        "diff",
-        "markdown",
-      ],
-      themes: ["github-light", "github-dark", "monokai"],
-    });
-  }
-  return cachedShikiPromise;
-};
-
-/**
- * Resolves the code highlighting plugin based on the selected syntax engine.
- */
-export const resolveCodePlugin = async (codeEngine: CodeEngine = "code") => {
-  if (codeEngine === "lowlight") {
-    return codeLowlightPlugin();
-  }
-  if (codeEngine === "shiki") {
-    return await getShikiPlugin();
-  }
-  return codePlugin();
-};
-
 /**
  * Collects active client-side plugins for mdast2docx AST compilation.
  */
@@ -269,11 +241,26 @@ export const generateDocxBlob = async ({
   useWorker = true,
   title = "Md2Docx Document",
   creator,
+  headerFooterMode = "docx",
+  headerMarkdown,
+  footerMarkdown,
+  headerAstJson,
+  footerAstJson,
 }: GenerateDocxOptions): Promise<Blob> => {
   const docxProps = {
     title,
     creator: creator ?? `${target} Browser Engine`,
   };
+  const sectionProps = buildDocxHeaderFooterSectionProps({
+    mode:
+      headerFooterMode === "markdown" && target === "mdast2docx"
+        ? "docx"
+        : headerFooterMode,
+    headerMarkdown,
+    footerMarkdown,
+    headerAstJson,
+    footerAstJson,
+  });
   const cacheModeOverride =
     enableIdbCache === false
       ? { cacheConfig: { cacheMode: "memory" as const } }
@@ -299,6 +286,11 @@ export const generateDocxBlob = async ({
             imageEngine,
             autoLayout,
             enableIdbCache,
+            headerFooterMode,
+            headerMarkdown,
+            footerMarkdown,
+            headerAstJson,
+            footerAstJson,
           });
           return new Blob([buffer], { type: DOCX_MIME });
         }
@@ -364,6 +356,11 @@ export const generateDocxBlob = async ({
             imageEngine,
             autoLayout,
             enableIdbCache,
+            headerFooterMode,
+            headerMarkdown,
+            footerMarkdown,
+            headerAstJson,
+            footerAstJson,
           },
           transfer,
         );
@@ -435,7 +432,8 @@ export const generateDocxBlob = async ({
         return (await md2docx(
           markdown,
           docxProps,
-          undefined,
+          // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+          sectionProps as any,
           "blob",
           pluginProps,
         )) as Blob;
@@ -447,7 +445,8 @@ export const generateDocxBlob = async ({
         .use(remarkMath)
         .use(remarkFrontmatter)
         .use(remarkSection)
-        .use(remarkDocx, "blob", docxProps, undefined, pluginProps);
+        // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+        .use(remarkDocx, "blob", docxProps, sectionProps as any, pluginProps);
       const res = await processor.process(markdown);
       return (await res.result) as Blob;
     }
@@ -470,6 +469,8 @@ export const generateDocxBlob = async ({
     const ast = processor.runSync(processor.parse(markdown)) as Root;
     return (await toDocx(ast, {
       docxProps,
+      // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
+      sectionProps: sectionProps as any,
       // biome-ignore lint/suspicious/noExplicitAny: generic AST plugin compatibility
       plugins: plugins as any,
       autoLayout,

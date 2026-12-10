@@ -197,6 +197,63 @@ export type IImagePluginOptions = Optional<
 const MAX_CANVAS_DIM = 4096;
 
 /**
+ * Resolves root-relative URLs (e.g. `/logo.png`) against `self.location.origin`
+ * so `fetch()` works reliably inside Web Workers and blob workers.
+ */
+const resolveImageUrl = (url: string): string => {
+  if (
+    url.startsWith("/") &&
+    typeof self !== "undefined" &&
+    self.location?.origin &&
+    self.location.origin !== "null"
+  ) {
+    return `${self.location.origin}${url}`;
+  }
+  return url;
+};
+
+/**
+ * Transcodes an `ImageBitmap` to a DOCX-supported format using `OffscreenCanvas`
+ * when available (works in both Web Workers and the main thread without DOM).
+ */
+const rasterizeBitmapOffscreen = async (
+  bitmap: ImageBitmap,
+  options: IDefaultImagePluginOptions,
+): Promise<IImageOptions | null> => {
+  if (typeof OffscreenCanvas === "undefined") return null;
+  const scaleFactor = options.scale;
+  const width = bitmap.width * scaleFactor;
+  const height = bitmap.height * scaleFactor;
+  const safeScale = Math.min(
+    1,
+    MAX_CANVAS_DIM / width,
+    MAX_CANVAS_DIM / height,
+  );
+  const targetW = Math.max(1, Math.round(width * safeScale));
+  const targetH = Math.max(1, Math.round(height * safeScale));
+
+  const canvas = new OffscreenCanvas(targetW, targetH);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+  const fallbackImageType = options.fallbackImageType ?? "png";
+  const mime = `image/${fallbackImageType === "jpg" ? "jpeg" : fallbackImageType}`;
+  const blob = await canvas.convertToBlob({
+    type: mime,
+    quality: options.quality,
+  });
+  return {
+    data: await blob.arrayBuffer(),
+    type: fallbackImageType,
+    transformation: {
+      width: bitmap.width,
+      height: bitmap.height,
+    },
+  };
+};
+
+/**
  * Extracts raw SVG markup from a `data:image/svg+xml` URL (base64 or URI-encoded).
  */
 const extractSvgFromDataUrl = (src: string): string | null => {
@@ -233,6 +290,30 @@ const handleDataUrls = async (
 
   const scaleFactor = options.scale;
   const imgType = src.split(";")[0].split("/")[1];
+
+  if (typeof createImageBitmap !== "undefined") {
+    const res = await fetch(src);
+    if (typeof res?.blob === "function") {
+      const bitmap = await createImageBitmap(await res.blob());
+      try {
+        if ((SUPPORTED_IMAGE_TYPES as readonly string[]).includes(imgType)) {
+          return {
+            data: src,
+            // @ts-expect-error -- imgType is known to be supported
+            type: imgType,
+            transformation: {
+              width: bitmap.width,
+              height: bitmap.height,
+            },
+          };
+        }
+        const offscreen = await rasterizeBitmapOffscreen(bitmap, options);
+        if (offscreen) return offscreen;
+      } finally {
+        bitmap.close?.();
+      }
+    }
+  }
 
   const img = new Image();
   img.src = src;
@@ -295,11 +376,12 @@ const handleNonDataUrls = async (
   url: string,
   options: IDefaultImagePluginOptions,
 ): Promise<IImageOptions> => {
-  const response = await fetch(url);
+  const resolvedUrl = resolveImageUrl(url);
+  const response = await fetch(resolvedUrl);
 
   if (
     /(svg|xml)/.test(response.headers.get("content-type") ?? "") ||
-    url.endsWith(".svg")
+    resolvedUrl.endsWith(".svg")
   ) {
     const svgText = await response.text();
     return handleSvg({ type: "svg", value: svgText }, options);
@@ -312,13 +394,17 @@ const handleNonDataUrls = async (
     new Blob([arrayBuffer], { type: mimeType }),
   );
   const { width, height } = imageBitmap;
-  imageBitmap.close?.();
 
   if (!SUPPORTED_IMAGE_TYPES.includes(mimeType)) {
-    /* v8 ignore next 3 */
+    /* v8 ignore next 5 */
     console.warn(`${mimeType} not supported by docx. Using fallback.`);
-    return handleDataUrls(url, options);
+    const offscreen = await rasterizeBitmapOffscreen(imageBitmap, options);
+    imageBitmap.close?.();
+    if (offscreen) return offscreen;
+    return handleDataUrls(resolvedUrl, options);
   }
+
+  imageBitmap.close?.();
 
   return {
     type: mimeType,
@@ -567,6 +653,9 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
     _docxProps?: IDocxProps,
     autoLayout?: AutoLayoutOptions,
   ) => {
+    const isHeaderFooter = Boolean(
+      (root as { data?: { isHeaderFooter?: boolean } }).data?.isHeaderFooter,
+    );
     const promises: Promise<void>[] = [];
 
     const preprocessInternal = (
@@ -601,9 +690,14 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
                   }
                 | undefined
             )?.altText;
-            const resolved = await options.imageResolver(
+            const hints = parseImageSizeHints(node as Image | SVG);
+            const effectiveOptions =
+              isHeaderFooter && !hints.width && !hints.height
+                ? { ...options, maxH: Math.min(options.maxH, 0.3) }
+                : options;
+            const resolved = await effectiveOptions.imageResolver(
               src,
-              options,
+              effectiveOptions,
               node as Image | SVG,
             );
 

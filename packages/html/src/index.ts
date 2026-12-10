@@ -312,7 +312,6 @@ const parseStyles = (el: Node, inline = true, doc?: DocumentLike): Data => {
   else if (["U", "INS"].includes(tagName)) data.underline = {};
   else if (tagName === "MARK") {
     data.highlight = "yellow";
-    data.emphasisMark = {};
   } else if (tagName === "PRE") {
     data.pre = true;
   } else if (tagName === "INPUT") {

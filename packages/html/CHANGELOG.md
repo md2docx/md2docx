@@ -1,5 +1,16 @@
 # @m2d/html
 
+## 2.0.2
+
+### Patch Changes
+
+- [`367f37d`](https://github.com/md2docx/md2docx/commit/367f37d9d807f7ef0742f230076abb739345f1f7) Thanks [@mayank1513](https://github.com/mayank1513)! - - `@m2d/core`: Run `plugin.preprocess` on `headerAst` and `footerAst`, expand `%page%` / `%pages%` to Word `PAGE` / `NUMPAGES` fields, convert `\t` to `<w:tab/>` with automatic right/center tab stops, and add configurable `headerStyle` / `footerStyle` (`spacing`, `borderColor`, `borderSize`, `textOffset`, or `false`).
+  - `@m2d/md2docx`: Update `sectionProps` type to `RemarkSectionProps` to support `headerMarkdown` and `footerMarkdown` strings.
+  - `@m2d/image`: Support Web Worker raster decoding via `createImageBitmap` / `OffscreenCanvas`, resolve root-relative URLs against `self.location.origin`, and auto-cap unhinted header/footer images to `0.3 in` height.
+  - `@m2d/html`: Remove redundant `emphasisMark` on `<mark>` highlight runs.
+- Updated dependencies [[`367f37d`](https://github.com/md2docx/md2docx/commit/367f37d9d807f7ef0742f230076abb739345f1f7)]:
+  - @m2d/core@2.2.0
+
 ## 2.0.1
 
 ### Patch Changes

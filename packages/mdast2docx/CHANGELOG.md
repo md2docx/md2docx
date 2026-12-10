@@ -1,5 +1,25 @@
 # mdast2docx
 
+## 2.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`367f37d`](https://github.com/md2docx/md2docx/commit/367f37d9d807f7ef0742f230076abb739345f1f7), [`db83c05`](https://github.com/md2docx/md2docx/commit/db83c05a3b9e06d9c84a8bed637c0c580ec28723)]:
+  - @m2d/core@2.2.0
+  - @m2d/image@2.1.0
+  - @m2d/html@2.0.2
+  - @m2d/image-node@2.1.0
+  - @m2d/code@2.1.1
+  - @m2d/emoji@2.0.2
+  - @m2d/frontmatter@2.0.2
+  - @m2d/html-node@2.0.2
+  - @m2d/list@2.0.2
+  - @m2d/math@2.0.2
+  - @m2d/mermaid@2.1.1
+  - @m2d/mermaid-node@2.1.1
+  - @m2d/patch@2.0.2
+  - @m2d/table@2.0.2
+
 ## 2.0.1
 
 ### Patch Changes

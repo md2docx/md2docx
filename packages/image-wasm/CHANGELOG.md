@@ -1,5 +1,13 @@
 # @m2d/image-wasm
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`367f37d`](https://github.com/md2docx/md2docx/commit/367f37d9d807f7ef0742f230076abb739345f1f7)]:
+  - @m2d/core@2.2.0
+  - @m2d/image@2.1.0
+
 ## 0.1.1
 
 ### Patch Changes

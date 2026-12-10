@@ -1,5 +1,17 @@
 # @m2d/image-node
 
+## 2.1.0
+
+### Minor Changes
+
+- [`db83c05`](https://github.com/md2docx/md2docx/commit/db83c05a3b9e06d9c84a8bed637c0c580ec28723) Thanks [@mayank1513](https://github.com/mayank1513)! - - `@m2d/image-node`: Auto-cap unhinted `headerAst` / `footerAst` images to `0.3 in` height when `data.isHeaderFooter` is set.
+
+### Patch Changes
+
+- Updated dependencies [[`367f37d`](https://github.com/md2docx/md2docx/commit/367f37d9d807f7ef0742f230076abb739345f1f7)]:
+  - @m2d/core@2.2.0
+  - @m2d/image@2.1.0
+
 ## 2.0.1
 
 ### Patch Changes

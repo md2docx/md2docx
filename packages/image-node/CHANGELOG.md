@@ -1,5 +1,12 @@
 # @m2d/image-node
 
+## 2.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`0a98233`](https://github.com/md2docx/md2docx/commit/0a98233842f6990c360397496b51b541735be7cb)]:
+  - @m2d/image@2.1.1
+
 ## 2.1.0
 
 ### Minor Changes

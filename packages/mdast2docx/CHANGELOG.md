@@ -1,5 +1,13 @@
 # mdast2docx
 
+## 2.0.3
+
+### Patch Changes
+
+- Updated dependencies [[`0a98233`](https://github.com/md2docx/md2docx/commit/0a98233842f6990c360397496b51b541735be7cb)]:
+  - @m2d/image@2.1.1
+  - @m2d/image-node@2.1.1
+
 ## 2.0.2
 
 ### Patch Changes

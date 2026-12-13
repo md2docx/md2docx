@@ -1,5 +1,12 @@
 # @m2d/image
 
+## 2.1.1
+
+### Patch Changes
+
+- [`0a98233`](https://github.com/md2docx/md2docx/commit/0a98233842f6990c360397496b51b541735be7cb) Thanks [@mayank1513](https://github.com/mayank1513)! - - `@m2d/image`: Log descriptive labels (`mermaid-svg`, `inline-svg`, or `unknown-source`) instead of `undefined` when resolving SVG/image nodes fails, and document browser canvas tainting (`SecurityError`) behavior.
+  - `@m2d/image-wasm`: Document `<foreignObject>`/font rendering gotchas and WASM rasterization performance considerations.
+
 ## 2.1.0
 
 ### Minor Changes

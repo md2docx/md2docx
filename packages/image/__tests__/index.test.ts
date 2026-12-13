@@ -529,4 +529,41 @@ describe("imagePlugin svgRasterizer & layout", () => {
       SVGGElement.prototype.getBBox = originalGetBBox;
     }
   });
+
+  it("logs a descriptive label instead of undefined when an SVG node fails", async ({
+    expect,
+  }) => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const plugin = imagePlugin({
+      svgRasterizer: async () => {
+        const err = new Error("tainted canvas may not be exported");
+        err.name = "SecurityError";
+        throw err;
+      },
+    });
+    const root: any = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "svg",
+              value: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+            },
+          ],
+        },
+      ],
+    };
+
+    try {
+      await expect(plugin.preprocess?.(root, {})).resolves.toBeUndefined();
+      expect(errSpy).toHaveBeenCalledWith(
+        "[m2d/image] Error resolving image: inline-svg",
+        expect.objectContaining({ name: "SecurityError" }),
+      );
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
 });

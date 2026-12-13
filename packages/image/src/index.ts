@@ -416,6 +416,9 @@ const handleNonDataUrls = async (
   };
 };
 
+/**
+ * Parses a dimension token (`500`, `500px`, `2in`) into pixels at 96 DPI.
+ */
 const parseDimToken = (raw: string): number | undefined => {
   const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
   if (!m) return undefined;
@@ -560,7 +563,14 @@ const defaultImageResolver: ImageResolver = async (src, options, node) => {
       }
     }
 
-    console.error(`[m2d/image] Error resolving image: ${src}`, error);
+    const label =
+      src ??
+      (isMermaid
+        ? "mermaid-svg"
+        : node?.type === "svg"
+          ? "inline-svg"
+          : "unknown-source");
+    console.error(`[m2d/image] Error resolving image: ${label}`, error);
     const errorData: ImageErrorData = {
       isError: true,
       error: error as Error,
@@ -658,6 +668,9 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
     );
     const promises: Promise<void>[] = [];
 
+    /**
+     * Recursively walks the MDAST to resolve all `image` and `svg` nodes in parallel.
+     */
     const preprocessInternal = (
       node: Root | RootContent | PhrasingContent,
       parent?: Parent,
@@ -783,6 +796,9 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
 
       // Expand images inside auto-rotated landscape sections up to landscape printable width (11in - 2in margins = 9in)
       const landscapeMaxW = Math.max(options.maxW, 9.0);
+      /**
+       * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
+       */
       const expandInLandscape = (
         node: Root | RootContent,
         inLandscape: boolean,

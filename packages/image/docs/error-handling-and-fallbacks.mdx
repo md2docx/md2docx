@@ -72,3 +72,17 @@ For non-Mermaid SVGs that cannot be rasterized:
 - `"warn"` *(default)*: Emits a muted text badge: `[Image: {alt || "SVG unavailable"}]`.
 - `"code"`: Renders the raw SVG XML markup in a standard Word code block (`lang: "xml"`).
 - `"silent"`: Completely omits the node.
+
+---
+
+## Browser Canvas Tainting (`SecurityError`)
+
+In browser environments, `@m2d/image` rasterizes SVGs via `@svg-fns/svg2img` (inline `OffscreenCanvas` Web Worker with a main-thread `<canvas>` fallback). If the main-thread `<canvas>` path is used, `HTMLCanvasElement.toBlob()` can throw `SecurityError: tainted canvas may not be exported` when an SVG contains:
+
+- **`<foreignObject>` elements** (Safari/WebKit taints `<canvas>` whenever an SVG contains `<foreignObject>`, even without external URLs).
+- **External references** inside the SVG (`<image href="https://...">`, `<use href="...">`, CSS `url(...)`, or `@import`).
+
+**Behavior & Mitigation:**
+- Under default `errorMode: "warn"`, `@m2d/image` catches the `SecurityError`, logs it under `[m2d/image] Error resolving image: <url | mermaid-svg | inline-svg>`, and applies `mermaidFallback` / `svgFallback` without failing `toDocx()`.
+- Set `errorMode: "throw"` if you want `toDocx()` to reject on `SecurityError` or other image resolution failures.
+- To avoid canvas tainting: keep `htmlLabels: false` in `@m2d/mermaid`, inline external assets inside SVGs as data URIs, or use `@m2d/image-wasm` (via `svgRasterizer`) for non-canvas rasterization.

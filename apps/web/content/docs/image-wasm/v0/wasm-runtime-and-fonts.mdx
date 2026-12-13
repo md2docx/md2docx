@@ -89,6 +89,25 @@ const plugins = [
 
 If an SVG containing `<foreignObject>` is encountered, `@m2d/image-wasm` emits a deduplicated `warnOnce` diagnostic.
 
+> **Gotcha — Missing `<text>` in rendered PNGs:**
+> 1. **HTML `<foreignObject>` labels:** `resvg` is a pure SVG renderer and silently drops `<foreignObject>` elements. Even with `flowchart: { htmlLabels: false }`, custom Mermaid configs, certain diagram types, or raw `<svg>` blocks that still emit `<foreignObject>` will render without their HTML text.
+> 2. **Unavailable fonts:** Because `loadSystemFonts` defaults to `false` in browser/Edge WASM, if `fontBuffers` is omitted and the default CDN font (`cdn.jsdelivr.net`) is blocked by CSP or offline (or `skipDefaultFont: true` is set), `resvg-wasm` has no font loaded to render `<text>` glyphs.
+
+---
+
+## Performance Considerations
+
+`resvg-wasm` runs deterministic software rasterization in Rust/WASM, which is significantly slower than GPU-accelerated browser `<canvas>` / `OffscreenCanvas` on large diagram batches:
+
+- **Cold-start CDN fetches:** The first run fetches ~2.5 MB of `.wasm` from `unpkg.com` and the fallback Roboto `.ttf` from `jsdelivr.net` unless `wasm` and `fontBuffers` are bundled/pre-initialized.
+- **Per-SVG font indexing:** Each SVG rasterization instantiates `new Resvg(svg, ...)` and re-parses `fontBuffers` inside WASM.
+- **`scale: 3` default (9× pixels) on the main thread:** `@m2d/image` defaults to `scale: 3` (9× the pixel area of `1×`), and `wasmImagePlugin` runs synchronously on the main thread in browser mode (`useWorker: false`).
+
+**Recommendations:**
+- Lower `scale` (e.g. `wasmImagePlugin({ scale: 2 })` or `1.5`) to cut rasterized pixel count by 55%–75%.
+- Pre-initialize WASM (`initResvgWasm`) and bundle local `wasm` / `fontBuffers` in production.
+- In browsers, prefer `@m2d/image` (Worker `OffscreenCanvas`) for speed, and reserve `@m2d/image-wasm` for headless/Edge runtimes or as a fallback when `<canvas>` taints.
+
 ---
 
 ## Headless Raster Support

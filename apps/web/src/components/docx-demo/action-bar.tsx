@@ -106,7 +106,8 @@ export const ActionBar = ({
               <Zap className="w-3.5 h-3.5 text-primary" />
               <span>Browser (Blob)</span>
             </button>
-            {process.env.NEXT_PUBLIC_STATIC_EXPORT !== "true" && (
+            {(process.env.NEXT_PUBLIC_STATIC_EXPORT !== "true" ||
+              Boolean(process.env.NEXT_PUBLIC_API_URL)) && (
               <button
                 type="button"
                 onClick={() => onSelectExecutionMode("server")}

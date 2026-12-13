@@ -324,7 +324,11 @@ export const useDocxDemo = () => {
     setErrorMsg(null);
     const roundtripStart = performance.now();
     try {
-      const response = await fetch("/api/docx", {
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(
+        /\/$/,
+        "",
+      );
+      const response = await fetch(`${apiBase}/api/docx`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

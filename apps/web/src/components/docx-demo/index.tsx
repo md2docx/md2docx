@@ -62,6 +62,9 @@ export const DocxDemo = () => {
     liveBlobLoading,
     liveBlobError,
     liveBlobRenderTimeMs,
+    authState,
+    handleGitHubLogin,
+    handleGitHubLogout,
   } = useDocxDemo();
 
   return (
@@ -160,6 +163,9 @@ export const DocxDemo = () => {
             serverLoading={serverLoading}
             hasMarkdown={Boolean(markdown.trim())}
             errorMsg={errorMsg}
+            authState={authState}
+            onGitHubLogin={handleGitHubLogin}
+            onGitHubLogout={handleGitHubLogout}
             onSelectExecutionMode={setExecutionMode}
             onExportDocx={handleExportDocx}
           />

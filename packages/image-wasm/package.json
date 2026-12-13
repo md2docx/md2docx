@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-wasm": "^2.6.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "docx": "^9.16.2",
     "remark-parse": "^11.0.0",
     "tsup": "latest",

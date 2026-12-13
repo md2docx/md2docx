@@ -50,7 +50,7 @@
     "mermaid": "^12.4.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "docx": "^9.16.2",
     "mermaid": "^12.4.1",
     "remark-parse": "^11.0.0",

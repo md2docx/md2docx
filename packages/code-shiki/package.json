@@ -51,9 +51,9 @@
   },
   "devDependencies": {
     "@types/mdast": "^4.0.4",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "docx": "^9.16.2",
-    "shiki": "^4.6.0",
+    "shiki": "^4.6.1",
     "tsup": "latest",
     "typescript": "latest"
   },

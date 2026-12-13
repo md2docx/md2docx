@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@m2d/html": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "docx": "^9.16.2",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",

@@ -75,7 +75,7 @@
     "@m2d/html": "workspace:*",
     "@m2d/mermaid": "workspace:*",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "docx": "^9.16.2",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",

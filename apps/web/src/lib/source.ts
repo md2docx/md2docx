@@ -1,10 +1,10 @@
-import { docs } from "fumadocs-mdx:collections/server";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createLimiter } from "@turboforge/cli-kit";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
+import { docs } from "@/lib/docs-collection";
 import { defaultPkgDir } from "@/meta.json";
 
 const limiter = createLimiter(10);

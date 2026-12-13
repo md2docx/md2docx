@@ -1,5 +1,13 @@
 # @m2d/cli
 
+## 2.0.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - mdast2docx@2.0.3
+  - @m2d/remark-docx-node@2.0.3
+
 ## 2.0.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @m2d/md2docx
 
+## 2.1.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - mdast2docx@2.0.3
+  - @m2d/remark-docx@2.0.3
+
 ## 2.1.0
 
 ### Minor Changes

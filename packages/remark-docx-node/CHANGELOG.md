@@ -1,5 +1,12 @@
 # @m2d/remark-docx-node
 
+## 2.0.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/image-node@2.1.1
+
 ## 2.0.2
 
 ### Patch Changes

@@ -836,8 +836,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@svg-fns/io':
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: 1.0.2
+        version: 1.0.2
       '@svg-fns/layout':
         specifier: 0.2.1
         version: 0.2.1
@@ -3210,6 +3210,14 @@ packages:
 
   '@svg-fns/io@1.0.1':
     resolution: {integrity: sha512-QcrGrP+JO9zkmFwBaAOLstA4qMzfM+RDoQrYm6JnQX/WhB56Uj5+goC+IhzAf7d0xbW7EbhBrYarr1dvP8D6hA==}
+    peerDependencies:
+      '@xmldom/xmldom': ^0.8.11
+    peerDependenciesMeta:
+      '@xmldom/xmldom':
+        optional: true
+
+  '@svg-fns/io@1.0.2':
+    resolution: {integrity: sha512-dC1xZff8zhsFW2bHVZ1zvvwZBpjlbTyaLqtIIQWw1zsZccTQoXPDkMHuPOulLVO9NTk/ammlvciGyPY4qP5PUA==}
     peerDependencies:
       '@xmldom/xmldom': ^0.8.11
     peerDependenciesMeta:
@@ -8015,6 +8023,8 @@ snapshots:
   '@standard-schema/spec@1.1.0': {}
 
   '@svg-fns/io@1.0.1': {}
+
+  '@svg-fns/io@1.0.2': {}
 
   '@svg-fns/layout@0.1.0': {}
 

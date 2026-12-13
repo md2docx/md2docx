@@ -14,6 +14,7 @@ minimumReleaseAgeExclude:
   - "@svg-fns/layout@0.2.0 || 0.2.1"
   - "@svg-fns/svg2img@0.3.0"
   - "@svg-fns/resvg-wasm@0.1.0"
+  - "@svg-fns/io@1.0.2"
 
 onlyBuiltDependencies:
   - "@parcel/watcher"

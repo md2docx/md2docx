@@ -37,6 +37,7 @@ export type PluginId =
   | "frontmatter"
   | "math"
   | "mermaid"
+  | "chartjs"
   | "image"
   | "table"
   | "list"

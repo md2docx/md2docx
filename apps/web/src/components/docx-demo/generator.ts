@@ -6,6 +6,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
+  chartjsPlugin,
   clearInMemoryCache,
   emojiPlugin,
   htmlPlugin,
@@ -193,6 +194,14 @@ export const getActiveClientPlugins = async (
       }),
     );
   }
+  if (enabledPlugins?.chartjs !== false) {
+    list.push(
+      chartjsPlugin({
+        ...(options?.autoLayout ? { autoLayout: options.autoLayout } : {}),
+        ...cacheModeOverride,
+      }),
+    );
+  }
   if (enabledPlugins?.html !== false) list.push(htmlPlugin());
   if (enabledPlugins?.list !== false) list.push(listPlugin());
   if (enabledPlugins?.math !== false) list.push(mathPlugin());
@@ -272,6 +281,7 @@ export const generateDocxBlob = async ({
         const needsDomPreprocess =
           enabledPlugins?.html !== false ||
           enabledPlugins?.mermaid !== false ||
+          enabledPlugins?.chartjs !== false ||
           (enabledPlugins?.image !== false && imageEngine !== "wasm");
 
         if (!needsDomPreprocess) {
@@ -314,6 +324,14 @@ export const generateDocxBlob = async ({
               ...(imageEngine === "wasm"
                 ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
                 : {}),
+              ...cacheModeOverride,
+            }),
+          );
+        }
+        if (enabledPlugins?.chartjs !== false) {
+          domPlugins.push(
+            chartjsPlugin({
+              ...(autoLayout ? { autoLayout } : {}),
               ...cacheModeOverride,
             }),
           );
@@ -374,7 +392,7 @@ export const generateDocxBlob = async ({
       const pluginProps: Mdast2DocxPluginProps = {};
       if (enabledPlugins?.frontmatter === false) {
         pluginProps.frontmatter = false;
-      } else if (coverPage || !infoBox) {
+      } else {
         pluginProps.frontmatter = { coverPage, infoBox };
       }
 
@@ -396,6 +414,14 @@ export const generateDocxBlob = async ({
           ...(imageEngine === "wasm"
             ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
             : {}),
+          ...cacheModeOverride,
+        };
+      }
+      if (enabledPlugins?.chartjs === false) {
+        pluginProps.chartjs = false;
+      } else {
+        pluginProps.chartjs = {
+          ...(autoLayout ? { autoLayout } : {}),
           ...cacheModeOverride,
         };
       }

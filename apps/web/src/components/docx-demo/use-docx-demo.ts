@@ -176,6 +176,7 @@ export const useDocxDemo = () => {
       frontmatter: enable,
       math: enable,
       mermaid: enable,
+      chartjs: enable,
       image: enable,
       table: enable,
       list: enable,
@@ -259,12 +260,7 @@ export const useDocxDemo = () => {
       try {
         const autoLayout =
           selectedPreset === "auto-layout" || selectedPreset === "full"
-            ? {
-                enabled: true,
-                autoScaleFont: { minScale: 0.7 },
-                autoRotate: true,
-                autoResize: true,
-              }
+            ? ("fit" as const)
             : undefined;
         const blob = await generateDocxBlob({
           markdown,
@@ -342,12 +338,7 @@ export const useDocxDemo = () => {
 
       const autoLayout =
         selectedPreset === "auto-layout" || selectedPreset === "full"
-          ? {
-              enabled: true,
-              autoScaleFont: { minScale: 0.7 },
-              autoRotate: true,
-              autoResize: true,
-            }
+          ? ("fit" as const)
           : undefined;
       const docxBlob = await generateDocxBlob({
         markdown,

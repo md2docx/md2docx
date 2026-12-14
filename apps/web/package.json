@@ -10,6 +10,8 @@
     "types:check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@m2d/chartjs": "workspace:*",
+    "@m2d/chartjs-node": "workspace:*",
     "@m2d/code": "workspace:*",
     "@m2d/code-lowlight": "workspace:*",
     "@m2d/code-shiki": "workspace:*",

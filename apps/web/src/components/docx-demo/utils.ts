@@ -73,10 +73,10 @@ const formatPluginProps = (
       );
     }
   }
-  if (enabledPlugins.frontmatter !== false && (coverPage || !infoBox)) {
+  if (enabledPlugins.frontmatter !== false && (coverPage || infoBox)) {
     const opts: string[] = [];
     if (coverPage) opts.push("coverPage: true");
-    if (!infoBox) opts.push("infoBox: false");
+    if (infoBox) opts.push("infoBox: true");
     lines.push(`${indent}frontmatter: { ${opts.join(", ")} },`);
   }
   if (lines.length === 0) return null;
@@ -94,7 +94,7 @@ const buildMdast2DocxSnippet = (
   codeEngine: CodeEngine = "code",
 ): string => {
   const activePlugins = AVAILABLE_PLUGINS.filter((p) => enabledPlugins[p.id]);
-  const nodePluginIds = new Set(["html", "image", "mermaid"]);
+  const nodePluginIds = new Set(["html", "image", "mermaid", "chartjs"]);
   const coreImports: string[] = [];
   const nodeImports: string[] = [];
   const invocations: string[] = [];
@@ -115,7 +115,7 @@ const buildMdast2DocxSnippet = (
       hasFrontmatter = true;
       const opts: string[] = [];
       if (coverPage) opts.push("coverPage: true");
-      if (!infoBox) opts.push("infoBox: false");
+      if (infoBox) opts.push("infoBox: true");
       invocations.push(
         opts.length > 0
           ? `frontmatterPlugin({ ${opts.join(", ")} })`

@@ -1,5 +1,5 @@
 import type { EmptyNode, IPlugin } from "@m2d/core";
-import type { AutoLayoutOptions } from "@m2d/core/utils";
+import type { AutoLayoutConfig } from "@m2d/core/utils";
 import type { Code } from "mdast";
 
 /**
@@ -151,11 +151,18 @@ export interface ICodePluginOptions {
   tokenizer?: (code: string, language?: string) => Token[][];
 
   /**
+   * Maximum number of lines for which a code block is kept together on a single page.
+   * Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they don't split awkwardly across pages.
+   * @default 25
+   */
+  keepTogetherMaxLines?: number;
+
+  /**
    * Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
    * By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while
    * `autoRotate` / `autoResize` remain opt-in (via `layout.autoRotate: true` or fence `meta` `autoRotate`).
    */
-  layout?: AutoLayoutOptions<Code>;
+  layout?: AutoLayoutConfig<Code>;
 }
 
 export type CodePluginFactory = (

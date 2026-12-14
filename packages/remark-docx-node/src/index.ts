@@ -1,6 +1,6 @@
 import { codePlugin } from "@m2d/code";
 import {
-  type AutoLayoutOptions,
+  type AutoLayoutConfig,
   type IDocxProps,
   type IPlugin,
   type ISectionProps,
@@ -47,7 +47,7 @@ export interface Mdast2DocxNodePluginProps {
   /** Additional custom plugins appended after the built-in plugins. */
   plugins?: Array<Optional<IPlugin>>;
   /** Adaptive layout / auto-scaling configuration shared across plugins. */
-  autoLayout?: AutoLayoutOptions;
+  autoLayout?: AutoLayoutConfig;
 }
 
 /**

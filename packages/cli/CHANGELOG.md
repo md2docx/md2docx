@@ -1,5 +1,17 @@
 # @m2d/cli
 
+## 2.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`28ade42`](https://github.com/md2docx/md2docx/commit/28ade42c32d2e342c93406f76b9f58c842b52b7d)]:
+  - @m2d/core@2.3.0
+  - @m2d/remark-docx-node@2.0.4
+  - @m2d/frontmatter@2.0.3
+  - mdast2docx@2.0.4
+  - @m2d/patch@2.0.3
+  - @m2d/remark-section@2.1.2
+
 ## 2.0.3
 
 ### Patch Changes

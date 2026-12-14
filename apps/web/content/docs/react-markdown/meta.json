@@ -2,7 +2,7 @@
   "title": "@m2d/react-markdown",
   "description": "SSR-Friendly React Markdown",
   "tagLine": "A modern, SSR-friendly React Markdown renderer that preserves the MDAST tree for reuse (e.g., mdast2docx), supports full JSX children, unified plugins, and component overrides.",
-  "lastModified": "2026-12-14T09:58:41.801Z",
+  "lastModified": "2026-12-14T10:48:09.037Z",
   "version": "2.0.0",
   "root": true,
   "icon": "Atom",

@@ -116,11 +116,11 @@ true
 
 ### mergeAdjacent?
 
-> `optional` **mergeAdjacent?**: `boolean`
+> `optional` **mergeAdjacent?**: `boolean` \| \{ `maxCaptionChars?`: `number`; \}
 
 Defined in: [packages/core/src/utils.ts:514](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L514)
 
-Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions.
+Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions (`maxCaptionChars` default `280`).
 
 #### Default
 

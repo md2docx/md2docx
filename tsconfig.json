@@ -26,67 +26,119 @@
 
     /* Path Mapping */
     "paths": {
-      "@m2d/cache": ["./packages/cache/src", "./packages/cache/dist"],
-      "@m2d/cli": ["./packages/cli/src", "./packages/cli/dist"],
-      "@m2d/code": ["./packages/code/src", "./packages/code/dist"],
-      "@m2d/code-lowlight": [
-        "./packages/code-lowlight/src",
-        "./packages/code-lowlight/dist"
-      ],
-      "@m2d/code-shiki": [
-        "./packages/code-shiki/src",
-        "./packages/code-shiki/dist"
-      ],
-      "@m2d/core": ["./packages/core/src", "./packages/core/dist"],
-      "@m2d/emoji": ["./packages/emoji/src", "./packages/emoji/dist"],
-      "@m2d/frontmatter": [
-        "./packages/frontmatter/src",
-        "./packages/frontmatter/dist"
-      ],
-      "@m2d/html": ["./packages/html/src", "./packages/html/dist"],
-      "@m2d/html-node": [
-        "./packages/html-node/src",
-        "./packages/html-node/dist"
-      ],
-      "@m2d/image": ["./packages/image/src", "./packages/image/dist"],
-      "@m2d/image-node": [
-        "./packages/image-node/src",
-        "./packages/image-node/dist"
-      ],
-      "@m2d/image-wasm": [
-        "./packages/image-wasm/src",
-        "./packages/image-wasm/dist"
-      ],
-      "@m2d/list": ["./packages/list/src", "./packages/list/dist"],
-      "@m2d/math": ["./packages/math/src", "./packages/math/dist"],
-      "@m2d/md2docx": ["./packages/md2docx/src", "./packages/md2docx/dist"],
-      "@m2d/mdast": ["./packages/mdast/src", "./packages/mdast/dist"],
-      "@m2d/mermaid": ["./packages/mermaid/src", "./packages/mermaid/dist"],
-      "@m2d/mermaid-node": [
-        "./packages/mermaid-node/src",
-        "./packages/mermaid-node/dist"
-      ],
-      "@m2d/patch": ["./packages/patch/src", "./packages/patch/dist"],
-      "@m2d/react-markdown": [
-        "./packages/react-markdown/src",
-        "./packages/react-markdown/dist"
-      ],
-      "@m2d/remark-docx": [
-        "./packages/remark-docx/src",
-        "./packages/remark-docx/dist"
-      ],
-      "@m2d/remark-docx-node": [
-        "./packages/remark-docx-node/src",
-        "./packages/remark-docx-node/dist"
-      ],
-      "@m2d/remark-section": [
-        "./packages/remark-section/src",
-        "./packages/remark-section/dist"
-      ],
-      "@m2d/table": ["./packages/table/src", "./packages/table/dist"],
-      "@m2d/tiptap": ["./packages/tiptap/src", "./packages/tiptap/dist"],
-      "mdast2docx": ["./packages/mdast2docx/src", "./packages/mdast2docx/dist"]
-    }
+  "@m2d/cache": [
+    "./packages/cache/src",
+    "./packages/cache/dist"
+  ],
+  "@m2d/chartjs": [
+    "./packages/chartjs/src",
+    "./packages/chartjs/dist"
+  ],
+  "@m2d/cli": [
+    "./packages/cli/src",
+    "./packages/cli/dist"
+  ],
+  "@m2d/code": [
+    "./packages/code/src",
+    "./packages/code/dist"
+  ],
+  "@m2d/code-lowlight": [
+    "./packages/code-lowlight/src",
+    "./packages/code-lowlight/dist"
+  ],
+  "@m2d/code-shiki": [
+    "./packages/code-shiki/src",
+    "./packages/code-shiki/dist"
+  ],
+  "@m2d/core": [
+    "./packages/core/src",
+    "./packages/core/dist"
+  ],
+  "@m2d/emoji": [
+    "./packages/emoji/src",
+    "./packages/emoji/dist"
+  ],
+  "@m2d/frontmatter": [
+    "./packages/frontmatter/src",
+    "./packages/frontmatter/dist"
+  ],
+  "@m2d/html": [
+    "./packages/html/src",
+    "./packages/html/dist"
+  ],
+  "@m2d/html-node": [
+    "./packages/html-node/src",
+    "./packages/html-node/dist"
+  ],
+  "@m2d/image": [
+    "./packages/image/src",
+    "./packages/image/dist"
+  ],
+  "@m2d/image-node": [
+    "./packages/image-node/src",
+    "./packages/image-node/dist"
+  ],
+  "@m2d/image-wasm": [
+    "./packages/image-wasm/src",
+    "./packages/image-wasm/dist"
+  ],
+  "@m2d/list": [
+    "./packages/list/src",
+    "./packages/list/dist"
+  ],
+  "@m2d/math": [
+    "./packages/math/src",
+    "./packages/math/dist"
+  ],
+  "@m2d/md2docx": [
+    "./packages/md2docx/src",
+    "./packages/md2docx/dist"
+  ],
+  "@m2d/mdast": [
+    "./packages/mdast/src",
+    "./packages/mdast/dist"
+  ],
+  "@m2d/mermaid": [
+    "./packages/mermaid/src",
+    "./packages/mermaid/dist"
+  ],
+  "@m2d/mermaid-node": [
+    "./packages/mermaid-node/src",
+    "./packages/mermaid-node/dist"
+  ],
+  "@m2d/patch": [
+    "./packages/patch/src",
+    "./packages/patch/dist"
+  ],
+  "@m2d/react-markdown": [
+    "./packages/react-markdown/src",
+    "./packages/react-markdown/dist"
+  ],
+  "@m2d/remark-docx": [
+    "./packages/remark-docx/src",
+    "./packages/remark-docx/dist"
+  ],
+  "@m2d/remark-docx-node": [
+    "./packages/remark-docx-node/src",
+    "./packages/remark-docx-node/dist"
+  ],
+  "@m2d/remark-section": [
+    "./packages/remark-section/src",
+    "./packages/remark-section/dist"
+  ],
+  "@m2d/table": [
+    "./packages/table/src",
+    "./packages/table/dist"
+  ],
+  "@m2d/tiptap": [
+    "./packages/tiptap/src",
+    "./packages/tiptap/dist"
+  ],
+  "mdast2docx": [
+    "./packages/mdast2docx/src",
+    "./packages/mdast2docx/dist"
+  ]
+}
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "vitest.config.ts"],
   "exclude": [

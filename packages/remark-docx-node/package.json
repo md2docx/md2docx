@@ -68,6 +68,7 @@
   },
   "forge": {
     "aliases": [
+      "remark-docx-node",
       "@md2docx/remark-docx-node",
       "@mdast2docx/remark-docx-node"
     ],

@@ -1,8 +1,10 @@
 import type { EmptyNode, IPlugin } from "@m2d/core";
 import {
+  type AutoLayoutConfig,
   type AutoLayoutOptions,
   applyAutoLayout,
   mergeOptions,
+  normalizeAutoLayoutOptions,
 } from "@m2d/core/utils";
 import {
   AlignmentType,
@@ -41,6 +43,7 @@ export const defaultCodeOptions: Required<
   highlightInline: true,
   diffHighlight: true,
   tabSize: 2,
+  keepTogetherMaxLines: 25,
 };
 
 /**
@@ -384,8 +387,8 @@ export const codePlugin: CodePluginFactory = (
       clearScales(tree);
 
       const globalOrPluginLayout = mergeOptions<AutoLayoutOptions<Code>>(
-        options.layout,
-        autoLayout as AutoLayoutOptions<Code> | undefined,
+        normalizeAutoLayoutOptions(options.layout),
+        normalizeAutoLayoutOptions(autoLayout as AutoLayoutConfig<Code>),
       );
 
       const applyLayoutPass = (
@@ -426,12 +429,14 @@ export const codePlugin: CodePluginFactory = (
         );
       };
 
+      const pluginLayout = normalizeAutoLayoutOptions(options.layout);
+
       // Apply font scaling (and opt-in autoRotate/autoResize) when global/plugin autoLayout is enabled
       if (globalOrPluginLayout?.enabled) {
         applyLayoutPass(false, {
           ...globalOrPluginLayout,
-          autoRotate: options.layout?.autoRotate ?? false,
-          autoResize: options.layout?.autoResize ?? false,
+          autoRotate: pluginLayout?.autoRotate ?? false,
+          autoResize: pluginLayout?.autoResize ?? false,
         });
       }
 
@@ -442,7 +447,7 @@ export const codePlugin: CodePluginFactory = (
           minScale: 0.7,
         },
         autoRotate: true,
-        autoResize: options.layout?.autoResize ?? false,
+        autoResize: pluginLayout?.autoResize ?? false,
       });
     },
 
@@ -507,6 +512,7 @@ export const codePlugin: CodePluginFactory = (
             borders: createTableBorder(borderHex),
             rows: [
               new TableRow({
+                cantSplit: true,
                 children: [
                   new TableCell({
                     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -566,6 +572,11 @@ export const codePlugin: CodePluginFactory = (
           right: 120,
         };
 
+        const keepTogetherMaxLines = options.keepTogetherMaxLines ?? 25;
+        const keepWholeBlock = codeLines.length <= keepTogetherMaxLines;
+        const shouldKeepNext =
+          (keepWholeBlock && !isLast) || (!keepWholeBlock && isFirst);
+
         const codeCell = new TableCell({
           width: {
             size: lineNumbers ? codeWidth : 100,
@@ -577,13 +588,16 @@ export const codePlugin: CodePluginFactory = (
           children: [
             createCodeParagraph(lineRuns, {
               ...paraProps,
+              ...(shouldKeepNext && paraProps.keepNext === undefined
+                ? { keepNext: true }
+                : {}),
               spacing: { before: 0, after: 0 },
             }),
           ],
         });
 
         if (!lineNumbers) {
-          return new TableRow({ children: [codeCell] });
+          return new TableRow({ cantSplit: true, children: [codeCell] });
         }
 
         const gutterCell = new TableCell({
@@ -607,7 +621,10 @@ export const codePlugin: CodePluginFactory = (
           ],
         });
 
-        return new TableRow({ children: [gutterCell, codeCell] });
+        return new TableRow({
+          cantSplit: true,
+          children: [gutterCell, codeCell],
+        });
       });
 
       return [

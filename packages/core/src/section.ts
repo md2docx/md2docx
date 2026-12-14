@@ -13,10 +13,13 @@ import {
   Paragraph,
   ShadingType,
   Tab,
-  type Table,
+  Table,
+  TableCell,
+  TableRow,
   TabStopPosition,
   TabStopType,
   TextRun,
+  WidthType,
 } from "docx";
 import type { Blockquote, Root, RootContent } from "mdast";
 import type {
@@ -621,7 +624,11 @@ const createBlockProcessor = (
           const callout = extractCallout(node);
           if (callout) {
             const { style, clonedNode } = callout;
-            newParaProps.indent = { left: 480 };
+            const prevLeft =
+              typeof newParaProps.indent?.left === "number"
+                ? newParaProps.indent.left
+                : 0;
+            newParaProps.indent = { left: prevLeft + 480 };
             newParaProps.shading = {
               type: ShadingType.CLEAR,
               fill: style.fill,
@@ -652,27 +659,118 @@ const createBlockProcessor = (
               ...processBlockNodeChildren(clonedNode, newParaProps),
             ];
           }
-          newParaProps.indent = { left: 720, hanging: 360 };
-          newParaProps.border = {
-            ...newParaProps.border,
-            left: {
-              style: BorderStyle.INSET,
-              size: 20,
-              space: 14,
-              color: "aaaaaa",
-            },
-          };
+          const bqStyle = sectionProps?.blockquoteStyle;
+          const bqBorderColor = (bqStyle?.borderColor ?? "3B82F6").replace(
+            /^#/,
+            "",
+          );
+          const bqBorderSize = bqStyle?.borderSize ?? 24;
+          const bqFill =
+            bqStyle?.fill === false
+              ? undefined
+              : (bqStyle?.fill ?? "F8FAFC").replace(/^#/, "");
+          const innerChildren = processBlockNodeChildren(node, {
+            ...newParaProps,
+            spacing: { before: 40, after: 40 },
+          });
+          return [
+            ...docxNodes,
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: {
+                top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+                right: { style: BorderStyle.NONE, size: 0, color: "auto" },
+                bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
+                left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+                insideHorizontal: {
+                  style: BorderStyle.NONE,
+                  size: 0,
+                  color: "auto",
+                },
+                insideVertical: {
+                  style: BorderStyle.NONE,
+                  size: 0,
+                  color: "auto",
+                },
+              },
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 100, type: WidthType.PERCENTAGE },
+                      ...(bqFill
+                        ? {
+                            shading: {
+                              type: ShadingType.CLEAR,
+                              fill: bqFill,
+                            },
+                          }
+                        : {}),
+                      margins: { top: 80, bottom: 80, left: 180, right: 120 },
+                      borders: {
+                        top: {
+                          style: BorderStyle.NONE,
+                          size: 0,
+                          color: "auto",
+                        },
+                        right: {
+                          style: BorderStyle.NONE,
+                          size: 0,
+                          color: "auto",
+                        },
+                        bottom: {
+                          style: BorderStyle.NONE,
+                          size: 0,
+                          color: "auto",
+                        },
+                        left: {
+                          style: BorderStyle.SINGLE,
+                          size: bqBorderSize,
+                          color: bqBorderColor,
+                        },
+                      },
+                      children:
+                        innerChildren.length > 0
+                          ? innerChildren
+                          : [new Paragraph({})],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ];
+        }
+        case "listItem": {
+          newParaProps.checked = node.checked;
+          const hasNestedList = node.children.some((c) => c.type === "list");
+          if (hasNestedList) {
+            const childResults: (Paragraph | Table)[] = [];
+            for (const child of node.children) {
+              const childProps = {
+                ...newParaProps,
+                ...(child.type !== "list" && newParaProps.keepNext === undefined
+                  ? { keepNext: true }
+                  : {}),
+              };
+              childResults.push(
+                ...processBlockNodeChildren(
+                  {
+                    type: "fragment",
+                    children: [child],
+                  } as unknown as Parameters<
+                    typeof processBlockNodeChildren
+                  >[0],
+                  childProps,
+                ),
+              );
+            }
+            return [...docxNodes, ...childResults];
+          }
           return [
             ...docxNodes,
             ...processBlockNodeChildren(node, newParaProps),
           ];
         }
-        case "listItem":
-          newParaProps.checked = node.checked;
-          return [
-            ...docxNodes,
-            ...processBlockNodeChildren(node, newParaProps),
-          ];
         case "thematicBreak":
           return [
             ...docxNodes,

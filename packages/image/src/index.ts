@@ -21,11 +21,13 @@ import type {
   SVG,
 } from "@m2d/core";
 import {
+  type AutoLayoutConfig,
   type AutoLayoutOptions,
   applyAutoLayout,
   type Definitions,
   type IDocxProps,
   mergeOptions,
+  normalizeAutoLayoutOptions,
 } from "@m2d/core/utils";
 import type { IImageOptions } from "docx";
 import { fixGeneratedSvg, handleSvg, type SvgRasterizer } from "./svg-utils";
@@ -178,7 +180,7 @@ export interface IDefaultImagePluginOptions {
   fixGeneratedSvg: (svg: string, metadata: { diagramType: string }) => string;
 
   /** Adaptive layout options for overflowing images/diagrams. */
-  layout?: AutoLayoutOptions<Image | SVG>;
+  layout?: AutoLayoutConfig<Image | SVG>;
 
   /** Offload SVG rasterization to an OffscreenCanvas Web Worker when available. @default true */
   useWorker?: boolean;
@@ -661,7 +663,7 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
     root: Root,
     definitions: Definitions,
     _docxProps?: IDocxProps,
-    autoLayout?: AutoLayoutOptions,
+    autoLayout?: AutoLayoutConfig,
   ) => {
     const isHeaderFooter = Boolean(
       (root as { data?: { isHeaderFooter?: boolean } }).data?.isHeaderFooter,
@@ -741,8 +743,8 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
     await Promise.all(promises);
 
     const layoutOptions = mergeOptions<AutoLayoutOptions<Image | SVG>>(
-      options.layout,
-      autoLayout as AutoLayoutOptions<Image | SVG> | undefined,
+      normalizeAutoLayoutOptions(options.layout),
+      normalizeAutoLayoutOptions(autoLayout as AutoLayoutConfig<Image | SVG>),
     );
     if (layoutOptions?.enabled) {
       applyAutoLayout<Image | SVG>(

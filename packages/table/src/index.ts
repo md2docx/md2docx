@@ -9,12 +9,14 @@ import type {
   RootContent,
 } from "@m2d/core";
 import {
+  type AutoLayoutConfig,
   type AutoLayoutOptions,
   applyAutoLayout,
   type IDocxProps,
   type MutableParaOptions,
   type MutableRunOptions,
   mergeOptions,
+  normalizeAutoLayoutOptions,
 } from "@m2d/core/utils";
 import {
   AlignmentType,
@@ -87,7 +89,7 @@ interface IDefaultTablePluginProps {
    * `headerAst`/`footerAst`, and `computeSectionProps`).
    * Overrides global `docxProps.autoLayout` when provided (including `{ enabled: false }`).
    */
-  layout?: AutoLayoutOptions<MdTable>;
+  layout?: AutoLayoutConfig<MdTable>;
 }
 
 type ITablePluginProps = Optional<IDefaultTablePluginProps>;
@@ -226,7 +228,7 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
       tree: Root,
       _definitions,
       _docxProps?: IDocxProps,
-      autoLayout?: AutoLayoutOptions,
+      autoLayout?: AutoLayoutConfig,
     ) => {
       /** Recursively clears cached auto-layout font scale entries for table nodes in the subtree. */
       const clearScales = (node: Root | RootContent) => {
@@ -238,8 +240,8 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
       clearScales(tree);
 
       const layoutOptions = mergeOptions<AutoLayoutOptions<MdTable>>(
-        options?.layout,
-        autoLayout as AutoLayoutOptions<MdTable> | undefined,
+        normalizeAutoLayoutOptions(options?.layout),
+        normalizeAutoLayoutOptions(autoLayout as AutoLayoutConfig<MdTable>),
       );
       if (!layoutOptions?.enabled) return;
 

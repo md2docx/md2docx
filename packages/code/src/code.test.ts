@@ -794,5 +794,23 @@ def calculate(value: int) -> bool:
       await plugin.preprocess?.(tree, {}, {});
       expect(tree.children[0]?.type).toBe("section");
     });
+
+    test("splits blocks exceeding keepTogetherMaxLines while keeping first line with next", () => {
+      const plugin = codePlugin({
+        lineNumbers: true,
+        keepTogetherMaxLines: 2,
+      });
+      const out = plugin.block?.(
+        {
+          type: "code",
+          lang: "ts",
+          value: "line 1\nline 2\nline 3\nline 4",
+        },
+        { keepNext: false },
+        () => [],
+        () => [],
+      );
+      expect(out?.[0]).toBeInstanceOf(Table);
+    });
   });
 });

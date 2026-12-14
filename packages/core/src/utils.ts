@@ -1,13 +1,15 @@
-import type {
-  BlockContent,
-  DefinitionContent,
-  EmptyNode,
-  Mutable,
-  Node,
-  Optional,
-  Parent,
-  Root,
-  RootContent,
+import {
+  type BlockContent,
+  type DefinitionContent,
+  type EmptyNode,
+  groupAutoLayoutItems,
+  type Mutable,
+  type Node,
+  type Optional,
+  type Parent,
+  type Root,
+  type RootContent,
+  type SectionNode,
 } from "@m2d/mdast";
 import type * as DOCX from "docx";
 import type {
@@ -131,6 +133,23 @@ export interface IDefaultMdastToDocxSectionProps
    * Styling options for `footerAst`, or `false` to disable default footer spacing/border.
    */
   footerStyle?: HeaderFooterStyleOptions | false;
+
+  /**
+   * Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
+   */
+  blockquoteStyle?: BlockquoteStyleOptions;
+}
+
+/**
+ * Styling options for standard Markdown blockquotes in DOCX output.
+ */
+export interface BlockquoteStyleOptions {
+  /** Left border color hex (e.g. `"3B82F6"` or `"#3B82F6"`). @default "3B82F6" */
+  borderColor?: string;
+  /** Left border thickness in eighths of a point. @default 24 */
+  borderSize?: number;
+  /** Background shading hex color (e.g. `"F8FAFC"` or `"#F8FAFC"`), or `false` to disable shading. @default "F8FAFC" */
+  fill?: string | false;
 }
 
 /**
@@ -181,7 +200,7 @@ export interface ToDocxOptions {
   /** Base section properties applied to each section (overridden by `SectionNode.data`). */
   sectionProps?: ISectionProps;
   /** Default adaptive layout / auto-scaling configuration shared across plugins. */
-  autoLayout?: AutoLayoutOptions;
+  autoLayout?: AutoLayoutConfig;
   /** Desired output format (`"blob"`, `"buffer"`, `"base64"`, etc.). @default "blob" */
   outputType?: DOCX.OutputType;
 }
@@ -196,12 +215,49 @@ export const DEFAULT_DOCX_PROPS: IDocxProps = {
         },
         run: { size: 24 },
       },
-      heading1: { paragraph: { spacing: { before: 350 } } },
-      heading2: { paragraph: { spacing: { before: 350 } } },
-      heading3: { paragraph: { spacing: { before: 350 } } },
-      heading4: { paragraph: { spacing: { before: 350 } } },
-      heading5: { paragraph: { spacing: { before: 350 } } },
-      heading6: { paragraph: { spacing: { before: 350 } } },
+      title: { paragraph: { keepNext: true, keepLines: true } },
+      heading1: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
+      heading2: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
+      heading3: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
+      heading4: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
+      heading5: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
+      heading6: {
+        paragraph: {
+          spacing: { before: 350 },
+          keepNext: true,
+          keepLines: true,
+        },
+      },
     },
   },
 };
@@ -299,7 +355,7 @@ export interface IPlugin<T extends Node = EmptyNode> {
     tree: Root,
     definitions: Definitions,
     docxProps?: IDocxProps,
-    autoLayout?: AutoLayoutOptions,
+    autoLayout?: AutoLayoutConfig,
   ) => void | Promise<void>;
 
   /**
@@ -433,6 +489,13 @@ export interface ContentLayoutMetrics {
   availableWidthTwips: number;
 }
 
+export type AutoLayoutPreset = false | "rotate" | "fit" | "full";
+
+export type AutoLayoutConfig<TNode extends RootContent = RootContent> =
+  | AutoLayoutPreset
+  | boolean
+  | AutoLayoutOptions<TNode>;
+
 /**
  * Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
  */
@@ -445,6 +508,10 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
   autoRotate?: boolean;
   /** Step up page dimensions (e.g. A4 → A3) if Landscape still overflows. */
   autoResize?: boolean;
+  /** Keep preceding heading (and optional short intro paragraph/blockquote) on the same page as the rotated/resized element. @default true */
+  keepWithPrevious?: boolean | { maxChars?: number };
+  /** Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions. @default true */
+  mergeAdjacent?: boolean;
   /** Override or suppress (`false`) the header on any generated `SectionNode`. */
   headerAst?: HeaderAst;
   /** Override or suppress (`false`) the footer on any generated `SectionNode`. */
@@ -458,6 +525,46 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
     },
   ) => ISectionProps | undefined;
 }
+
+/**
+ * Normalizes a preset string, boolean, or options object into a concrete {@link AutoLayoutOptions} object.
+ */
+export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
+  config?: AutoLayoutConfig<TNode>,
+): AutoLayoutOptions<TNode> | undefined => {
+  if (config === undefined || config === false) return undefined;
+  if (config === true || config === "fit") {
+    return {
+      enabled: true,
+      autoScaleFont: true,
+      autoRotate: true,
+      autoResize: false,
+      keepWithPrevious: true,
+      mergeAdjacent: true,
+    };
+  }
+  if (config === "rotate") {
+    return {
+      enabled: true,
+      autoScaleFont: false,
+      autoRotate: true,
+      autoResize: false,
+      keepWithPrevious: true,
+      mergeAdjacent: true,
+    };
+  }
+  if (config === "full") {
+    return {
+      enabled: true,
+      autoScaleFont: true,
+      autoRotate: true,
+      autoResize: true,
+      keepWithPrevious: true,
+      mergeAdjacent: true,
+    };
+  }
+  return config;
+};
 
 /**
  * Result returned by {@link resolveAutoLayout}.
@@ -500,10 +607,10 @@ export const getSectionPrintableWidth = (
 export const resolveAutoLayout = <TNode extends RootContent>(
   node: TNode,
   metrics: ContentLayoutMetrics,
-  options?: AutoLayoutOptions<TNode>,
+  options?: AutoLayoutConfig<TNode>,
   currentSectionProps: ISectionProps = {},
 ): AutoLayoutResolution => {
-  const effective = options;
+  const effective = normalizeAutoLayoutOptions(options);
   if (!effective?.enabled) return {};
 
   const { widthTwips, availableWidthTwips } = metrics;
@@ -598,6 +705,101 @@ export const resolveAutoLayout = <TNode extends RootContent>(
 };
 
 /**
+ * Computes a stable geometry key for a section's page size and orientation.
+ */
+const getSectionSignature = (props: ISectionProps): string => {
+  const page = props.properties?.page;
+  return JSON.stringify({
+    w: page?.size?.width,
+    h: page?.size?.height,
+    o: page?.size?.orientation,
+  });
+};
+
+/**
+ * Groups overflowing nodes with preceding headings/intros and merges adjacent rotated sections.
+ */
+const wrapListWithAutoLayout = <TNode extends RootContent>(
+  nodes: Exclude<RootContent, { type: "section" }>[],
+  measure: (
+    node: RootContent,
+    availableWidthTwips: number,
+  ) =>
+    | {
+        node: TNode;
+        metrics: Omit<ContentLayoutMetrics, "availableWidthTwips">;
+      }
+    | undefined,
+  mergedOptions: AutoLayoutOptions<TNode>,
+  baseSectionProps?: ISectionProps,
+  onScaleFont?: (node: TNode, scale: number) => void,
+): RootContent[] => {
+  const printableW = getSectionPrintableWidth(baseSectionProps);
+  const sectionPropsByKey = new Map<string, ISectionProps>();
+
+  const items = nodes.map((inner) => {
+    const measured = measure(inner, printableW);
+    if (!measured) {
+      return { node: inner, groupKey: null, payload: inner };
+    }
+    const { fontScale, sectionProps } = resolveAutoLayout(
+      measured.node,
+      { ...measured.metrics, availableWidthTwips: printableW },
+      mergedOptions,
+      baseSectionProps,
+    );
+    if (fontScale !== undefined) onScaleFont?.(measured.node, fontScale);
+    if (!sectionProps) {
+      return { node: inner, groupKey: null, payload: inner };
+    }
+    const sig = getSectionSignature(sectionProps);
+    if (!sectionPropsByKey.has(sig)) {
+      sectionPropsByKey.set(sig, sectionProps);
+    }
+    return { node: inner, groupKey: sig, payload: inner };
+  });
+
+  const grouped = groupAutoLayoutItems(items, {
+    keepWithPrevious: mergedOptions.keepWithPrevious,
+    mergeAdjacent: mergedOptions.mergeAdjacent,
+  });
+
+  const out: RootContent[] = [];
+  let pending: Exclude<RootContent, { type: "section" }>[] = [];
+
+  /** Flushes buffered non-rotated nodes into the output list. */
+  const flushPending = () => {
+    if (pending.length === 0) return;
+    if (baseSectionProps) {
+      out.push({
+        type: "section",
+        data: baseSectionProps,
+        children: pending,
+      });
+    } else {
+      out.push(...pending);
+    }
+    pending = [];
+  };
+
+  for (const chunk of grouped) {
+    if (chunk.kind === "plain") {
+      pending.push(chunk.item.payload);
+      continue;
+    }
+    flushPending();
+    out.push({
+      type: "section",
+      data: sectionPropsByKey.get(chunk.key),
+      children: chunk.items.map((it) => it.payload),
+    } as SectionNode);
+  }
+
+  flushPending();
+  return out;
+};
+
+/**
  * Applies adaptive layout across a `Root` tree (skipping `SectionNode` nesting
  * when a node is already inside a `SectionNode`).
  */
@@ -612,83 +814,49 @@ export const applyAutoLayout = <TNode extends RootContent>(
         metrics: Omit<ContentLayoutMetrics, "availableWidthTwips">;
       }
     | undefined,
-  options?: AutoLayoutOptions<TNode>,
+  options?: AutoLayoutConfig<TNode>,
   _docxProps?: IDocxProps,
   onScaleFont?: (node: TNode, scale: number) => void,
 ): void => {
-  if (!options?.enabled) return;
-  const mergedOptions = options;
-
-  const defaultPrintableW = getSectionPrintableWidth();
+  const mergedOptions = normalizeAutoLayoutOptions(options);
+  if (!mergedOptions?.enabled) return;
 
   const nextChildren: RootContent[] = [];
+  let plainRun: Exclude<RootContent, { type: "section" }>[] = [];
+
+  /** Flushes a contiguous run of top-level non-section nodes through auto-layout. */
+  const flushPlainRun = () => {
+    if (plainRun.length === 0) return;
+    nextChildren.push(
+      ...wrapListWithAutoLayout(
+        plainRun,
+        measure,
+        mergedOptions,
+        undefined,
+        onScaleFont,
+      ),
+    );
+    plainRun = [];
+  };
+
   for (const child of tree.children) {
     if (child.type === "section") {
+      flushPlainRun();
       const secProps = child.data as ISectionProps | undefined;
-      const secPrintableW = getSectionPrintableWidth(secProps);
-      let pending: Exclude<RootContent, { type: "section" }>[] = [];
-      const flushPending = () => {
-        if (pending.length > 0) {
-          nextChildren.push({
-            type: "section",
-            ...(secProps ? { data: secProps } : {}),
-            children: pending,
-          });
-          pending = [];
-        }
-      };
-
-      for (const inner of child.children) {
-        const measured = measure(inner, secPrintableW);
-        if (!measured) {
-          pending.push(inner);
-          continue;
-        }
-        const { fontScale, sectionProps } = resolveAutoLayout(
-          measured.node,
-          { ...measured.metrics, availableWidthTwips: secPrintableW },
+      nextChildren.push(
+        ...wrapListWithAutoLayout(
+          child.children as Exclude<RootContent, { type: "section" }>[],
+          measure,
           mergedOptions,
           secProps,
-        );
-        if (fontScale !== undefined) onScaleFont?.(measured.node, fontScale);
-        if (sectionProps) {
-          flushPending();
-          nextChildren.push({
-            type: "section",
-            data: sectionProps,
-            children: [inner],
-          });
-        } else {
-          pending.push(inner);
-        }
-      }
-      flushPending();
-      continue;
-    }
-
-    const measured = measure(child, defaultPrintableW);
-    if (!measured) {
-      nextChildren.push(child);
-      continue;
-    }
-
-    const { fontScale, sectionProps } = resolveAutoLayout(
-      measured.node,
-      { ...measured.metrics, availableWidthTwips: defaultPrintableW },
-      mergedOptions,
-    );
-    if (fontScale !== undefined) onScaleFont?.(measured.node, fontScale);
-
-    if (sectionProps) {
-      nextChildren.push({
-        type: "section",
-        data: sectionProps,
-        children: [child as Exclude<RootContent, { type: "section" }>],
-      } as unknown as RootContent);
+          onScaleFont,
+        ),
+      );
     } else {
-      nextChildren.push(child);
+      plainRun.push(child as Exclude<RootContent, { type: "section" }>);
     }
   }
+  flushPlainRun();
 
   tree.children = nextChildren;
 };

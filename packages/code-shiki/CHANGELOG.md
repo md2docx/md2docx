@@ -1,5 +1,13 @@
 # @m2d/code-shiki
 
+## 2.0.3
+
+### Patch Changes
+
+- Updated dependencies [[`28ade42`](https://github.com/md2docx/md2docx/commit/28ade42c32d2e342c93406f76b9f58c842b52b7d)]:
+  - @m2d/core@2.3.0
+  - @m2d/code@2.1.2
+
 ## 2.0.2
 
 ### Patch Changes

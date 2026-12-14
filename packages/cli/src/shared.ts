@@ -26,6 +26,7 @@ import {
 } from "mdast2docx/plugins";
 import {
   mermaidNodePlugin,
+  nodeChartjsPlugin,
   nodeHtmlPlugin,
   nodeImagePlugin,
 } from "mdast2docx/plugins/node";
@@ -99,6 +100,7 @@ const buildDefaultNodePlugins = (
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, nodeHtmlPlugin],
     [pluginProps?.mermaid, mermaidNodePlugin],
+    [pluginProps?.chartjs, nodeChartjsPlugin],
     [pluginProps?.list, listPlugin],
     [pluginProps?.math, mathPlugin],
     [pluginProps?.table, tablePlugin],

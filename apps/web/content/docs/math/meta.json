@@ -2,8 +2,8 @@
   "title": "@m2d/math",
   "description": "LaTeX Math to DOCX",
   "tagLine": "Plugin to convert mathematical expressions in Markdown (MDAST) to DOCX using LaTeX-style syntax. Integrates seamlessly with mdast2docx.",
-  "lastModified": "2026-12-13T09:11:02.572Z",
-  "version": "2.0.2",
+  "lastModified": "2026-12-14T09:58:29.388Z",
+  "version": "2.0.3",
   "root": true,
   "icon": "Sigma",
   "pages": [

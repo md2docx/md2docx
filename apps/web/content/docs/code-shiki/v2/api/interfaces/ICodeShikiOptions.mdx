@@ -182,6 +182,27 @@ true
 
 ***
 
+### keepTogetherMaxLines?
+
+> `optional` **keepTogetherMaxLines?**: `number`
+
+Defined in: [code/src/types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+
+Maximum number of lines for which a code block is kept together on a single page.
+Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they don't split awkwardly across pages.
+
+#### Default
+
+```ts
+25
+```
+
+#### Inherited from
+
+[`ICodePluginOptions`](ICodePluginOptions.mdx).[`keepTogetherMaxLines`](ICodePluginOptions.mdx#keeptogethermaxlines)
+
+***
+
 ### langs?
 
 > `optional` **langs?**: `BundledLanguage`[]
@@ -194,9 +215,9 @@ Additional languages to preload when auto-initializing Shiki.
 
 ### layout?
 
-> `optional` **layout?**: `AutoLayoutOptions`\<`Code`\>
+> `optional` **layout?**: `AutoLayoutConfig`\<`Code`\>
 
-Defined in: [code/src/types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+Defined in: [code/src/types.ts:165](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L165)
 
 Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
 By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while

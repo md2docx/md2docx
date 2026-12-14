@@ -17,11 +17,25 @@ Also defining properties for MDAST to DOCX conversion
 
 ## Properties
 
+### blockquoteStyle?
+
+> `optional` **blockquoteStyle?**: `BlockquoteStyleOptions`
+
+Defined in: [packages/core/src/utils.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L140)
+
+Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
+
+#### Inherited from
+
+`ISectionProps.blockquoteStyle`
+
+***
+
 ### footerAst?
 
 > `optional` **footerAst?**: `FooterAst`
 
-Defined in: [packages/core/src/utils.ts:123](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L123)
+Defined in: [packages/core/src/utils.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L125)
 
 Pre-parsed MDAST Root for section footers.
 
@@ -75,7 +89,7 @@ Footer for the first page of the section.
 
 > `optional` **footerStyle?**: `false` \| `HeaderFooterStyleOptions`
 
-Defined in: [packages/core/src/utils.ts:133](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L133)
+Defined in: [packages/core/src/utils.ts:135](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L135)
 
 Styling options for `footerAst`, or `false` to disable default footer spacing/border.
 
@@ -89,7 +103,7 @@ Styling options for `footerAst`, or `false` to disable default footer spacing/bo
 
 > `optional` **footnoteProps?**: `Omit`\<`Mutable`\<`IParagraphOptions`\>, `"children"`\> & `object` & `Mutable`\<`Omit`\<`IRunOptions`, `"children"`\>\> & `object`
 
-Defined in: [packages/core/src/utils.ts:113](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L113)
+Defined in: [packages/core/src/utils.ts:115](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L115)
 
 Configures paragraph and run styling options specifically for footnote content rendering
 
@@ -117,7 +131,7 @@ Configures paragraph and run styling options specifically for footnote content r
 
 > `optional` **headerAst?**: `HeaderAst`
 
-Defined in: [packages/core/src/utils.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L118)
+Defined in: [packages/core/src/utils.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L120)
 
 Pre-parsed MDAST Root for section headers.
 
@@ -171,7 +185,7 @@ Header for the first page of the section.
 
 > `optional` **headerStyle?**: `false` \| `HeaderFooterStyleOptions`
 
-Defined in: [packages/core/src/utils.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L128)
+Defined in: [packages/core/src/utils.ts:130](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L130)
 
 Styling options for `headerAst`, or `false` to disable default header spacing/border.
 
@@ -199,7 +213,7 @@ Section properties such as page size, margins, and orientation.
 
 > `optional` **trimInnerSpaces?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L108)
+Defined in: [packages/core/src/utils.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L110)
 
 Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
@@ -213,7 +227,7 @@ Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
 > `optional` **useTitle?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:103](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L103)
+Defined in: [packages/core/src/utils.ts:105](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L105)
 
 If true, H1 corresponds to the title, H2 to Heading1, etc.
 

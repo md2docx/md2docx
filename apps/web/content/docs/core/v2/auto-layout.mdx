@@ -1,0 +1,69 @@
+---
+title: Adaptive Auto-Layout
+description: Automatically scale fonts, rotate to landscape, or resize to A3 while keeping headings and captions together.
+---
+
+# Adaptive Auto-Layout
+
+`@m2d/core` provides unified `autoLayout` support across `@m2d/table`, `@m2d/image`, `@m2d/code`, `@m2d/remark-docx`, and `@m2d/remark-docx-node`.
+
+## Presets
+
+| Preset | Behavior |
+| :--- | :--- |
+| `false` | Disabled. |
+| `"rotate"` | Orientation-only: wraps overflowing content in a Landscape `SectionNode` without scaling fonts or resizing paper. |
+| `"fit"` | Scales font sizes (`autoScaleFont`) and rotates to Landscape (`autoRotate`). |
+| `"full"` | Scales fonts, rotates to Landscape, and steps up paper size (e.g. A4 → A3) if Landscape still overflows. |
+
+## Keeping Headings & Captions Together
+
+- **`keepWithPrevious`** *(default `true`)*: Pulls the preceding `heading` (and optional short intro paragraph/blockquote up to 200 chars) into the rotated/resized `SectionNode` so headings are never orphaned on portrait pages.
+- **`mergeAdjacent`** *(default `true`)*: Merges consecutive compatible auto-generated `SectionNode`s and attaches trailing `blockquote` or caption (`Note:`, `Source:`) paragraphs.
+
+## Custom Override (`computeSectionProps`)
+
+```typescript
+import { toDocx } from "@m2d/core";
+import { tablePlugin } from "@m2d/table";
+
+await toDocx(ast, {
+  autoLayout: {
+    enabled: true,
+    autoRotate: true,
+    autoResize: true,
+    computeSectionProps: ({ suggestedProps }) => ({
+      ...suggestedProps,
+      properties: {
+        ...suggestedProps?.properties,
+        page: {
+          ...suggestedProps?.properties?.page,
+          margin: { top: 720, right: 720, bottom: 720, left: 720 },
+        },
+      },
+    }),
+  },
+  plugins: [tablePlugin()],
+});
+```
+
+## Orphan Heading & Nested List Protection
+
+- **Headings (`title`, `heading1`–`heading6`)**: `DEFAULT_DOCX_PROPS` enables `keepNext: true` and `keepLines: true` by default so headings never sit orphaned at the bottom of a page. Override per level via `docxProps.styles.default.<level>.paragraph`.
+- **Nested Lists**: Parent `listItem` paragraphs that contain a nested `list` automatically set `keepNext: true` so the parent item stays with its first sub-item.
+
+## Blockquote Styling (`blockquoteStyle`)
+
+Blockquotes (including nested blockquotes) render as nested 1-cell containers with a continuous left accent bar and subtle background fill. Customize per section via `sectionProps.blockquoteStyle`:
+
+```typescript
+await toDocx(ast, {
+  sectionProps: {
+    blockquoteStyle: {
+      borderColor: "3B82F6",
+      borderSize: 24,
+      fill: "F8FAFC", // or false to disable shading
+    },
+  },
+});
+```

@@ -1,0 +1,41 @@
+[**@m2d/mdast**](../index.mdx)
+
+***
+
+[@m2d/mdast](../index.mdx) / IGroupAutoLayoutOptions
+
+# Interface: IGroupAutoLayoutOptions
+
+Defined in: [packages/mdast/src/utils.ts:92](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L92)
+
+## Properties
+
+### keepWithPrevious?
+
+> `optional` **keepWithPrevious?**: `boolean` \| \{ `maxChars?`: `number`; \}
+
+Defined in: [packages/mdast/src/utils.ts:94](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L94)
+
+Keep preceding heading (and optional short intro under it) with the grouped item.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### mergeAdjacent?
+
+> `optional` **mergeAdjacent?**: `boolean`
+
+Defined in: [packages/mdast/src/utils.ts:96](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L96)
+
+Merge adjacent compatible grouped items and attach trailing captions.
+
+#### Default
+
+```ts
+true
+```

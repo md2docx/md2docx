@@ -80,3 +80,13 @@ const plugin = codePlugin({
   highlightInline: false,
 });
 ```
+
+## Page-Break & Orphan-Line Control
+
+All code rows set `cantSplit: true` so wrapped lines never tear mid-row. Blocks with `<= keepTogetherMaxLines` lines (default `25`) keep all lines together on one page via `keepNext: true`:
+
+```typescript
+const plugin = codePlugin({
+  keepTogetherMaxLines: 25,
+});
+```

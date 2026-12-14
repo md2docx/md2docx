@@ -2,8 +2,8 @@
   "title": "@m2d/html-node",
   "description": "Server-Side HTML to MDAST Plugin",
   "tagLine": "Server-side HTML to MDAST plugin for md2docx using linkedom. Converts HTML elements in Markdown into DOCX-compatible MDAST nodes on Node.js.",
-  "lastModified": "2026-12-13T09:10:49.912Z",
-  "version": "2.0.2",
+  "lastModified": "2026-12-14T09:58:21.129Z",
+  "version": "2.0.3",
   "root": true,
   "icon": "Code",
   "pages": [

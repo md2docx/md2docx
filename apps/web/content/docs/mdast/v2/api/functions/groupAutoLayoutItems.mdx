@@ -1,0 +1,34 @@
+[**@m2d/mdast**](../index.mdx)
+
+***
+
+[@m2d/mdast](../index.mdx) / groupAutoLayoutItems
+
+# Function: groupAutoLayoutItems()
+
+> **groupAutoLayoutItems**\<`TPayload`\>(`items`, `options?`): [`IAutoLayoutGroupedChunk`](../type-aliases/IAutoLayoutGroupedChunk.mdx)\<`TPayload`\>[]
+
+Defined in: [packages/mdast/src/utils.ts:103](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L103)
+
+Groups auto-rotated/resized MDAST items with preceding headings/short intros
+and merges adjacent compatible groups + trailing captions.
+
+## Type Parameters
+
+### TPayload
+
+`TPayload`
+
+## Parameters
+
+### items
+
+[`IAutoLayoutGroupItem`](../interfaces/IAutoLayoutGroupItem.mdx)\<`TPayload`\>[]
+
+### options?
+
+[`IGroupAutoLayoutOptions`](../interfaces/IGroupAutoLayoutOptions.mdx)
+
+## Returns
+
+[`IAutoLayoutGroupedChunk`](../type-aliases/IAutoLayoutGroupedChunk.mdx)\<`TPayload`\>[]

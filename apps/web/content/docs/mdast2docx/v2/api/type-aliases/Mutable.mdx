@@ -8,7 +8,7 @@
 
 > **Mutable**\<`T`\> = `{ -readonly [K in keyof T]: T[K] extends object ? T[K] extends AnyFunction ? T[K] : Mutable<T[K]> : T[K] }`
 
-Defined in: [packages/mdast/src/utils.ts:23](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L23)
+Defined in: [packages/mdast/src/utils.ts:25](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L25)
 
 ## Type Parameters
 

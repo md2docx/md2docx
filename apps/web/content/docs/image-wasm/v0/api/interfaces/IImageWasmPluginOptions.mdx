@@ -20,7 +20,7 @@ Configuration options for `@m2d/image-wasm`.
 
 > `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
 
-Defined in: [packages/image/src/index.ts:153](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L153)
+Defined in: [packages/image/src/index.ts:155](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L155)
 
 In-memory cache object, useful for cache sharing across plugins/tabs.
 
@@ -34,7 +34,7 @@ In-memory cache object, useful for cache sharing across plugins/tabs.
 
 > `optional` **cacheConfig?**: `CacheConfigType`\<`IImageOptions`\>
 
-Defined in: [packages/image/src/index.ts:156](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L156)
+Defined in: [packages/image/src/index.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L158)
 
 Configure caching
 
@@ -48,7 +48,7 @@ Configure caching
 
 > `optional` **collapsibleHeading?**: `string` \| `boolean`
 
-Defined in: [packages/image/src/index.ts:148](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L148)
+Defined in: [packages/image/src/index.ts:150](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L150)
 
 Optional heading added above fallback code blocks (H6 level, maps to Heading 5 in Word).
 - `false`: No heading is inserted (only the code block).
@@ -81,7 +81,7 @@ Default font family fallback passed to `resvg`.
 
 > `optional` **errorMode?**: `ImageErrorMode`
 
-Defined in: [packages/image/src/index.ts:121](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L121)
+Defined in: [packages/image/src/index.ts:123](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L123)
 
 General image error behavior.
 - "warn": Emits a styled, muted text run with alt text.
@@ -105,7 +105,7 @@ General image error behavior.
 
 > `optional` **fallbackImageType?**: `"png"` \| `"jpg"`
 
-Defined in: [packages/image/src/index.ts:88](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L88)
+Defined in: [packages/image/src/index.ts:90](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L90)
 
 Fallback format to convert unsupported image types.
 
@@ -125,7 +125,7 @@ Fallback format to convert unsupported image types.
 
 > `optional` **fixGeneratedSvg?**: (`svg`, `metadata`) => `string`
 
-Defined in: [packages/image/src/index.ts:178](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L178)
+Defined in: [packages/image/src/index.ts:180](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L180)
 
 Applies generic fixes to known SVG rendering issues (e.g., Mermaid pie chart title alignment).
 Designed to be overridden to handle tool-specific quirks in generated SVGs.
@@ -172,7 +172,7 @@ Font file buffers (`.ttf` / `.otf`) made available inside WASM for SVG `<text>` 
 
 > `optional` **imageResolver?**: `ImageResolver`
 
-Defined in: [packages/image/src/index.ts:94](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L94)
+Defined in: [packages/image/src/index.ts:96](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L96)
 
 Image resolution function used to convert URL/base64/SVG to image options
 
@@ -184,9 +184,9 @@ Image resolution function used to convert URL/base64/SVG to image options
 
 ### layout?
 
-> `optional` **layout?**: `AutoLayoutOptions`\<`Image` \| `SVG`\>
+> `optional` **layout?**: `AutoLayoutConfig`\<`Image` \| `SVG`\>
 
-Defined in: [packages/image/src/index.ts:181](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L181)
+Defined in: [packages/image/src/index.ts:183](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L183)
 
 Adaptive layout options for overflowing images/diagrams.
 
@@ -216,7 +216,7 @@ false
 
 > `optional` **maxAgeMinutes?**: `number`
 
-Defined in: [packages/image/src/index.ts:167](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L167)
+Defined in: [packages/image/src/index.ts:169](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L169)
 
 Duration in minutes after which cached records are removed as stale. Default: 7 days (10080 minutes).
 
@@ -230,7 +230,7 @@ Duration in minutes after which cached records are removed as stale. Default: 7 
 
 > `optional` **maxH?**: `number`
 
-Defined in: [packages/image/src/index.ts:100](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L100)
+Defined in: [packages/image/src/index.ts:102](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L102)
 
 Max image height (in inches) for inserted image
 
@@ -244,7 +244,7 @@ Max image height (in inches) for inserted image
 
 > `optional` **maxW?**: `number`
 
-Defined in: [packages/image/src/index.ts:97](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L97)
+Defined in: [packages/image/src/index.ts:99](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L99)
 
 Max image width (in inches) for inserted image
 
@@ -258,7 +258,7 @@ Max image width (in inches) for inserted image
 
 > `optional` **mermaidFallback?**: `MermaidFallbackMode`
 
-Defined in: [packages/image/src/index.ts:130](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L130)
+Defined in: [packages/image/src/index.ts:132](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L132)
 
 Fallback strategy specifically for failed Mermaid diagrams (when data.mermaid is present).
 - "code": Renders the raw Mermaid diagram definition as a formatted monospace code block.
@@ -281,7 +281,7 @@ Fallback strategy specifically for failed Mermaid diagrams (when data.mermaid is
 
 > `optional` **placeholder?**: `string`
 
-Defined in: [packages/image/src/index.ts:111](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L111)
+Defined in: [packages/image/src/index.ts:113](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L113)
 
 Optional placeholder image (base64 or URL) used on errors
 
@@ -295,7 +295,7 @@ Optional placeholder image (base64 or URL) used on errors
 
 > `optional` **quality?**: `number`
 
-Defined in: [packages/image/src/index.ts:91](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L91)
+Defined in: [packages/image/src/index.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L93)
 
 Quality factor (0–1). Applies only to lossy formats (`jpeg`/`webp`/`avif`). Default: `0.92`.
 
@@ -329,7 +329,7 @@ Additional options forwarded to `new Resvg(svg, options)`.
 
 > `optional` **salt?**: `string`
 
-Defined in: [packages/image/src/index.ts:161](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L161)
+Defined in: [packages/image/src/index.ts:163](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L163)
 
 Optional salt string used to differentiate cache keys for similar images (e.g., dark/light theme).
 
@@ -343,7 +343,7 @@ Optional salt string used to differentiate cache keys for similar images (e.g., 
 
 > `optional` **scale?**: `number`
 
-Defined in: [packages/image/src/index.ts:85](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L85)
+Defined in: [packages/image/src/index.ts:87](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L87)
 
 Scale factor for base64 (data URL) images.
 
@@ -395,7 +395,7 @@ false
 
 > `optional` **svgFallback?**: `SvgFallbackMode`
 
-Defined in: [packages/image/src/index.ts:139](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L139)
+Defined in: [packages/image/src/index.ts:141](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L141)
 
 Fallback strategy for failed non-Mermaid SVGs.
 - "warn": Emits styled muted text badge `[Image: <alt or 'SVG unavailable'>]`.
@@ -418,7 +418,7 @@ Fallback strategy for failed non-Mermaid SVGs.
 
 > `optional` **svgRasterizer?**: `SvgRasterizer`
 
-Defined in: [packages/image/src/index.ts:187](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L187)
+Defined in: [packages/image/src/index.ts:189](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L189)
 
 Optional custom SVG-to-raster implementation (e.g. `@resvg/resvg-wasm`).
 
@@ -432,7 +432,7 @@ Optional custom SVG-to-raster implementation (e.g. `@resvg/resvg-wasm`).
 
 > `optional` **targetFontSize?**: `number` \| `false`
 
-Defined in: [packages/image/src/index.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L108)
+Defined in: [packages/image/src/index.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L110)
 
 Target body font size (in pt) for harmonizing SVG `<text>` scale.
 Oversized SVG diagrams whose median text exceeds this size are gently downscaled.
@@ -454,7 +454,7 @@ Set to `false` to disable automatic SVG font-size harmonization.
 
 > `optional` **useWorker?**: `boolean`
 
-Defined in: [packages/image/src/index.ts:184](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L184)
+Defined in: [packages/image/src/index.ts:186](https://github.com/md2docx/md2docx/blob/main/packages/image/src/index.ts#L186)
 
 Offload SVG rasterization to an OffscreenCanvas Web Worker when available.
 

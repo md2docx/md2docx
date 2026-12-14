@@ -1,5 +1,21 @@
 # @m2d/remark-docx-node
 
+## 2.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`49a38d9`](https://github.com/md2docx/md2docx/commit/49a38d99fce161e5a6d1b5b2fc320a719aeeadaa)]:
+  - @m2d/core@2.3.1
+  - @m2d/code@2.1.3
+  - @m2d/emoji@2.0.4
+  - @m2d/frontmatter@2.0.4
+  - @m2d/html-node@2.0.4
+  - @m2d/image-node@2.1.3
+  - @m2d/list@2.0.4
+  - @m2d/math@2.0.4
+  - @m2d/mermaid-node@2.1.3
+  - @m2d/table@2.0.4
+
 ## 2.0.4
 
 ### Patch Changes

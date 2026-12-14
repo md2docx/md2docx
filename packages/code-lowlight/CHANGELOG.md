@@ -1,5 +1,13 @@
 # @m2d/code-lowlight
 
+## 2.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`49a38d9`](https://github.com/md2docx/md2docx/commit/49a38d99fce161e5a6d1b5b2fc320a719aeeadaa)]:
+  - @m2d/core@2.3.1
+  - @m2d/code@2.1.3
+
 ## 2.0.3
 
 ### Patch Changes

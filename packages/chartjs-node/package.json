@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Server-side Node.js Chart.js plugin for @m2d/core powered by @napi-rs/canvas and smol-toml. Renders JSON and TOML Chart.js configs to high-DPI PNG images with zero DOM or Puppeteer overhead.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,31 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2d/cache": "workspace:*",
+    "@m2d/chartjs": "workspace:*",
+    "@m2d/core": "workspace:*",
+    "@napi-rs/canvas": "^1.2.1",
+    "chart.js": "^4.6.3",
+    "smol-toml": "^1.9.1"
+  },
+  "peerDependencies": {
+    "docx": "^9.15.3"
+  },
   "devDependencies": {
-    "@types/node": "latest",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "docx": "^9.16.2",
     "tsup": "latest",
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2docx/chartjs-node",
+      "@mdast2docx/chartjs-node"
+    ],
+    "icon": "BarChart3",
+    "description": "Server-Side Chart.js Plugin"
   },
   "funding": [
     {
@@ -63,6 +79,19 @@
   ],
   "keywords": [
     "@m2d/chartjs-node",
+    "chartjs",
+    "chart.js",
+    "charts",
+    "data-visualization",
+    "node",
+    "napi-rs-canvas",
+    "toml",
+    "json",
+    "markdown",
+    "mdast",
+    "md2docx",
+    "mdast2docx",
+    "docx",
     "turboforge"
   ]
 }

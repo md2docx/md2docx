@@ -234,7 +234,7 @@ importers:
         version: link:tooling/tsconfig
       '@turboforge/sync':
         specifier: latest
-        version: 0.1.1(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1)
+        version: 0.1.1(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1)
       '@types/envinfo':
         specifier: ^7.8.4
         version: 7.8.4
@@ -338,6 +338,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@m2d/chartjs':
+        specifier: workspace:*
+        version: link:../../packages/chartjs
+      '@m2d/chartjs-node':
+        specifier: workspace:*
+        version: link:../../packages/chartjs-node
       '@m2d/code':
         specifier: workspace:*
         version: link:../../packages/code
@@ -543,10 +549,29 @@ importers:
         version: 6.0.3
 
   packages/chartjs:
+    dependencies:
+      '@m2d/cache':
+        specifier: workspace:*
+        version: link:../cache
+      '@m2d/core':
+        specifier: workspace:*
+        version: link:../core
+      chart.js:
+        specifier: ^4.6.3
+        version: 4.6.3
+      smol-toml:
+        specifier: ^1.9.1
+        version: 1.9.1
     devDependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
-        specifier: latest
+        specifier: ^26.6.12
         version: 26.6.12
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
       tsup:
         specifier: latest
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
@@ -555,10 +580,35 @@ importers:
         version: 6.0.3
 
   packages/chartjs-node:
+    dependencies:
+      '@m2d/cache':
+        specifier: workspace:*
+        version: link:../cache
+      '@m2d/chartjs':
+        specifier: workspace:*
+        version: link:../chartjs
+      '@m2d/core':
+        specifier: workspace:*
+        version: link:../core
+      '@napi-rs/canvas':
+        specifier: ^1.2.1
+        version: 1.2.1
+      chart.js:
+        specifier: ^4.6.3
+        version: 4.6.3
+      smol-toml:
+        specifier: ^1.9.1
+        version: 1.9.1
     devDependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
-        specifier: latest
+        specifier: ^26.6.12
         version: 26.6.12
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
       tsup:
         specifier: latest
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
@@ -1118,6 +1168,9 @@ importers:
       '@m2d/cache':
         specifier: workspace:*
         version: link:../cache
+      '@m2d/chartjs':
+        specifier: workspace:*
+        version: link:../chartjs
       '@m2d/code':
         specifier: workspace:*
         version: link:../code
@@ -1155,6 +1208,9 @@ importers:
         specifier: ^9.16.2
         version: 9.16.2
     devDependencies:
+      '@m2d/chartjs-node':
+        specifier: workspace:*
+        version: link:../chartjs-node
       '@m2d/html-node':
         specifier: workspace:*
         version: link:../html-node
@@ -1354,6 +1410,9 @@ importers:
 
   packages/remark-docx:
     dependencies:
+      '@m2d/chartjs':
+        specifier: workspace:*
+        version: link:../chartjs
       '@m2d/code':
         specifier: workspace:*
         version: link:../code
@@ -1412,6 +1471,9 @@ importers:
 
   packages/remark-docx-node:
     dependencies:
+      '@m2d/chartjs-node':
+        specifier: workspace:*
+        version: link:../chartjs-node
       '@m2d/code':
         specifier: workspace:*
         version: link:../code
@@ -2396,6 +2458,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@kurkle/color@0.6.6':
+    resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
+
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
     engines: {node: '>=20.0.0'}
@@ -2427,6 +2492,81 @@ packages:
   '@mermaid-js/parser@2.0.1':
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
     engines: {node: '>=22.12.0'}
+
+  '@napi-rs/canvas-android-arm64@1.2.1':
+    resolution: {integrity: sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [android]
+
+  '@napi-rs/canvas-darwin-arm64@1.2.1':
+    resolution: {integrity: sha512-DazlaWwTa1xIdROpA8e95ttU4yNedl6brXbqBm+upoQ/1WIpmDu4zwanYp6ftGIbrjMld/OjJK15kFrDPWLoEQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@napi-rs/canvas-darwin-x64@1.2.1':
+    resolution: {integrity: sha512-XU9zFjeRusfeP49/Dk4CNqvMzxOiBtrl6Qoyndp2Wxk0LhJxgiUhhSMGLIripipZZKfKJOo1h/k8FswMVk0PuA==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@napi-rs/canvas-linux-arm-gnueabihf@1.2.1':
+    resolution: {integrity: sha512-24R1MI8ZcWSrqU5rD+hRelWsoExMc4Bo8vRbIIge4f5X97P4pvrPMIMV0e5szSyU9y5aF8gA+CCXwWWRwFthYg==}
+    engines: {node: '>= 10'}
+    cpu: [arm]
+    os: [linux]
+
+  '@napi-rs/canvas-linux-arm64-gnu@1.2.1':
+    resolution: {integrity: sha512-2pxxAlQ3wTYxqZnuqXhQbE4sTvLC1/dYkuPpudggCgvQXRb6KYm6K01UAL2kWqpkTqFmy6kHfIjLJ/86vQhOnQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@napi-rs/canvas-linux-arm64-musl@1.2.1':
+    resolution: {integrity: sha512-+Ksk8ilbmbA4oMu+BfOL/WZMeDY0Z40TblthqS8Ssr6K7MFXh9707O1H3uJcVx3H7plXWsDuycGai20FBRO0sg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@napi-rs/canvas-linux-riscv64-gnu@1.2.1':
+    resolution: {integrity: sha512-B7Y0cljUn/kTmDiSJ7q94axEvQMJLoJZX8FDf8+JdvAkQiUR2tHnDomGIxtHsvXGmzf3UE736YdtvNLEfCDjdg==}
+    engines: {node: '>= 10'}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@napi-rs/canvas-linux-x64-gnu@1.2.1':
+    resolution: {integrity: sha512-1/7y8Yx589PcQE8Xuvc0ZLRwEsjA1FonfV+ZWUS4s+pwI6Aa5i+VHUhAv+pR1692A+mIjuaH5FpH89+CFK0Nng==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@napi-rs/canvas-linux-x64-musl@1.2.1':
+    resolution: {integrity: sha512-fiO90vFdt9Kq3v+sPHSczzbpRi2CTMx6NQdfD31zfJFeouXVR8EeiGyHpXuV5wwE6ui7IQLmVTHq7Uz3V0xq/w==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@napi-rs/canvas-win32-arm64-msvc@1.2.1':
+    resolution: {integrity: sha512-COZrzxhGGpWwP+3xMtppDz3J7ycLKsIZfClKxAmJRZFR5sVmiujy+ShnMyzmQtzTzpFInxkzQ35maAxYjR88kA==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@napi-rs/canvas-win32-x64-msvc@1.2.1':
+    resolution: {integrity: sha512-oPzPLrFlox/NAcqVVT8mHaXF0FsQ2XXX3nWy/l5yV/NksxBf9V/nnCes+O5fz+xzzwDNVjL5EOk7+siz5HmfCA==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  '@napi-rs/canvas@1.2.1':
+    resolution: {integrity: sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA==}
+    engines: {node: '>= 10'}
 
   '@next/env@16.5.1':
     resolution: {integrity: sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA==}
@@ -4021,6 +4161,10 @@ packages:
 
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
+
+  chart.js@4.6.3:
+    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+    engines: {pnpm: '>=12'}
 
   chevrotain@13.2.0:
     resolution: {integrity: sha512-GTouk5YzgBxlTPCaDn5q0q2EJKkrYmnPF+HmF8v0Qo4r3iyPG7HJivkN1wthCXZcm3sIcZFpGTRovLPNdJNRCA==}
@@ -6098,6 +6242,10 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
+  smol-toml@1.9.1:
+    resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
+    engines: {node: '>= 18'}
+
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
@@ -7340,6 +7488,8 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@kurkle/color@0.6.6': {}
+
   '@manypkg/find-root@3.1.0':
     dependencies:
       '@manypkg/tools': 2.1.2
@@ -7399,6 +7549,53 @@ snapshots:
   '@mermaid-js/parser@2.0.1':
     dependencies:
       '@chevrotain/types': 13.2.0
+
+  '@napi-rs/canvas-android-arm64@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-darwin-arm64@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-darwin-x64@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-arm-gnueabihf@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-arm64-gnu@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-arm64-musl@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-riscv64-gnu@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-x64-gnu@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-linux-x64-musl@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-win32-arm64-msvc@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas-win32-x64-msvc@1.2.1':
+    optional: true
+
+  '@napi-rs/canvas@1.2.1':
+    optionalDependencies:
+      '@napi-rs/canvas-android-arm64': 1.2.1
+      '@napi-rs/canvas-darwin-arm64': 1.2.1
+      '@napi-rs/canvas-darwin-x64': 1.2.1
+      '@napi-rs/canvas-linux-arm-gnueabihf': 1.2.1
+      '@napi-rs/canvas-linux-arm64-gnu': 1.2.1
+      '@napi-rs/canvas-linux-arm64-musl': 1.2.1
+      '@napi-rs/canvas-linux-riscv64-gnu': 1.2.1
+      '@napi-rs/canvas-linux-x64-gnu': 1.2.1
+      '@napi-rs/canvas-linux-x64-musl': 1.2.1
+      '@napi-rs/canvas-win32-arm64-msvc': 1.2.1
+      '@napi-rs/canvas-win32-x64-msvc': 1.2.1
 
   '@next/env@16.5.1': {}
 
@@ -8366,10 +8563,10 @@ snapshots:
     dependencies:
       unist-util-visit: 5.2.0
 
-  '@turboforge/sync@0.1.1(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1)':
+  '@turboforge/sync@0.1.1(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1)':
     dependencies:
-      git-json-resolver: 1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1)
-      git-json-resolver-semver: 1.0.0(git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1))
+      git-json-resolver: 1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1)
+      git-json-resolver-semver: 1.0.0(git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1))
     transitivePeerDependencies:
       - fast-xml-parser
       - json5
@@ -8793,6 +8990,10 @@ snapshots:
   character-reference-invalid@2.0.1: {}
 
   chardet@2.2.0: {}
+
+  chart.js@4.6.3:
+    dependencies:
+      '@kurkle/color': 0.6.6
 
   chevrotain@13.2.0:
     dependencies:
@@ -9556,14 +9757,15 @@ snapshots:
 
   get-nonce@1.0.1: {}
 
-  git-json-resolver-semver@1.0.0(git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1)):
+  git-json-resolver-semver@1.0.0(git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1)):
     dependencies:
-      git-json-resolver: 1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1)
+      git-json-resolver: 1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1)
 
-  git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(yaml@2.9.1):
+  git-json-resolver@1.3.7(micromatch@4.0.8)(picomatch@4.0.7)(smol-toml@1.9.1)(yaml@2.9.1):
     optionalDependencies:
       micromatch: 4.0.8
       picomatch: 4.0.7
+      smol-toml: 1.9.1
       yaml: 2.9.1
 
   github-slugger@2.0.0: {}
@@ -11401,6 +11603,8 @@ snapshots:
   signal-exit@4.1.0: {}
 
   sisteransi@2.0.1: {}
+
+  smol-toml@1.9.1: {}
 
   source-map-js@1.3.0: {}
 

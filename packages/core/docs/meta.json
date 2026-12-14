@@ -3,6 +3,7 @@
     "overview",
     "caching",
     "sections-and-layout",
+    "auto-layout",
     "plugin-authoring",
     "migration-v2",
     "api"

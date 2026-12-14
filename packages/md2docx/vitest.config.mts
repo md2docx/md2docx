@@ -14,6 +14,7 @@ export default defineConfig({
         "../core/src/utils.ts",
       ),
       "@m2d/core": path.resolve(import.meta.dirname, "../core/src/index.ts"),
+      "@m2d/mdast": path.resolve(import.meta.dirname, "../mdast/src/index.ts"),
       "mdast2docx/plugins": path.resolve(
         import.meta.dirname,
         "../mdast2docx/src/plugins/index.ts",

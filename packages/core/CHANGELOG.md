@@ -1,5 +1,13 @@
 # @m2d/core
 
+## 2.3.1
+
+### Patch Changes
+
+- [`49a38d9`](https://github.com/md2docx/md2docx/commit/49a38d99fce161e5a6d1b5b2fc320a719aeeadaa) Thanks [@mayank1513](https://github.com/mayank1513)! - Allow configuring `mergeAdjacent` trailing caption character limit via `{ maxCaptionChars?: number }` and increase default limit from 160 to 280.
+- Updated dependencies [[`49a38d9`](https://github.com/md2docx/md2docx/commit/49a38d99fce161e5a6d1b5b2fc320a719aeeadaa)]:
+  - @m2d/mdast@2.1.1
+
 ## 2.3.0
 
 ### Minor Changes

@@ -28,11 +28,11 @@ true
 
 ### mergeAdjacent?
 
-> `optional` **mergeAdjacent?**: `boolean`
+> `optional` **mergeAdjacent?**: `boolean` \| \{ `maxCaptionChars?`: `number`; \}
 
 Defined in: [packages/mdast/src/utils.ts:96](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L96)
 
-Merge adjacent compatible grouped items and attach trailing captions.
+Merge adjacent compatible grouped items and attach trailing captions (`maxCaptionChars` default `280`).
 
 #### Default
 

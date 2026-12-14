@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Enhance Markdown-to-DOCX conversion with Chart.js data visualization support using this plugin for @m2d/core. Parses JSON and TOML chart configs into crisp high-DPI PNG images.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,29 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2d/cache": "workspace:*",
+    "@m2d/core": "workspace:*",
+    "chart.js": "^4.6.3",
+    "smol-toml": "^1.9.1"
+  },
+  "peerDependencies": {
+    "docx": "^9.15.3"
+  },
   "devDependencies": {
-    "@types/node": "latest",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "docx": "^9.16.2",
     "tsup": "latest",
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2docx/chartjs",
+      "@mdast2docx/chartjs"
+    ],
+    "icon": "BarChart3",
+    "description": "Chart.js to DOCX Plugin"
   },
   "funding": [
     {
@@ -63,6 +77,18 @@
   ],
   "keywords": [
     "@m2d/chartjs",
+    "chartjs",
+    "chart.js",
+    "charts",
+    "data-visualization",
+    "toml",
+    "json",
+    "png",
+    "markdown",
+    "mdast",
+    "md2docx",
+    "mdast2docx",
+    "docx",
     "turboforge"
   ]
 }

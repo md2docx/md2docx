@@ -1,6 +1,13 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Test fixture helpers */
+import {
+  extractPlainText,
+  groupAutoLayoutItems,
+  isShortIntro,
+  isTrailingCaption,
+} from "@m2d/mdast";
 import type { Root, RootContent } from "mdast";
 import { describe, expect, it } from "vitest";
+import { toDocx } from "./index";
 import {
   applyAutoLayout,
   normalizeAutoLayoutOptions,
@@ -153,5 +160,144 @@ describe("@m2d/core autoLayout", () => {
       bottom: 720,
       left: 720,
     });
+  });
+
+  it("covers @m2d/mdast grouping edge cases (keepWithPrevious, mergeAdjacent, captions)", () => {
+    expect(extractPlainText(null)).toBe("");
+    expect(extractPlainText({ type: "thematicBreak" })).toBe("");
+    expect(
+      isShortIntro(
+        { type: "heading", depth: 2, children: [{ type: "text", value: "H" }] },
+        200,
+      ),
+    ).toBe(false);
+    expect(isShortIntro({ type: "paragraph", children: [] }, 200)).toBe(false);
+
+    expect(
+      isTrailingCaption({
+        type: "paragraph",
+        children: [{ type: "text", value: "Source: Telemetry DB" }],
+      }),
+    ).toBe(true);
+    expect(
+      isTrailingCaption({
+        type: "paragraph",
+        children: [{ type: "text", value: "Regular prose" }],
+      }),
+    ).toBe(false);
+    expect(isTrailingCaption({ type: "paragraph", children: [] })).toBe(false);
+    expect(
+      isTrailingCaption({
+        type: "heading",
+        depth: 3,
+        children: [{ type: "text", value: "Next" }],
+      }),
+    ).toBe(false);
+
+    const hNode: RootContent = {
+      type: "heading",
+      depth: 2,
+      children: [{ type: "text", value: "Title" }],
+    };
+    const tNode = makeWideTable();
+    const capNode: RootContent = {
+      type: "paragraph",
+      children: [{ type: "text", value: "Note: Summary" }],
+    };
+
+    // Standalone heading pulled, mergeAdjacent: false prevents merging
+    const noMerge = groupAutoLayoutItems(
+      [
+        { node: hNode, groupKey: null, payload: "h" },
+        { node: tNode, groupKey: "k", payload: "t1" },
+        { node: capNode, groupKey: null, payload: "c" },
+        { node: tNode, groupKey: "k", payload: "t2" },
+      ],
+      { keepWithPrevious: { maxChars: 50 }, mergeAdjacent: false },
+    );
+    expect(noMerge.map((c) => c.kind)).toEqual(["grouped", "plain", "grouped"]);
+
+    // keepWithPrevious: false keeps heading separate
+    const noKeep = groupAutoLayoutItems(
+      [
+        { node: hNode, groupKey: null, payload: "h" },
+        { node: tNode, groupKey: "k", payload: "t1" },
+      ],
+      { keepWithPrevious: false, mergeAdjacent: true },
+    );
+    expect(noKeep.map((c) => c.kind)).toEqual(["plain", "grouped"]);
+  });
+
+  it("handles fontScale inside existing SectionNode and nested list/blockquote rendering", async () => {
+    const tree: Root = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          data: {
+            blockquoteStyle: {
+              borderColor: "#10B981",
+              borderSize: 16,
+              fill: false,
+            },
+          },
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Before" }],
+            },
+            makeWideTable(),
+            {
+              type: "list",
+              ordered: false,
+              children: [
+                {
+                  type: "listItem",
+                  children: [
+                    {
+                      type: "paragraph",
+                      children: [{ type: "text", value: "Parent" }],
+                    },
+                    {
+                      type: "list",
+                      ordered: false,
+                      children: [
+                        {
+                          type: "listItem",
+                          children: [
+                            {
+                              type: "paragraph",
+                              children: [{ type: "text", value: "Child" }],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            { type: "blockquote", children: [] },
+          ],
+        } as any,
+      ],
+    };
+
+    const scaled: number[] = [];
+    const { applyAutoLayout } = await import("./utils");
+    applyAutoLayout(
+      tree,
+      (node) =>
+        node.type === "table"
+          ? { node, metrics: { widthTwips: 12000 } }
+          : undefined,
+      "fit",
+      undefined,
+      (_n, s) => scaled.push(s),
+    );
+    expect(scaled.length).toBe(1);
+
+    const buf = await toDocx(tree, { outputType: "nodebuffer" });
+    expect(buf).toBeInstanceOf(Buffer);
   });
 });

@@ -17,6 +17,16 @@ import type {
 import type { RenderResult } from "mermaid";
 import type { Mutable } from "./utils";
 
+export {
+  extractPlainText,
+  groupAutoLayoutItems,
+  type IAutoLayoutGroupedChunk,
+  type IAutoLayoutGroupItem,
+  type IGroupAutoLayoutOptions,
+  isShortIntro,
+  isTrailingCaption,
+} from "./utils";
+
 /**
  * This is used to avoid multiple times processing of a given node.
  * Acts like event.stopPropagation.

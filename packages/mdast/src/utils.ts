@@ -65,7 +65,7 @@ export const isShortIntro = (node: RootContent, maxChars = 200): boolean => {
  */
 export const isTrailingCaption = (
   node: RootContent,
-  maxChars = 160,
+  maxChars = 280,
 ): boolean => {
   if (node.type === "blockquote") {
     return isShortIntro(node, maxChars);
@@ -92,8 +92,8 @@ export type IAutoLayoutGroupedChunk<TPayload = unknown> =
 export interface IGroupAutoLayoutOptions {
   /** Keep preceding heading (and optional short intro under it) with the grouped item. @default true */
   keepWithPrevious?: boolean | { maxChars?: number };
-  /** Merge adjacent compatible grouped items and attach trailing captions. @default true */
-  mergeAdjacent?: boolean;
+  /** Merge adjacent compatible grouped items and attach trailing captions (`maxCaptionChars` default `280`). @default true */
+  mergeAdjacent?: boolean | { maxCaptionChars?: number };
 }
 
 /**
@@ -110,6 +110,10 @@ export const groupAutoLayoutItems = <TPayload>(
       ? (options.keepWithPrevious.maxChars ?? 200)
       : 200;
   const mergeAdj = options?.mergeAdjacent !== false;
+  const maxCaptionChars =
+    typeof options?.mergeAdjacent === "object"
+      ? (options.mergeAdjacent.maxCaptionChars ?? 280)
+      : 280;
 
   const out: IAutoLayoutGroupedChunk<TPayload>[] = [];
 
@@ -178,7 +182,11 @@ export const groupAutoLayoutItems = <TPayload>(
 
     if (mergeAdj && i + 1 < items.length) {
       const nextItem = items[i + 1];
-      if (nextItem.groupKey === null && isTrailingCaption(nextItem.node, 160)) {
+      if (
+        nextItem.groupKey === null &&
+        maxCaptionChars > 0 &&
+        isTrailingCaption(nextItem.node, maxCaptionChars)
+      ) {
         const currentOut = out[out.length - 1];
         if (currentOut?.kind === "grouped") {
           currentOut.items.push(nextItem);

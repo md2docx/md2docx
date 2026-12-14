@@ -510,8 +510,8 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
   autoResize?: boolean;
   /** Keep preceding heading (and optional short intro paragraph/blockquote) on the same page as the rotated/resized element. @default true */
   keepWithPrevious?: boolean | { maxChars?: number };
-  /** Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions. @default true */
-  mergeAdjacent?: boolean;
+  /** Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions (`maxCaptionChars` default `280`). @default true */
+  mergeAdjacent?: boolean | { maxCaptionChars?: number };
   /** Override or suppress (`false`) the header on any generated `SectionNode`. */
   headerAst?: HeaderAst;
   /** Override or suppress (`false`) the footer on any generated `SectionNode`. */

@@ -593,7 +593,7 @@ const defaultOptions: IDefaultImagePluginOptions = {
   fallbackImageType: "png",
   quality: 0.92,
   imageResolver: defaultImageResolver,
-  maxW: 6.3,
+  maxW: 6.2,
   maxH: 9.7,
   dpi: 96,
   errorMode: "warn",
@@ -795,53 +795,53 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
           autoScaleFont: false,
         },
       );
+    }
 
-      // Expand images inside auto-rotated landscape sections up to landscape printable width (11in - 2in margins = 9in)
-      const landscapeMaxW = Math.max(options.maxW, 9.0);
-      /**
-       * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
-       */
-      const expandInLandscape = (
-        node: Root | RootContent,
-        inLandscape: boolean,
-      ) => {
-        const isLandscapeSection =
-          node.type === "section" &&
-          (
-            node as {
-              data?: {
-                properties?: { page?: { size?: { orientation?: string } } };
-                page?: { size?: { orientation?: string } };
-              };
-            }
-          ).data?.properties?.page?.size?.orientation === "landscape";
-        const nextLandscape = inLandscape || isLandscapeSection;
-        if (nextLandscape && (node.type === "image" || node.type === "svg")) {
-          const d = node.data as
-            | {
-                transformation?: { width: number; height: number };
-                naturalTransformation?: { width: number; height: number };
-              }
-            | undefined;
-          if (d?.naturalTransformation && d.transformation) {
-            const natW = d.naturalTransformation.width;
-            const natH = d.naturalTransformation.height;
-            const lScale = Math.min(
-              (landscapeMaxW * options.dpi) / natW,
-              (options.maxW * options.dpi) / natH,
-            );
-            d.transformation = {
-              width: natW * lScale,
-              height: natH * lScale,
+    // Expand images inside landscape sections (from auto-layout, chartjs, or manual section blocks) up to landscape printable width (9in)
+    const landscapeMaxW = Math.max(options.maxW, 9.0);
+    /**
+     * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
+     */
+    const expandInLandscape = (
+      node: Root | RootContent,
+      inLandscape: boolean,
+    ) => {
+      const isLandscapeSection =
+        node.type === "section" &&
+        (
+          node as {
+            data?: {
+              properties?: { page?: { size?: { orientation?: string } } };
+              page?: { size?: { orientation?: string } };
             };
           }
+        ).data?.properties?.page?.size?.orientation === "landscape";
+      const nextLandscape = inLandscape || isLandscapeSection;
+      if (nextLandscape && (node.type === "image" || node.type === "svg")) {
+        const d = node.data as
+          | {
+              transformation?: { width: number; height: number };
+              naturalTransformation?: { width: number; height: number };
+            }
+          | undefined;
+        if (d?.naturalTransformation && d.transformation) {
+          const natW = d.naturalTransformation.width;
+          const natH = d.naturalTransformation.height;
+          const lScale = Math.min(
+            (landscapeMaxW * options.dpi) / natW,
+            (options.maxW * options.dpi) / natH,
+          );
+          d.transformation = {
+            width: natW * lScale,
+            height: natH * lScale,
+          };
         }
-        for (const child of (node as Parent).children ?? []) {
-          expandInLandscape(child, nextLandscape);
-        }
-      };
-      expandInLandscape(root, false);
-    }
+      }
+      for (const child of (node as Parent).children ?? []) {
+        expandInLandscape(child, nextLandscape);
+      }
+    };
+    expandInLandscape(root, false);
   };
 
   let cleanupDone = false;

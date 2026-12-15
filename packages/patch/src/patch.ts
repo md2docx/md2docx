@@ -32,7 +32,6 @@ import {
   patchDetector,
   patchDocument,
   SectionProperties,
-  type Table,
   type TableRowsPatch,
   TextRun,
 } from "docx";
@@ -71,12 +70,14 @@ export type PatchEntry =
 /**
  * Options for {@link patchDocx}.
  */
-export interface PatchDocxOptions<T extends PatchDocumentOutputType = "blob"> {
+export interface PatchDocxOptions<
+  T extends PatchDocumentOutputType = "uint8array",
+> {
   /** Input `.docx` template bytes or Blob. */
   readonly data: InputDataType;
   /** Map of placeholder keys (without delimiters) to MDAST or native `docx` patches. */
   readonly patches: Readonly<Record<string, PatchEntry>>;
-  /** Desired output format (default: `"blob"`). */
+  /** Desired output format (default: `"uint8array"`). */
   readonly outputType?: T;
   /** Default section/plugin options applied when compiling MDAST patches. */
   readonly sectionProps?: ISectionProps;
@@ -219,7 +220,7 @@ const compileDocumentPatch = async (
     compiledFootnotes,
   );
   const typedSections = sections as DocxSection[];
-  const children: (Paragraph | Table)[] = [];
+  const children: DocxSection["children"] = [];
 
   typedSections.forEach((sec, idx) => {
     children.push(...sec.children);
@@ -241,10 +242,12 @@ const compileDocumentPatch = async (
  * Accepts only pre-parsed MDAST `Root` trees (or native `docx` patches) — Markdown string
  * parsing belongs in higher-level wrappers such as `@m2d/md2docx` or `@m2d/cli`.
  */
-export const patchDocx = async <T extends PatchDocumentOutputType = "blob">({
+export const patchDocx = async <
+  T extends PatchDocumentOutputType = "uint8array",
+>({
   data,
   patches,
-  outputType = "blob" as T,
+  outputType = "uint8array" as T,
   sectionProps = DEFAULT_SECTION_PROPS,
   docxProps = {},
   plugins: rawPlugins = [],
@@ -381,7 +384,7 @@ export type MarkdownPatchEntry =
  * Options for {@link patchMarkdownDocx}, shared by `@m2d/md2docx` and `@m2d/cli`.
  */
 export interface MarkdownPatchDocxOptions<
-  T extends PatchDocumentOutputType = "blob",
+  T extends PatchDocumentOutputType = "uint8array",
 > extends Omit<PatchDocxOptions<T>, "patches"> {
   readonly patches: Readonly<Record<string, MarkdownPatchEntry>>;
   readonly parseMarkdown: (md: string) => Root;
@@ -421,7 +424,7 @@ const isMarkdownPatchObject = (
  * Shared Markdown-to-DOCX template patcher used by `@m2d/md2docx` (browser) and `@m2d/cli` (Node).
  */
 export const patchMarkdownDocx = async <
-  T extends PatchDocumentOutputType = "blob",
+  T extends PatchDocumentOutputType = "uint8array",
 >({
   data,
   patches,

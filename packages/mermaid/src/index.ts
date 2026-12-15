@@ -58,6 +58,12 @@ export interface IMermaidPluginOptions {
    * @default false
    */
   debug?: boolean;
+
+  /**
+   * Horizontal alignment of the rendered diagram paragraph.
+   * @default "center"
+   */
+  align?: "center" | "left" | "right";
 }
 
 /** Namespace used for persistent cache cleanup */
@@ -342,7 +348,7 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
       Object.assign(node, {
         type: "paragraph",
         children: [svgNode],
-        data: { alignment: "center" }, // Center-align diagram
+        data: { alignment: options?.align ?? "center" }, // Align diagram
       });
     }
   };

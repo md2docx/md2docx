@@ -4,6 +4,7 @@ import type { ChartConfiguration } from "chart.js";
 import type { Code } from "mdast";
 
 export type ChartFallbackMode = "code" | "warn" | "silent";
+export type ChartAlign = "center" | "left" | "right";
 
 export interface IParsedChartInput {
   /** Parsed Chart.js configuration object. */
@@ -52,6 +53,12 @@ export interface IChartJsPluginOptions {
    * @default "#ffffff"
    */
   backgroundColor?: string;
+
+  /**
+   * Horizontal alignment of the rendered chart paragraph.
+   * @default "center"
+   */
+  align?: ChartAlign;
 
   /**
    * Default Chart.js configuration merged under each chart's own config.

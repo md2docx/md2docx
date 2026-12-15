@@ -33,21 +33,6 @@ const defaultCacheConfig = {
 };
 
 /**
- * Converts PNG bytes to a base64 `data:image/png;base64,...` URL across Node and browser.
- */
-const uint8ArrayToDataUrl = (bytes: Uint8Array): string => {
-  if (typeof Buffer !== "undefined") {
-    return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
-  }
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return `data:image/png;base64,${btoa(binary)}`;
-};
-
-/**
  * Extracts a human-readable chart title for image `alt` text when available.
  */
 const extractChartAlt = (config: IParsedChartInput["config"]): string => {
@@ -127,6 +112,7 @@ export const chartjsPlugin = (
     height: 450,
     scale: 2,
     dpi: 96,
+    align: "center",
     backgroundColor: "#ffffff",
     autoLayout: "fit",
     fallbackMode: "code",
@@ -144,6 +130,7 @@ export const chartjsPlugin = (
   let cleanupDone = false;
 
   const chartMetaMap = new WeakMap<Image, IParsedChartInput>();
+  let chartCounter = 0;
 
   /** Renders a Chart.js spec via custom renderer or browser Canvas, checking memory Map cache first. */
   const rawRenderPng = async (
@@ -237,10 +224,12 @@ export const chartjsPlugin = (
 
             const imageNode: Image = {
               type: "image",
-              url: uint8ArrayToDataUrl(bytes),
+              url: `chartjs://chart-${++chartCounter}.png`,
               alt: extractChartAlt(parsed.config),
               data: {
                 ...(node.data as Record<string, unknown> | undefined),
+                imageBuffer: bytes,
+                imageType: "png",
                 naturalTransformation: {
                   width: parsed.width,
                   height: parsed.height,
@@ -255,7 +244,7 @@ export const chartjsPlugin = (
             Object.assign(node, {
               type: "paragraph",
               children: [imageNode],
-              data: { alignment: "center" },
+              data: { alignment: options.align ?? "center" },
             });
           } catch (error) {
             const mode = options.fallbackMode ?? "code";

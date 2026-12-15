@@ -710,11 +710,50 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
               isHeaderFooter && !hints.width && !hints.height
                 ? { ...options, maxH: Math.min(options.maxH, 0.3) }
                 : options;
-            const resolved = await effectiveOptions.imageResolver(
-              src,
-              effectiveOptions,
-              node as Image | SVG,
-            );
+            const prebuiltBuffer = (
+              existingData as { imageBuffer?: Uint8Array } | undefined
+            )?.imageBuffer;
+            let resolved: IImageOptions | ImageErrorData;
+            if (
+              prebuiltBuffer instanceof Uint8Array &&
+              prebuiltBuffer.byteLength > 0
+            ) {
+              const imgType = ((
+                existingData as { imageType?: string } | undefined
+              )?.imageType ?? "png") as "png" | "jpg" | "gif" | "bmp";
+              const nat = (
+                existingData as
+                  | {
+                      naturalTransformation?: {
+                        width: number;
+                        height: number;
+                      };
+                    }
+                  | undefined
+              )?.naturalTransformation;
+              const arrayBuf = prebuiltBuffer.buffer.slice(
+                prebuiltBuffer.byteOffset,
+                prebuiltBuffer.byteOffset + prebuiltBuffer.byteLength,
+              ) as ArrayBuffer;
+              resolved = fitImageDimensions(
+                {
+                  data: arrayBuf,
+                  type: imgType,
+                  transformation: {
+                    width: nat?.width ?? 800,
+                    height: nat?.height ?? 450,
+                  },
+                },
+                effectiveOptions,
+                node as Image | SVG,
+              );
+            } else {
+              resolved = await effectiveOptions.imageResolver(
+                src,
+                effectiveOptions,
+                node as Image | SVG,
+              );
+            }
 
             node.data = {
               ...existingData,

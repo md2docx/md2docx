@@ -16,7 +16,8 @@
       "!build",
       "!coverage",
       "!apps/web/content/docs",
-      "!.changeset"
+      "!.changeset",
+      "!**/CHANGELOG.md"
     ]
   },
   "formatter": {
@@ -33,6 +34,9 @@
       },
       "complexity": {
         "useLiteralKeys": "off"
+      },
+      "performance": {
+        "noImgElement": "off"
       }
     },
     "domains": {

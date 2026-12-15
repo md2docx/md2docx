@@ -244,7 +244,7 @@ describe("@m2d/chartjs plugin", () => {
     const renderer = vi.fn().mockResolvedValue(FAKE_PNG);
     const plugin = chartjsPlugin({
       renderer,
-      autoLayout: "fit",
+      layout: "fit",
       cacheConfig: { cacheMode: "memory" },
     });
 
@@ -310,7 +310,7 @@ describe("@m2d/chartjs plugin", () => {
     const plugin = chartjsPlugin({
       renderer,
       cache,
-      autoLayout: "fit",
+      layout: "fit",
       cacheConfig: { cacheMode: "memory" },
     });
 

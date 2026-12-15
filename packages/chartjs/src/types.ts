@@ -76,7 +76,7 @@ export interface IChartJsPluginOptions {
    * Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
    * @default "fit"
    */
-  autoLayout?: AutoLayoutConfig<Code>;
+  layout?: AutoLayoutConfig<Code>;
 
   /**
    * Strategy when chart parsing or rendering fails:

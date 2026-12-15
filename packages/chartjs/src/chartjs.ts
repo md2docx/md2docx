@@ -114,7 +114,7 @@ export const chartjsPlugin = (
     dpi: 96,
     align: "center",
     backgroundColor: "#ffffff",
-    autoLayout: "fit",
+    layout: "fit",
     fallbackMode: "code",
     ...pluginOptions,
   };
@@ -275,7 +275,7 @@ export const chartjsPlugin = (
 
     const layoutOptions = mergeOptions<AutoLayoutOptions<RootContent>>(
       normalizeAutoLayoutOptions(
-        options.autoLayout as AutoLayoutConfig<RootContent>,
+        options.layout as AutoLayoutConfig<RootContent>,
       ),
       normalizeAutoLayoutOptions(autoLayout),
     );

@@ -151,6 +151,25 @@ export interface ICodePluginOptions {
   tokenizer?: (code: string, language?: string) => Token[][];
 
   /**
+   * Whether to show an uppercase language header bar above fenced code blocks when a language is specified.
+   * Applies when rendering as a table (`blockType: "table"` or `lineNumbers: true`).
+   * @default false
+   */
+  languageBadge?: boolean;
+
+  /**
+   * Optional mapping of raw MDAST language identifiers to display labels in the header badge
+   * (e.g. `{ ts: "TypeScript", py: "Python" }`).
+   */
+  langAliases?: Record<string, string>;
+
+  /**
+   * Languages to skip (case-insensitive) so downstream diagram/chart plugins or core fallback handle them.
+   * @default []
+   */
+  excludeLangs?: string[];
+
+  /**
    * Maximum number of lines for which a code block is kept together on a single page.
    * Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they don't split awkwardly across pages.
    * @default 25

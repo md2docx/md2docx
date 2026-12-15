@@ -129,8 +129,8 @@ describe("@m2d/remark-section", () => {
 
     const tree = await transformMd(md);
     const blob = await toDocx(tree);
-    expect(blob).toBeInstanceOf(Blob);
-    expect((blob as Blob).size).toBeGreaterThan(0);
+    expect(blob).toBeInstanceOf(Uint8Array);
+    expect((blob as Uint8Array).byteLength).toBeGreaterThan(0);
   });
 
   it("preserves empty sections for consecutive and trailing fences", async () => {
@@ -423,5 +423,33 @@ describe("@m2d/remark-section", () => {
     expect(resetWithHeaderSec.data?.properties?.type).toBe(
       SectionType.CONTINUOUS,
     );
+  });
+
+  it("supports HTML comment directives for landscape, rtl, and JSON configs", async () => {
+    const md = [
+      "Intro",
+      "",
+      "<!-- section: landscape -->",
+      "",
+      "Wide content",
+      "",
+      "<!-- section: rtl -->",
+      "",
+      "RTL content",
+      "",
+      '<!-- section: { "columns": 2 } -->',
+      "",
+      "Two columns",
+    ].join("\n");
+
+    const tree = (await transformMd(md)) as {
+      children: Array<{ data?: ISectionProps }>;
+    };
+    expect(tree.children).toHaveLength(4);
+    expect(tree.children[1].data?.properties?.page?.size?.orientation).toBe(
+      "landscape",
+    );
+    expect(tree.children[2].data?.direction).toBe("rtl");
+    expect(tree.children[3].data?.columns).toBe(2);
   });
 });

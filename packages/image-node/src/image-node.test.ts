@@ -173,4 +173,37 @@ describe("nodeImagePlugin", () => {
     const node3 = (mdast3.children[0] as any).children[0];
     expect(node3.data.isError).toBe(true);
   });
+
+  it("resolves pre-rendered imageBuffer directly without base64 decoding", async () => {
+    const plugin = nodeImagePlugin();
+    const rawBytes = Buffer.from(SAMPLE_BASE64_PNG.split(",")[1], "base64");
+    const root: any = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "chartjs://chart-1.png",
+              data: {
+                imageBuffer: new Uint8Array(rawBytes),
+                imageType: "png",
+                naturalTransformation: { width: 400, height: 200 },
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    await plugin.preprocess?.(root, {});
+    const imgNode = root.children[0].children[0];
+    expect(imgNode.data.type).toBe("png");
+    expect(imgNode.data.data).toBeInstanceOf(Buffer);
+    expect(imgNode.data.transformation).toMatchObject({
+      width: 400,
+      height: 200,
+    });
+  });
 });

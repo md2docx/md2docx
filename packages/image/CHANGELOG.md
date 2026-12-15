@@ -48,7 +48,6 @@
 ### Major Changes
 
 - [`99e2af2`](https://github.com/md2docx/md2docx/commit/99e2af2d6542991c09bb722f4713742daad59ed9) Thanks [@mayank1513](https://github.com/mayank1513)! - **Breaking Change (v2):** Decouple `docx` from `IPlugin.block` and `IPlugin.inline` method signatures.
-  
   - Removed the `docx` first argument from `IPlugin["block"]` and `IPlugin["inline"]` in `@m2d/core` (and all official plugins).
   - Plugins now import `docx` primitives directly, leveraging `docx@9.15.3+` cross-copy component serialization support (`dolanmiu/docx` [#2988](https://github.com/md2docx/md2docx/issues/2988)) for cleaner module boundaries and better tree-shaking.
   - Bumped `docx` peerDependency minimum to `^9.15.3` across workspace packages.
@@ -56,13 +55,11 @@
 ### Minor Changes
 
 - [#30](https://github.com/md2docx/md2docx/pull/30) [`7e47db6`](https://github.com/md2docx/md2docx/commit/7e47db687a6e47fab8e892d6477ebbb04a4c8018) Thanks [@mayank1513](https://github.com/mayank1513)! - Improve browser SVG & image rasterization performance and add Web Worker offloading.
-  
   - Removed per-SVG `requestAnimationFrame` stalls and redundant `getComputedStyle` calls in `tightlyCropSvg`.
   - Added lazy singleton `OffscreenCanvas` Web Worker SVG rasterizer (`useWorker`, default `true`) with automatic main-thread fallback, `4096px` canvas dimension clamping for large images, and pluggable `svgRasterizer` hook (e.g. for `@resvg/resvg-wasm`).
   - Fixed Gantt `options.scale` mutation and closed decoded `ImageBitmap` instances immediately after dimension inspection.
 
 - [#30](https://github.com/md2docx/md2docx/pull/30) [`0e8263a`](https://github.com/md2docx/md2docx/commit/0e8263a36328079c35faeefd5a8b878a5a57c969) Thanks [@mayank1513](https://github.com/mayank1513)! - Add adaptive page layout (`AutoLayoutOptions`) across `@m2d/core`, `@m2d/table`, and `@m2d/image`.
-  
   - Added `AutoLayoutOptions`, `ContentLayoutMetrics`, `getSectionPrintableWidth`, `resolveAutoLayout`, and `applyAutoLayout` (with `SectionNode` splitting) in `@m2d/core/utils`.
   - Wired `layout?: AutoLayoutOptions` into `tablePlugin` and `imagePlugin`, merging plugin overrides over root `autoLayout` via `mergeOptions`.
 

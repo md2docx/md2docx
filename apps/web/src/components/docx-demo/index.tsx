@@ -4,6 +4,7 @@ import { Cpu } from "lucide-react";
 import { ActionBar } from "./action-bar";
 import { DemoToolbar } from "./demo-toolbar";
 import { DocumentStats } from "./document-stats";
+import { PluginOptionsPanel } from "./plugin-options-panel";
 import { PluginPipeline } from "./plugin-pipeline";
 import { PreviewPanel } from "./preview-panel";
 import { useDocxDemo } from "./use-docx-demo";
@@ -53,6 +54,9 @@ export const DocxDemo = () => {
     errorMsg,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     handleClearCache,
     handleResetText,
     handleExportDocx,
@@ -100,6 +104,17 @@ export const DocxDemo = () => {
           onSetAllPlugins={setAllPlugins}
           onToggleCoverPage={toggleCoverPage}
           onToggleInfoBox={toggleInfoBox}
+        />
+
+        <PluginOptionsPanel
+          options={pluginOptions}
+          enabledPlugins={enabledPlugins}
+          coverPage={coverPage}
+          infoBox={infoBox}
+          onChange={setPluginOptions}
+          onToggleCoverPage={toggleCoverPage}
+          onToggleInfoBox={toggleInfoBox}
+          onReset={resetPluginOptions}
         />
 
         {/* Workspace Card */}

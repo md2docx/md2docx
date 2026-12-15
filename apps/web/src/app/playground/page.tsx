@@ -21,6 +21,7 @@ import { DocumentStats } from "@/components/docx-demo/document-stats";
 import { DocxViewer } from "@/components/docx-demo/docx-viewer";
 import { highlightCode } from "@/components/docx-demo/highlight";
 import { MetadataInspector } from "@/components/docx-demo/metadata-inspector";
+import { PluginOptionsPanel } from "@/components/docx-demo/plugin-options-panel";
 import { PluginPipeline } from "@/components/docx-demo/plugin-pipeline";
 import { TiptapRichEditor } from "@/components/docx-demo/tiptap-rich-editor";
 import type { PresetId, TargetId } from "@/components/docx-demo/types";
@@ -64,6 +65,9 @@ export default function PlaygroundPage() {
     errorMsg,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     handleClearCache,
     handleResetText,
     handleExportDocx,
@@ -78,9 +82,9 @@ export default function PlaygroundPage() {
     TARGETS.find((t) => t.id === selectedTarget) || TARGETS[0];
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground select-none">
+    <div className="flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground select-none">
       {/* Top Application Navbar */}
-      <header className="h-14 border-b border-border/80 bg-background/95 backdrop-blur-md px-4 flex items-center justify-between gap-3 shrink-0 z-20">
+      <header className="min-h-14 border-b border-border/80 bg-background/95 backdrop-blur-md px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -281,9 +285,9 @@ export default function PlaygroundPage() {
       )}
 
       {/* Main Side-by-Side Split Workspace */}
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row min-w-0 overflow-hidden">
         {/* Left Pane: Editor, Plugins & Metadata (50% on desktop) */}
-        <section className="w-full lg:w-1/2 flex flex-col border-r border-border/80 bg-card overflow-hidden">
+        <section className="w-full lg:w-1/2 min-w-0 flex flex-col border-r border-border/80 bg-card overflow-hidden">
           {/* Sub-toolbar: View tabs and Stats */}
           <div className="flex items-center justify-between px-3 py-2 border-b border-border/60 bg-muted/40 gap-2 shrink-0">
             <div className="inline-flex items-center p-0.5 rounded-lg bg-muted border border-border/60 text-xs">
@@ -396,6 +400,16 @@ export default function PlaygroundPage() {
                   onToggleCoverPage={toggleCoverPage}
                   onToggleInfoBox={toggleInfoBox}
                 />
+                <PluginOptionsPanel
+                  options={pluginOptions}
+                  enabledPlugins={enabledPlugins}
+                  coverPage={coverPage}
+                  infoBox={infoBox}
+                  onChange={setPluginOptions}
+                  onToggleCoverPage={toggleCoverPage}
+                  onToggleInfoBox={toggleInfoBox}
+                  onReset={resetPluginOptions}
+                />
                 <MetadataInspector
                   markdown={markdown}
                   coverPage={coverPage}
@@ -434,7 +448,7 @@ description: "Comprehensive system architecture overview and engineering roadmap
         </section>
 
         {/* Right Pane: Live Side-by-Side DOCX Preview (50% on desktop) */}
-        <section className="w-full lg:w-1/2 flex flex-col bg-muted/20 overflow-hidden h-[500px] lg:h-auto">
+        <section className="w-full lg:w-1/2 min-w-0 flex flex-col bg-muted/20 overflow-hidden h-[500px] lg:h-auto">
           <DocxViewer
             blob={liveBlob}
             loading={liveBlobLoading}

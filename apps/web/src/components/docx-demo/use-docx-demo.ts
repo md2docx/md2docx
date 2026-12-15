@@ -13,8 +13,10 @@ import {
   DEFAULT_DOCX_HEADER_AST_JSON,
   DEFAULT_DOCX_HEADER_MD,
 } from "./header-footer";
+import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-panel";
 import type {
   CodeEngine,
+  DemoPluginOptions,
   ExecutionMode,
   HeaderFooterMode,
   ImageEngine,
@@ -64,6 +66,11 @@ export const useDocxDemo = () => {
     DEFAULT_DOCX_FOOTER_AST_JSON,
   );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
+    DEFAULT_DEMO_PLUGIN_OPTIONS,
+  );
+  const resetPluginOptions = () =>
+    setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({
     authenticated: false,
@@ -259,9 +266,21 @@ export const useDocxDemo = () => {
       const start = performance.now();
       try {
         const autoLayout =
-          selectedPreset === "auto-layout" || selectedPreset === "full"
-            ? ("fit" as const)
-            : undefined;
+          pluginOptions.autoLayout.preset === "off"
+            ? false
+            : pluginOptions.autoLayout.preset !== "auto"
+              ? {
+                  preset: pluginOptions.autoLayout.preset,
+                  keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+                  mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+                }
+              : selectedPreset === "auto-layout" || selectedPreset === "full"
+                ? {
+                    preset: "fit" as const,
+                    keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+                    mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+                  }
+                : undefined;
         const blob = await generateDocxBlob({
           markdown,
           target: selectedTarget,
@@ -277,6 +296,7 @@ export const useDocxDemo = () => {
           footerMarkdown,
           headerAstJson,
           footerAstJson,
+          pluginOptions,
           title:
             selectedPreset === "full"
               ? "Markdown Syntax Showcase"
@@ -319,6 +339,7 @@ export const useDocxDemo = () => {
     footerMarkdown,
     headerAstJson,
     footerAstJson,
+    pluginOptions,
     cacheVersion,
   ]);
 
@@ -337,9 +358,21 @@ export const useDocxDemo = () => {
       };
 
       const autoLayout =
-        selectedPreset === "auto-layout" || selectedPreset === "full"
-          ? ("fit" as const)
-          : undefined;
+        pluginOptions.autoLayout.preset === "off"
+          ? false
+          : pluginOptions.autoLayout.preset !== "auto"
+            ? {
+                preset: pluginOptions.autoLayout.preset,
+                keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+                mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+              }
+            : selectedPreset === "auto-layout" || selectedPreset === "full"
+              ? {
+                  preset: "fit" as const,
+                  keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+                  mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+                }
+              : undefined;
       const docxBlob = await generateDocxBlob({
         markdown,
         target: selectedTarget,
@@ -355,6 +388,7 @@ export const useDocxDemo = () => {
         footerMarkdown,
         headerAstJson,
         footerAstJson,
+        pluginOptions,
         title: docxProps.title,
         creator: docxProps.creator,
       });
@@ -523,6 +557,9 @@ export const useDocxDemo = () => {
     setImageEngine,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     toggleCoverPage,
     toggleInfoBox,
     enabledPlugins,

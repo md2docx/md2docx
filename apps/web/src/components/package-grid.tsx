@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  BarChart3,
   Calculator,
   Code,
   Cpu,
@@ -180,6 +181,24 @@ const PACKAGES: PackageDefinition[] = [
     title: "@m2d/mermaid-node",
     tagLine:
       "Headless server-side Mermaid renderer powered by beautiful-mermaid with zero browser dependencies.",
+    icon: Server,
+    category: "plugins",
+    runtime: "node",
+  },
+  {
+    pkgId: "chartjs",
+    title: "@m2d/chartjs",
+    tagLine:
+      "Browser Chart.js plugin parsing JSON and TOML chart configs into high-DPI PNG images with auto-layout.",
+    icon: BarChart3,
+    category: "plugins",
+    runtime: "browser",
+  },
+  {
+    pkgId: "chartjs-node",
+    title: "@m2d/chartjs-node",
+    tagLine:
+      "Headless server-side Chart.js renderer powered by @napi-rs/canvas with zero browser or DOM overhead.",
     icon: Server,
     category: "plugins",
     runtime: "node",

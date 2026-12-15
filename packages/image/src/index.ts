@@ -593,7 +593,7 @@ const defaultOptions: IDefaultImagePluginOptions = {
   fallbackImageType: "png",
   quality: 0.92,
   imageResolver: defaultImageResolver,
-  maxW: 6.3,
+  maxW: 6.2,
   maxH: 9.7,
   dpi: 96,
   errorMode: "warn",
@@ -710,11 +710,50 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
               isHeaderFooter && !hints.width && !hints.height
                 ? { ...options, maxH: Math.min(options.maxH, 0.3) }
                 : options;
-            const resolved = await effectiveOptions.imageResolver(
-              src,
-              effectiveOptions,
-              node as Image | SVG,
-            );
+            const prebuiltBuffer = (
+              existingData as { imageBuffer?: Uint8Array } | undefined
+            )?.imageBuffer;
+            let resolved: IImageOptions | ImageErrorData;
+            if (
+              prebuiltBuffer instanceof Uint8Array &&
+              prebuiltBuffer.byteLength > 0
+            ) {
+              const imgType = ((
+                existingData as { imageType?: string } | undefined
+              )?.imageType ?? "png") as "png" | "jpg" | "gif" | "bmp";
+              const nat = (
+                existingData as
+                  | {
+                      naturalTransformation?: {
+                        width: number;
+                        height: number;
+                      };
+                    }
+                  | undefined
+              )?.naturalTransformation;
+              const arrayBuf = prebuiltBuffer.buffer.slice(
+                prebuiltBuffer.byteOffset,
+                prebuiltBuffer.byteOffset + prebuiltBuffer.byteLength,
+              ) as ArrayBuffer;
+              resolved = fitImageDimensions(
+                {
+                  data: arrayBuf,
+                  type: imgType,
+                  transformation: {
+                    width: nat?.width ?? 800,
+                    height: nat?.height ?? 450,
+                  },
+                },
+                effectiveOptions,
+                node as Image | SVG,
+              );
+            } else {
+              resolved = await effectiveOptions.imageResolver(
+                src,
+                effectiveOptions,
+                node as Image | SVG,
+              );
+            }
 
             node.data = {
               ...existingData,
@@ -795,53 +834,53 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
           autoScaleFont: false,
         },
       );
+    }
 
-      // Expand images inside auto-rotated landscape sections up to landscape printable width (11in - 2in margins = 9in)
-      const landscapeMaxW = Math.max(options.maxW, 9.0);
-      /**
-       * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
-       */
-      const expandInLandscape = (
-        node: Root | RootContent,
-        inLandscape: boolean,
-      ) => {
-        const isLandscapeSection =
-          node.type === "section" &&
-          (
-            node as {
-              data?: {
-                properties?: { page?: { size?: { orientation?: string } } };
-                page?: { size?: { orientation?: string } };
-              };
-            }
-          ).data?.properties?.page?.size?.orientation === "landscape";
-        const nextLandscape = inLandscape || isLandscapeSection;
-        if (nextLandscape && (node.type === "image" || node.type === "svg")) {
-          const d = node.data as
-            | {
-                transformation?: { width: number; height: number };
-                naturalTransformation?: { width: number; height: number };
-              }
-            | undefined;
-          if (d?.naturalTransformation && d.transformation) {
-            const natW = d.naturalTransformation.width;
-            const natH = d.naturalTransformation.height;
-            const lScale = Math.min(
-              (landscapeMaxW * options.dpi) / natW,
-              (options.maxW * options.dpi) / natH,
-            );
-            d.transformation = {
-              width: natW * lScale,
-              height: natH * lScale,
+    // Expand images inside landscape sections (from auto-layout, chartjs, or manual section blocks) up to landscape printable width (9in)
+    const landscapeMaxW = Math.max(options.maxW, 9.0);
+    /**
+     * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
+     */
+    const expandInLandscape = (
+      node: Root | RootContent,
+      inLandscape: boolean,
+    ) => {
+      const isLandscapeSection =
+        node.type === "section" &&
+        (
+          node as {
+            data?: {
+              properties?: { page?: { size?: { orientation?: string } } };
+              page?: { size?: { orientation?: string } };
             };
           }
+        ).data?.properties?.page?.size?.orientation === "landscape";
+      const nextLandscape = inLandscape || isLandscapeSection;
+      if (nextLandscape && (node.type === "image" || node.type === "svg")) {
+        const dt = node.data as
+          | {
+              transformation?: { width: number; height: number };
+              naturalTransformation?: { width: number; height: number };
+            }
+          | undefined;
+        if (dt?.naturalTransformation && dt.transformation) {
+          const natW = dt.naturalTransformation.width;
+          const natH = dt.naturalTransformation.height;
+          const lScale = Math.min(
+            (landscapeMaxW * options.dpi) / natW,
+            (options.maxW * options.dpi) / natH,
+          );
+          dt.transformation = {
+            width: natW * lScale,
+            height: natH * lScale,
+          };
         }
-        for (const child of (node as Parent).children ?? []) {
-          expandInLandscape(child, nextLandscape);
-        }
-      };
-      expandInLandscape(root, false);
-    }
+      }
+      for (const child of (node as Parent).children ?? []) {
+        expandInLandscape(child, nextLandscape);
+      }
+    };
+    expandInLandscape(root, false);
   };
 
   let cleanupDone = false;

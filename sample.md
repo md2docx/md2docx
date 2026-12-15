@@ -203,17 +203,44 @@ export async function convertMarkdown(md: string): Promise<Blob> {
 import { toDocx } from "@m2d/core";
 import { codePlugin } from "@m2d/code";
 
-export async function compileEnterpriseDocumentWithLongConfigurationPipeline(markdownInput: string, customDocumentTitle: string): Promise<Blob> {
-  const configurationSummary = { engine: "mdast2docx-universal-compiler", theme: "github-light", lineNumbers: true, preserveWhitespace: true, autoLayout: { enabled: true, autoScaleFont: { minScale: 0.7 } } };
-  console.log("Compiling document with extended configuration pipeline:", customDocumentTitle, configurationSummary.engine, configurationSummary.theme);
-  return await toDocx(markdownInput, { plugins: [codePlugin({ lineNumbers: true, theme: "github-light" })], outputType: "blob" });
+export async function compileEnterpriseDocumentWithLongConfigurationPipeline(
+  markdownInput: string,
+  customDocumentTitle: string,
+): Promise<Blob> {
+  const configurationSummary = {
+    engine: "mdast2docx-universal-compiler",
+    theme: "github-light",
+    lineNumbers: true,
+    preserveWhitespace: true,
+    autoLayout: { enabled: true, autoScaleFont: { minScale: 0.7 } },
+  };
+  console.log(
+    "Compiling document with extended configuration pipeline:",
+    customDocumentTitle,
+    configurationSummary.engine,
+    configurationSummary.theme,
+  );
+  return await toDocx(markdownInput, {
+    plugins: [codePlugin({ lineNumbers: true, theme: "github-light" })],
+    outputType: "blob",
+  });
 }
 ```
 
 ### TypeScript (Auto-Rotate Wide Code Block)
 
 ```typescript showLineNumbers autoRotate
-export const createDistributedEnterpriseDocumentPipelineConfig = (workspaceId: string, environment: "production" | "staging", concurrencyLimit = 4) => ({ workspaceId, environment, concurrencyLimit, telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events", retryPolicy: { maxAttempts: 5, backoffMs: 250 } });
+export const createDistributedEnterpriseDocumentPipelineConfig = (
+  workspaceId: string,
+  environment: "production" | "staging",
+  concurrencyLimit = 4,
+) => ({
+  workspaceId,
+  environment,
+  concurrencyLimit,
+  telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events",
+  retryPolicy: { maxAttempts: 5, backoffMs: 250 },
+});
 ```
 
 ### Git Diff (With Line Numbers & Row Shading)
@@ -627,6 +654,52 @@ graph TD
     A[Start] --> !!! INVALID SYNTAX -- broken tokens ???
     B <<<--->>> C
 ```
+
+### 10.7 Chart.js Data Visualizations (`@m2d/chartjs`)
+
+#### Standard TOML Chart
+
+Standard TOML bar chart rendered to high-DPI PNG:
+
+```chartjs-toml
+type = "bar"
+
+[data]
+labels = ["Q1", "Q2", "Q3", "Q4"]
+
+[[data.datasets]]
+label = "Revenue ($K)"
+data = [120, 185, 240, 310]
+backgroundColor = "#2563eb"
+
+[options.plugins.title]
+display = true
+text = "Quarterly Revenue Growth"
+```
+
+#### Dense 12-Month Grouped Bar Chart
+
+Triggers landscape auto-rotation under `"fit"`:
+
+```chartjs
+{
+  "type": "bar",
+  "data": {
+    "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "datasets": [
+      { "label": "North America", "data": [42000, 45000, 48000, 51000, 54000, 59000, 62000, 64000, 68000, 72000, 76000, 82000], "backgroundColor": "#2563eb" },
+      { "label": "Europe", "data": [28000, 31000, 33000, 35000, 38000, 41000, 43000, 44000, 47000, 51000, 54000, 58000], "backgroundColor": "#16a34a" },
+      { "label": "APAC", "data": [19000, 21000, 24000, 26000, 29000, 32000, 35000, 37000, 40000, 44000, 48000, 53000], "backgroundColor": "#ea580c" }
+    ]
+  },
+  "options": {
+    "plugins": { "title": { "display": true, "text": "Regional Monthly Revenue" } },
+    "scales": { "y": { "ticks": { "callback": "currency" } } }
+  }
+}
+```
+
+> Note: Dense charts (`>= 12` categories or `>= 24` grouped bars) automatically boost render width to `1100px` and rotate to landscape while keeping their heading and caption together.
 
 ---
 

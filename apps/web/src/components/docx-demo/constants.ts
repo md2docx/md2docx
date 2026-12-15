@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Calculator,
   Code2,
   FileSpreadsheet,
@@ -55,6 +56,22 @@ graph LR
     C --> D["Plugin Pipeline"]
     D --> E["@m2d/core Converter"]
     E --> F["docx Document (.docx)"]
+\`\`\`
+
+## 2b. Chart.js Data Visualization (@m2d/chartjs + @m2d/image)
+\`\`\`chartjs
+{
+  "type": "bar",
+  "data": {
+    "labels": ["Q1", "Q2", "Q3", "Q4"],
+    "datasets": [
+      { "label": "Revenue ($K)", "data": [120, 185, 240, 310], "backgroundColor": "#2563eb" }
+    ]
+  },
+  "options": {
+    "plugins": { "title": { "display": true, "text": "Quarterly Revenue" } }
+  }
+}
 \`\`\`
 
 ## 3. Data Tables (@m2d/table)
@@ -404,6 +421,13 @@ export const AVAILABLE_PLUGINS: PluginDefinition[] = [
     desc: "Flowcharts & Sequence diagrams",
   },
   {
+    id: "chartjs",
+    name: "@m2d/chartjs",
+    fnName: "chartjsPlugin",
+    icon: BarChart3,
+    desc: "Chart.js JSON/TOML Charts",
+  },
+  {
     id: "image",
     name: "@m2d/image",
     fnName: "imagePlugin",
@@ -497,6 +521,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: true,
     mermaid: true,
+    chartjs: true,
     image: true,
     table: true,
     list: true,
@@ -508,6 +533,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: false,
     mermaid: true,
+    chartjs: true,
     image: true,
     table: true,
     list: true,
@@ -519,6 +545,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: false,
     mermaid: true,
+    chartjs: true,
     image: true,
     table: true,
     list: true,
@@ -530,6 +557,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: true,
     mermaid: false,
+    chartjs: false,
     image: false,
     table: false,
     list: true,
@@ -541,6 +569,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: false,
     mermaid: false,
+    chartjs: true,
     image: false,
     table: true,
     list: true,
@@ -552,6 +581,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: true,
     math: true,
     mermaid: true,
+    chartjs: true,
     image: true,
     table: true,
     list: true,
@@ -563,6 +593,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: false,
     math: true,
     mermaid: false,
+    chartjs: false,
     image: false,
     table: false,
     list: false,
@@ -574,6 +605,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: false,
     math: false,
     mermaid: true,
+    chartjs: false,
     image: true,
     table: false,
     list: false,
@@ -585,6 +617,7 @@ export const PRESET_PLUGINS: Record<
     frontmatter: false,
     math: false,
     mermaid: false,
+    chartjs: false,
     image: false,
     table: true,
     list: false,

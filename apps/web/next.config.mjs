@@ -14,6 +14,7 @@ const config = {
   ...(isStaticExport ? { output: "export" } : {}),
   reactStrictMode: true,
   trailingSlash: true,
+  serverExternalPackages: ["@napi-rs/canvas"],
   images: {
     unoptimized: true,
   },

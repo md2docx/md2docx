@@ -273,6 +273,32 @@ export const defaultNodeImageResolver: NodeImageResolver = async (
   node?: AstImage | SVG,
 ) => {
   try {
+    const prebuiltBuffer = (
+      node?.data as { imageBuffer?: Uint8Array } | undefined
+    )?.imageBuffer;
+    if (prebuiltBuffer instanceof Uint8Array && prebuiltBuffer.byteLength > 0) {
+      const imgType = ((node?.data as { imageType?: string } | undefined)
+        ?.imageType ?? "png") as "png" | "jpg" | "gif" | "bmp";
+      const nat = (
+        node?.data as
+          | { naturalTransformation?: { width: number; height: number } }
+          | undefined
+      )?.naturalTransformation;
+      const buf = Buffer.from(
+        prebuiltBuffer.buffer,
+        prebuiltBuffer.byteOffset,
+        prebuiltBuffer.byteLength,
+      );
+      return {
+        type: imgType,
+        data: buf,
+        transformation: calculateDimensions(
+          nat?.width ?? 800,
+          nat?.height ?? 450,
+          options,
+        ),
+      };
+    }
     if (node?.type === "svg") {
       return await handleSvgNode(node as SVG, options);
     }

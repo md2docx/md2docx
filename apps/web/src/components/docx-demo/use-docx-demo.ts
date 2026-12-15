@@ -13,8 +13,10 @@ import {
   DEFAULT_DOCX_HEADER_AST_JSON,
   DEFAULT_DOCX_HEADER_MD,
 } from "./header-footer";
+import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-defaults";
 import type {
   CodeEngine,
+  DemoPluginOptions,
   ExecutionMode,
   HeaderFooterMode,
   ImageEngine,
@@ -40,6 +42,29 @@ export interface GitHubAuthState {
 const getApiBase = (): string =>
   (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
+/** Resolves effective auto-layout config from demo options and active preset. */
+const resolveDemoAutoLayout = (
+  pluginOptions: DemoPluginOptions,
+  selectedPreset: PresetId,
+) => {
+  if (pluginOptions.autoLayout.preset === "off") return false as const;
+  if (pluginOptions.autoLayout.preset !== "auto") {
+    return {
+      preset: pluginOptions.autoLayout.preset,
+      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+    };
+  }
+  if (selectedPreset === "auto-layout" || selectedPreset === "full") {
+    return {
+      preset: "fit" as const,
+      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+    };
+  }
+  return undefined;
+};
+
 export const useDocxDemo = () => {
   const [selectedPreset, setSelectedPreset] = useState<PresetId>("all");
   const [isPresetActive, setIsPresetActive] = useState(true);
@@ -64,6 +89,11 @@ export const useDocxDemo = () => {
     DEFAULT_DOCX_FOOTER_AST_JSON,
   );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
+    DEFAULT_DEMO_PLUGIN_OPTIONS,
+  );
+  const resetPluginOptions = () =>
+    setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({
     authenticated: false,
@@ -176,6 +206,7 @@ export const useDocxDemo = () => {
       frontmatter: enable,
       math: enable,
       mermaid: enable,
+      chartjs: enable,
       image: enable,
       table: enable,
       list: enable,
@@ -257,15 +288,7 @@ export const useDocxDemo = () => {
       setLiveBlobError(null);
       const start = performance.now();
       try {
-        const autoLayout =
-          selectedPreset === "auto-layout" || selectedPreset === "full"
-            ? {
-                enabled: true,
-                autoScaleFont: { minScale: 0.7 },
-                autoRotate: true,
-                autoResize: true,
-              }
-            : undefined;
+        const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
         const blob = await generateDocxBlob({
           markdown,
           target: selectedTarget,
@@ -281,6 +304,7 @@ export const useDocxDemo = () => {
           footerMarkdown,
           headerAstJson,
           footerAstJson,
+          pluginOptions,
           title:
             selectedPreset === "full"
               ? "Markdown Syntax Showcase"
@@ -323,6 +347,7 @@ export const useDocxDemo = () => {
     footerMarkdown,
     headerAstJson,
     footerAstJson,
+    pluginOptions,
     cacheVersion,
   ]);
 
@@ -340,15 +365,7 @@ export const useDocxDemo = () => {
         creator: `${selectedTarget} Browser Engine`,
       };
 
-      const autoLayout =
-        selectedPreset === "auto-layout" || selectedPreset === "full"
-          ? {
-              enabled: true,
-              autoScaleFont: { minScale: 0.7 },
-              autoRotate: true,
-              autoResize: true,
-            }
-          : undefined;
+      const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
       const docxBlob = await generateDocxBlob({
         markdown,
         target: selectedTarget,
@@ -364,6 +381,7 @@ export const useDocxDemo = () => {
         footerMarkdown,
         headerAstJson,
         footerAstJson,
+        pluginOptions,
         title: docxProps.title,
         creator: docxProps.creator,
       });
@@ -532,6 +550,9 @@ export const useDocxDemo = () => {
     setImageEngine,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     toggleCoverPage,
     toggleInfoBox,
     enabledPlugins,

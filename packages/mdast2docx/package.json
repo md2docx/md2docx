@@ -173,6 +173,7 @@
   },
   "dependencies": {
     "@m2d/cache": "workspace:*",
+    "@m2d/chartjs": "workspace:*",
     "@m2d/code": "workspace:*",
     "@m2d/core": "workspace:*",
     "@m2d/emoji": "workspace:*",
@@ -187,11 +188,15 @@
     "docx": "^9.16.2"
   },
   "peerDependencies": {
+    "@m2d/chartjs-node": "workspace:*",
     "@m2d/html-node": "workspace:*",
     "@m2d/image-node": "workspace:*",
     "@m2d/mermaid-node": "workspace:*"
   },
   "peerDependenciesMeta": {
+    "@m2d/chartjs-node": {
+      "optional": true
+    },
     "@m2d/html-node": {
       "optional": true
     },
@@ -203,6 +208,7 @@
     }
   },
   "devDependencies": {
+    "@m2d/chartjs-node": "workspace:*",
     "@m2d/html-node": "workspace:*",
     "@m2d/image-node": "workspace:*",
     "@m2d/mermaid-node": "workspace:*",

@@ -435,5 +435,52 @@ keywords: "docx, markdown, openxml, remark"
       expect(blob2).toBeInstanceOf(Blob);
       expect(blob2.size).toBeGreaterThan(blob1.size);
     });
+
+    test("should support coverPage and infoBox when yaml is inside a leading section node", () => {
+      const plugin = frontmatterPlugin({
+        coverPage: true,
+        infoBox: true,
+      });
+
+      const ast: any = {
+        type: "root",
+        children: [
+          {
+            type: "section",
+            children: [
+              {
+                type: "yaml",
+                value:
+                  'title: "Section Doc"\nauthor: "Alice"\ndate: "2026-10-14"',
+              },
+              {
+                type: "heading",
+                depth: 1,
+                children: [{ type: "text", value: "Section Doc" }],
+              },
+              {
+                type: "paragraph",
+                children: [{ type: "text", value: "Body content." }],
+              },
+            ],
+          },
+        ],
+      };
+
+      const props: any = {};
+      plugin.preprocess?.(ast, {}, props);
+
+      expect(props.title).toBe("Section Doc");
+      const sectionChildren = ast.children[0].children;
+      expect(
+        sectionChildren.some((c: { type: string }) => c.type === "blockquote"),
+      ).toBe(true);
+      expect(
+        sectionChildren.some(
+          (c: { type: string; depth?: number }) =>
+            c.type === "heading" && c.depth === 1,
+        ),
+      ).toBe(true);
+    });
   });
 });

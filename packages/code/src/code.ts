@@ -31,7 +31,11 @@ import type {
 export const defaultCodeOptions: Required<
   Omit<
     ICodePluginOptions,
-    "customThemes" | "tokenizer" | "gutterWidthPercent" | "layout"
+    | "customThemes"
+    | "tokenizer"
+    | "gutterWidthPercent"
+    | "layout"
+    | "langAliases"
   >
 > = {
   theme: "github-light",
@@ -43,6 +47,8 @@ export const defaultCodeOptions: Required<
   highlightInline: true,
   diffHighlight: true,
   tabSize: 2,
+  languageBadge: false,
+  excludeLangs: [],
   keepTogetherMaxLines: 25,
 };
 
@@ -170,6 +176,7 @@ const resolveNodeStyling = (
   return { theme, fontFamily, fontSize };
 };
 
+/** Parses fence meta and node data for per-block layout, gutter, and breakability options. */
 const resolveCodeBlockOptions = (
   node: unknown,
   defaults: typeof defaultCodeOptions,
@@ -213,10 +220,12 @@ const resolveCodeBlockOptions = (
         : defaults.blockType;
 
   const autoRotate = /\bautoRotate\b/i.test(meta);
+  const unbreakable = /\bunbreakable\b/i.test(meta);
 
-  return { lineNumbers, gutterStart, blockType, autoRotate };
+  return { lineNumbers, gutterStart, blockType, autoRotate, unbreakable };
 };
 
+/** Estimates code block width in twips for auto-layout scaling and rotation. */
 const measureCodeWidthTwips = (
   node: Code,
   fontSize: number,
@@ -251,27 +260,6 @@ const measureCodeWidthTwips = (
   };
 };
 
-const getLineBackground = (
-  line: CodeLine,
-  theme: ICodeTheme,
-  diffHighlight: boolean,
-): string => {
-  if (diffHighlight) {
-    if (line.diffType === "add") return cleanHex(theme.diffAddBackground);
-    if (line.diffType === "delete") return cleanHex(theme.diffDeleteBackground);
-  }
-  return cleanHex(theme.background);
-};
-
-const createTableBorder = (borderColor: string) => ({
-  top: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  bottom: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  left: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  right: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "auto" },
-  insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
-});
-
 const NO_CELL_BORDERS = {
   top: { style: BorderStyle.NONE, size: 0, color: "auto" },
   bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
@@ -279,6 +267,7 @@ const NO_CELL_BORDERS = {
   right: { style: BorderStyle.NONE, size: 0, color: "auto" },
 };
 
+/** Creates a single-space TextRun placeholder to preserve empty lines in Word. */
 const createEmptyLineRun = (
   fontFamily: string,
   fontSize: number,
@@ -292,6 +281,7 @@ const createEmptyLineRun = (
     ...(lineBreak ? { break: 1 } : {}),
   });
 
+/** Flattens tokenized code lines into line-break-separated TextRuns for single-cell/paragraph rendering. */
 const buildMultilineRuns = (
   codeLines: CodeLine[],
   theme: ICodeTheme,
@@ -317,6 +307,7 @@ const buildMultilineRuns = (
   return children;
 };
 
+/** Creates a left-aligned `blockCode` paragraph with optional shading and border. */
 const createCodeParagraph = (
   children: TextRun[],
   paraProps: Record<string, unknown>,
@@ -364,6 +355,73 @@ const createCodeParagraph = (
     children,
   });
 
+/** Wraps code table rows with an optional language header badge row. */
+const wrapCodeTable = (
+  rows: TableRow[],
+  langLabel: string,
+  theme: ICodeTheme,
+  borderHex: string,
+  fontSize: number,
+  columnSpan: number,
+  showBadge: boolean,
+  langAliases?: Record<string, string>,
+): Table[] => {
+  const borderEdge = { style: BorderStyle.SINGLE, size: 4, color: borderHex };
+  const tableRows = showBadge
+    ? [
+        new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              ...(columnSpan > 1 ? { columnSpan } : {}),
+              shading: {
+                type: ShadingType.CLEAR,
+                fill: cleanHex(theme.gutterBackground),
+                color: "auto",
+              },
+              margins: { top: 60, bottom: 60, left: 140, right: 140 },
+              borders: { ...NO_CELL_BORDERS, bottom: borderEdge },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  spacing: { before: 0, after: 0 },
+                  keepNext: true,
+                  children: [
+                    new TextRun({
+                      text:
+                        langAliases?.[langLabel.toLowerCase()] ??
+                        langLabel.toUpperCase(),
+                      bold: true,
+                      size: Math.max(14, fontSize - 3),
+                      color: cleanHex(theme.gutterText),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+        ...rows,
+      ]
+    : rows;
+
+  return [
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top: borderEdge,
+        bottom: borderEdge,
+        left: borderEdge,
+        right: borderEdge,
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "auto" },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
+      },
+      rows: tableRows,
+    }),
+  ];
+};
+
 /**
  * Code highlighting and formatting plugin for md2docx.
  */
@@ -374,6 +432,9 @@ export const codePlugin: CodePluginFactory = (
     ...defaultCodeOptions,
     ...options,
   };
+  const excludedLangSet = new Set(
+    mergedOptions.excludeLangs.map((l) => l.trim().toLowerCase()),
+  );
   const autoFontScales = new WeakMap<Code, number>();
 
   return {
@@ -399,6 +460,9 @@ export const codePlugin: CodePluginFactory = (
           tree,
           (node) => {
             if (node.type !== "code") return undefined;
+            if (excludedLangSet.has((node.lang ?? "").trim().toLowerCase())) {
+              return undefined;
+            }
             const { lineNumbers, gutterStart, autoRotate } =
               resolveCodeBlockOptions(node, mergedOptions);
             if (autoRotate !== matchAutoRotate) return undefined;
@@ -454,11 +518,16 @@ export const codePlugin: CodePluginFactory = (
     block: (node, paraProps) => {
       if (node.type !== "code") return [];
 
+      const rawLang = (node as unknown as { lang?: string }).lang;
+      const normalizedLang = (rawLang ?? "").trim().toLowerCase();
+      if (normalizedLang && excludedLangSet.has(normalizedLang)) {
+        return [];
+      }
+
       // Mark node as handled so md2docx core skips its default code handler
       (node as unknown as { type: string }).type = "";
 
       const rawCode = (node as unknown as { value?: string }).value ?? "";
-      const rawLang = (node as unknown as { lang?: string }).lang;
 
       const {
         theme,
@@ -467,10 +536,8 @@ export const codePlugin: CodePluginFactory = (
       } = resolveNodeStyling(node, mergedOptions, options.customThemes);
       const fontScale = autoFontScales.get(node as unknown as Code) ?? 1;
       const fontSize = Math.max(12, Math.round(baseFontSize * fontScale));
-      const { lineNumbers, gutterStart, blockType } = resolveCodeBlockOptions(
-        node,
-        mergedOptions,
-      );
+      const { lineNumbers, gutterStart, blockType, unbreakable } =
+        resolveCodeBlockOptions(node, mergedOptions);
       const tabSize = mergedOptions.tabSize;
       const borderHex = cleanHex(theme.border ?? "#e1e4e8");
       const bgHex = cleanHex(theme.background);
@@ -497,6 +564,11 @@ export const codePlugin: CodePluginFactory = (
         mergedOptions.diffHighlight &&
         codeLines.some((l) => l.diffType === "add" || l.diffType === "delete");
 
+      const langLabel = rawLang?.trim() ?? "";
+      const showBadge = Boolean(
+        mergedOptions.languageBadge && langLabel.length > 0,
+      );
+
       if (!lineNumbers && !hasDiffLines) {
         const children = buildMultilineRuns(
           codeLines,
@@ -506,30 +578,33 @@ export const codePlugin: CodePluginFactory = (
           tabSize,
         );
 
-        return [
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: createTableBorder(borderHex),
-            rows: [
-              new TableRow({
-                cantSplit: true,
-                children: [
-                  new TableCell({
-                    width: { size: 100, type: WidthType.PERCENTAGE },
-                    shading: {
-                      type: ShadingType.CLEAR,
-                      fill: bgHex,
-                      color: "auto",
-                    },
-                    margins: { top: 100, bottom: 100, left: 140, right: 140 },
-                    borders: NO_CELL_BORDERS,
-                    children: [createCodeParagraph(children, paraProps)],
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ];
+        const bodyRow = new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              shading: {
+                type: ShadingType.CLEAR,
+                fill: bgHex,
+                color: "auto",
+              },
+              margins: { top: 100, bottom: 100, left: 140, right: 140 },
+              borders: NO_CELL_BORDERS,
+              children: [createCodeParagraph(children, paraProps)],
+            }),
+          ],
+        });
+
+        return wrapCodeTable(
+          [bodyRow],
+          langLabel,
+          theme,
+          borderHex,
+          fontSize,
+          1,
+          showBadge,
+          options.langAliases,
+        );
       }
 
       const maxLineNumber = gutterStart + codeLines.length - 1;
@@ -553,11 +628,17 @@ export const codePlugin: CodePluginFactory = (
           lineRuns.push(createEmptyLineRun(fontFamily, fontSize, false));
         }
 
-        const rowBg = getLineBackground(
-          line,
-          theme,
-          mergedOptions.diffHighlight,
-        );
+        let bgColor = theme.background;
+        if (mergedOptions.diffHighlight) {
+          if (line.diffType === "add") {
+            bgColor = theme.diffAddBackground;
+          } else if (line.diffType === "delete") {
+            bgColor = theme.diffDeleteBackground;
+          }
+        }
+
+        const rowBg = cleanHex(bgColor);
+
         const gutterBg =
           line.diffType === "add" || line.diffType === "delete"
             ? rowBg
@@ -573,7 +654,8 @@ export const codePlugin: CodePluginFactory = (
         };
 
         const keepTogetherMaxLines = options.keepTogetherMaxLines ?? 25;
-        const keepWholeBlock = codeLines.length <= keepTogetherMaxLines;
+        const keepWholeBlock =
+          unbreakable || codeLines.length <= keepTogetherMaxLines;
         const shouldKeepNext =
           (keepWholeBlock && !isLast) || (!keepWholeBlock && isFirst);
 
@@ -627,13 +709,16 @@ export const codePlugin: CodePluginFactory = (
         });
       });
 
-      return [
-        new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          borders: createTableBorder(borderHex),
-          rows,
-        }),
-      ];
+      return wrapCodeTable(
+        rows,
+        langLabel,
+        theme,
+        borderHex,
+        fontSize,
+        lineNumbers ? 2 : 1,
+        showBadge,
+        options.langAliases,
+      );
     },
 
     inline: (node) => {

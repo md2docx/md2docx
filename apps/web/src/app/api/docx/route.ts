@@ -19,6 +19,7 @@ import {
 } from "mdast2docx/plugins";
 import {
   mermaidNodePlugin,
+  nodeChartjsPlugin,
   nodeHtmlPlugin,
   nodeImagePlugin,
 } from "mdast2docx/plugins/node";
@@ -106,6 +107,7 @@ const getServerPlugins = async (
   if (enabled?.table !== false) plugins.push(tablePlugin());
   if (enabled?.math !== false) plugins.push(mathPlugin());
   if (enabled?.mermaid !== false) plugins.push(mermaidNodePlugin());
+  if (enabled?.chartjs !== false) plugins.push(nodeChartjsPlugin());
   if (enabled?.image !== false) plugins.push(nodeImagePlugin());
   if (enabled?.emoji !== false) plugins.push(emojiPlugin());
   return plugins;
@@ -157,6 +159,7 @@ const generateDocxResponse = async (
     if (pluginsConfig?.table === false) pluginProps.table = false;
     if (pluginsConfig?.math === false) pluginProps.math = false;
     if (pluginsConfig?.mermaid === false) pluginProps.mermaid = false;
+    if (pluginsConfig?.chartjs === false) pluginProps.chartjs = false;
     if (pluginsConfig?.image === false) pluginProps.image = false;
     if (pluginsConfig?.emoji === false) pluginProps.emoji = false;
 

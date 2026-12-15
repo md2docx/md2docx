@@ -10,8 +10,11 @@
   "mayank1513.trello-kanban.Workspace.filePath": ".tkb",
   "cSpell.words": ["noscss"],
   "conventionalCommits.scopes": [
+    "@app/api",
     "@app/web",
     "@m2d/cache",
+    "@m2d/chartjs",
+    "@m2d/chartjs-node",
     "@m2d/cli",
     "@m2d/code",
     "@m2d/code-lowlight",

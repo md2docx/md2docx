@@ -316,22 +316,54 @@ export const parseFrontmatter: FrontmatterParser = (
 };
 
 /**
- * Extracts front-matter AST node from Root or children array.
+ * Finds the front-matter node and the children array containing it
+ * (checking top-level children first, then a leading `section` container).
  */
-export const extractFrontmatterNode = (
+const findFrontmatterContext = (
   root: Root | RootContent[] | undefined,
-): (RootContent & { type: "yaml" | "toml"; value: string }) | undefined => {
+):
+  | {
+      fmNode: RootContent & { type: "yaml" | "toml"; value: string };
+      container: RootContent[];
+    }
+  | undefined => {
   if (!root) return undefined;
   const children: RootContent[] = Array.isArray(root)
     ? root
     : (root.children as RootContent[]) || [];
 
-  return children.find(
-    (node): node is RootContent & { type: "yaml" | "toml"; value: string } =>
-      (node.type === "yaml" || (node.type as string) === "toml") &&
-      typeof (node as { value?: unknown }).value === "string",
-  );
+  /** isFrontMatterNode */
+  const isFmNode = (
+    node: RootContent,
+  ): node is RootContent & { type: "yaml" | "toml"; value: string } =>
+    (node.type === "yaml" || (node.type as string) === "toml") &&
+    typeof (node as { value?: unknown }).value === "string";
+
+  const topLevel = children.find(isFmNode);
+  if (topLevel) {
+    return { fmNode: topLevel, container: children };
+  }
+
+  const first = children[0] as
+    | (RootContent & { children?: RootContent[] })
+    | undefined;
+  if (first?.type === "section" && Array.isArray(first.children)) {
+    const nested = first.children.find(isFmNode);
+    if (nested) {
+      return { fmNode: nested, container: first.children };
+    }
+  }
+
+  return undefined;
 };
+
+/**
+ * Extracts front-matter AST node from Root or children array.
+ */
+export const extractFrontmatterNode = (
+  root: Root | RootContent[] | undefined,
+): (RootContent & { type: "yaml" | "toml"; value: string }) | undefined =>
+  findFrontmatterContext(root)?.fmNode;
 
 /**
  * Recursively extracts plain text from an AST node and its children.
@@ -606,8 +638,9 @@ export const frontmatterPlugin = (
 ): IPlugin => ({
   preprocess: (tree, _definitions, docxProps) => {
     if (!docxProps) return;
-    const fmNode = extractFrontmatterNode(tree);
-    if (!fmNode) return;
+    const ctx = findFrontmatterContext(tree);
+    if (!ctx) return;
+    const { fmNode, container: children } = ctx;
 
     const parser = options.parser ?? parseFrontmatter;
     const data = parser(fmNode.value, fmNode.type as FrontmatterType);
@@ -665,10 +698,6 @@ export const frontmatterPlugin = (
         }
       }
     }
-
-    const children: RootContent[] = Array.isArray(tree)
-      ? tree
-      : (tree.children as RootContent[]) || [];
 
     const fmIndex = children.indexOf(fmNode);
     let insertIndex = fmIndex !== -1 ? fmIndex + 1 : 0;

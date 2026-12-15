@@ -46,7 +46,6 @@
 ### Minor Changes
 
 - [#30](https://github.com/md2docx/md2docx/pull/30) [`7a66043`](https://github.com/md2docx/md2docx/commit/7a66043c7ca1a1b376370a6b137712c93ed27ed8) Thanks [@mayank1513](https://github.com/mayank1513)! - Initial implementation of `@m2d/image-wasm` powered by `@resvg/resvg-wasm`.
-  
   - Added `wasmImagePlugin` (alias `imageWasmPlugin`) and `createWasmSvgRasterizer` for deterministic SVG-to-PNG rasterization across browsers, Edge Workers, and Node.js.
   - Added zero-DOM `parseRasterDimensions` and `decodeBase64DataUrl` for headless PNG, JPEG, GIF, and BMP dimension extraction.
   - Added `<foreignObject>` `warnOnce` diagnostics, `fontBuffers` / `wasm` initialization options, README, and docs.

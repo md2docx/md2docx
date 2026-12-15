@@ -1,3 +1,4 @@
+import { chartjsPlugin } from "@m2d/chartjs";
 import { codePlugin } from "@m2d/code";
 import {
   type AutoLayoutConfig,
@@ -35,6 +36,7 @@ export interface RemarkSectionProps extends ISectionProps {
 }
 
 export interface Mdast2DocxPluginProps {
+  chartjs?: Parameters<typeof chartjsPlugin>[0] | false;
   code?: Parameters<typeof codePlugin>[0] | false;
   mermaid?: Parameters<typeof mermaidPlugin>[0] | false;
   list?: Parameters<typeof listPlugin>[0] | false;
@@ -127,6 +129,7 @@ export const remarkDocx: Plugin<
         [
           [pluginProps?.html, htmlPlugin],
           [pluginProps?.mermaid, mermaidPlugin],
+          [pluginProps?.chartjs, chartjsPlugin],
           [pluginProps?.image, imagePlugin],
         ] as [unknown, (arg?: unknown) => IPlugin][]
       ).forEach(([prop, plugin]) => {

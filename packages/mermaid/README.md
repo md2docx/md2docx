@@ -106,6 +106,9 @@ export interface IMermaidPluginOptions {
 
   /** Enable verbose recovery/debug warnings during rendering (default: false) */
   debug?: boolean;
+
+  /** Horizontal alignment of the rendered diagram paragraph (default: "center") */
+  align?: "center" | "left" | "right";
 }
 ```
 

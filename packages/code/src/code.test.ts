@@ -255,6 +255,74 @@ def calculate(value: int) -> bool:
       expect(codeNode.type).toBe("");
       expect(result?.length).toBe(1);
       expect(result?.[0]).toBeInstanceOf(Table);
+      // Omits language header row by default (languageBadge: false)
+      const rows1 = (
+        result?.[0] as unknown as { root?: Array<{ rootKey?: string }> }
+      )?.root?.filter((c) => c.rootKey === "w:tr");
+      expect(rows1).toHaveLength(1);
+    });
+
+    test("renders language header row when languageBadge is true and supports langAliases", () => {
+      const plugin = codePlugin({
+        languageBadge: true,
+        langAliases: { ts: "TypeScript" },
+      });
+      const codeNode: Code = {
+        type: "code",
+        lang: "ts",
+        value: "const x = 1;",
+      };
+
+      const result = plugin.block?.(
+        codeNode as unknown as Parameters<NonNullable<typeof plugin.block>>[0],
+        {},
+        () => [],
+        () => [],
+      );
+
+      expect(result?.[0]).toBeInstanceOf(Table);
+      const rows2 = (
+        result?.[0] as unknown as { root?: Array<{ rootKey?: string }> }
+      )?.root?.filter((c) => c.rootKey === "w:tr");
+      expect(rows2).toHaveLength(2);
+    });
+
+    test("skips configured excludeLangs code blocks case-insensitively", () => {
+      const plugin = codePlugin({ excludeLangs: ["mermaid", "chartjs-toml"] });
+      const mermaidNode: Code = {
+        type: "code",
+        lang: "MERMAID",
+        value: "graph TD; A-->B;",
+      };
+      const chartNode: Code = {
+        type: "code",
+        lang: "chartjs-toml",
+        value: 'type = "bar"',
+      };
+
+      expect(
+        plugin.block?.(
+          mermaidNode as unknown as Parameters<
+            NonNullable<typeof plugin.block>
+          >[0],
+          {},
+          () => [],
+          () => [],
+        ),
+      ).toEqual([]);
+      expect(mermaidNode.type).toBe("code");
+
+      expect(
+        plugin.block?.(
+          chartNode as unknown as Parameters<
+            NonNullable<typeof plugin.block>
+          >[0],
+          {},
+          () => [],
+          () => [],
+        ),
+      ).toEqual([]);
+      expect(chartNode.type).toBe("code");
     });
 
     test("renders 2-column Table with gutter line numbers when lineNumbers is true", () => {
@@ -778,7 +846,7 @@ def calculate(value: int) -> bool:
 
     test("applies autoScaleFont and autoRotate via preprocess", async () => {
       const plugin = codePlugin();
-      const longLine = "const x = " + '"a"'.repeat(80) + ";";
+      const longLine = `const x = ${'"a"'.repeat(80)};`;
       const tree: Root = {
         type: "root",
         children: [
@@ -811,6 +879,29 @@ def calculate(value: int) -> bool:
         () => [],
       );
       expect(out?.[0]).toBeInstanceOf(Table);
+    });
+
+    test("handles tabSize: 0 and global autoLayout scaling pass without autoRotate meta", async () => {
+      const plugin = codePlugin({ tabSize: 0, lineNumbers: false });
+      const longLine = `\tconst x = ${'"a"'.repeat(80)};`;
+      const tree: Root = {
+        type: "root",
+        children: [
+          {
+            type: "code",
+            lang: "ts",
+            value: longLine,
+          },
+        ],
+      };
+
+      await plugin.preprocess?.(
+        tree,
+        {},
+        {},
+        { autoScaleFont: { minScale: 0.7 } },
+      );
+      expect(tree.children[0]?.type).toBe("code");
     });
   });
 });

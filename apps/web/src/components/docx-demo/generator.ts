@@ -6,6 +6,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
+  chartjsPlugin,
   clearInMemoryCache,
   emojiPlugin,
   htmlPlugin,
@@ -23,8 +24,10 @@ import { unified } from "unified";
 import { resolveCodePlugin } from "./code-plugin";
 import type { DocxWorkerRequest, DocxWorkerResponse } from "./docx.worker";
 import { buildDocxHeaderFooterSectionProps } from "./header-footer";
+import { countCustomPluginOptions } from "./plugin-options-defaults";
 import type {
   CodeEngine,
+  DemoPluginOptions,
   HeaderFooterMode,
   ImageEngine,
   PluginId,
@@ -54,6 +57,7 @@ export interface GenerateDocxOptions {
   footerMarkdown?: string;
   headerAstJson?: string;
   footerAstJson?: string;
+  pluginOptions?: DemoPluginOptions;
 }
 
 const DOCX_MIME =
@@ -153,6 +157,79 @@ const collectImageBuffers = (
   return Array.from(buffers);
 };
 
+/** Builds normalized Mermaid plugin options. */
+const buildMermaidConfig = (
+  pluginOptions?: DemoPluginOptions,
+  imageEngine?: ImageEngine,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.mermaid
+    ? {
+        align: pluginOptions.mermaid.align,
+        transparent: pluginOptions.mermaid.transparent,
+      }
+    : {}),
+  ...(imageEngine === "wasm"
+    ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
+    : {}),
+  ...cacheModeOverride,
+});
+
+/** Builds normalized Chart.js plugin options. */
+const buildChartJsConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.chartjs
+    ? {
+        align: pluginOptions.chartjs.align,
+        dpi: pluginOptions.chartjs.dpi,
+        denseRotate: pluginOptions.chartjs.denseRotate,
+        denseResize: pluginOptions.chartjs.denseResize,
+        backgroundColor: pluginOptions.chartjs.backgroundColor,
+      }
+    : {}),
+  ...(autoLayout ? { autoLayout } : {}),
+  ...cacheModeOverride,
+});
+
+/** Builds normalized Table plugin options. */
+const buildTableConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+) => ({
+  ...(pluginOptions?.table
+    ? {
+        headerFill: pluginOptions.table.headerFill,
+        striped: pluginOptions.table.striped,
+        ...(pluginOptions.table.striped
+          ? { stripeFill: pluginOptions.table.stripeFill }
+          : {}),
+      }
+    : {}),
+  ...(autoLayout ? { layout: autoLayout } : {}),
+});
+
+/** Builds normalized Image/WASM-Image plugin options. */
+const buildImageConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.image
+    ? {
+        scale: pluginOptions.image.scale,
+        maxW: pluginOptions.image.maxW,
+        fallbackImageType: pluginOptions.image.fallbackImageType,
+        quality: pluginOptions.image.quality,
+        errorMode: pluginOptions.image.errorMode,
+      }
+    : {}),
+  ...(autoLayout ? { layout: autoLayout } : {}),
+  ...cacheModeOverride,
+});
+
 /**
  * Collects active client-side plugins for mdast2docx AST compilation.
  */
@@ -165,6 +242,7 @@ export const getActiveClientPlugins = async (
     imageEngine?: ImageEngine;
     autoLayout?: DemoAutoLayoutOptions;
     enableIdbCache?: boolean;
+    pluginOptions?: DemoPluginOptions;
   },
 ) => {
   const idbDisabled = options?.enableIdbCache === false;
@@ -181,16 +259,33 @@ export const getActiveClientPlugins = async (
     );
   }
   if (enabledPlugins?.code !== false) {
-    list.push(await resolveCodePlugin(options?.codeEngine));
+    list.push(
+      await resolveCodePlugin(
+        options?.codeEngine,
+        options?.pluginOptions?.code,
+      ),
+    );
   }
   if (enabledPlugins?.mermaid !== false) {
     list.push(
-      mermaidPlugin({
-        ...(options?.imageEngine === "wasm"
-          ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
-          : {}),
-        ...cacheModeOverride,
-      }),
+      mermaidPlugin(
+        buildMermaidConfig(
+          options?.pluginOptions,
+          options?.imageEngine,
+          cacheModeOverride,
+        ),
+      ),
+    );
+  }
+  if (enabledPlugins?.chartjs !== false) {
+    list.push(
+      chartjsPlugin(
+        buildChartJsConfig(
+          options?.pluginOptions,
+          options?.autoLayout,
+          cacheModeOverride,
+        ),
+      ),
     );
   }
   if (enabledPlugins?.html !== false) list.push(htmlPlugin());
@@ -199,25 +294,24 @@ export const getActiveClientPlugins = async (
   if (enabledPlugins?.table !== false) {
     list.push(
       tablePlugin(
-        options?.autoLayout ? { layout: options.autoLayout } : undefined,
+        buildTableConfig(options?.pluginOptions, options?.autoLayout),
       ),
     );
   }
   if (enabledPlugins?.emoji !== false) list.push(emojiPlugin());
   if (enabledPlugins?.image !== false) {
+    const imgConfig = buildImageConfig(
+      options?.pluginOptions,
+      options?.autoLayout,
+      cacheModeOverride,
+    );
     if (options?.imageEngine === "wasm") {
-      list.push(
-        wasmImagePlugin({
-          ...(options?.autoLayout ? { layout: options.autoLayout } : {}),
-          ...cacheModeOverride,
-        }),
-      );
+      list.push(wasmImagePlugin(imgConfig));
     } else {
       list.push(
         imagePlugin({
           useWorker: options?.imageEngine !== "main",
-          ...(options?.autoLayout ? { layout: options.autoLayout } : {}),
-          ...cacheModeOverride,
+          ...imgConfig,
         }),
       );
     }
@@ -246,12 +340,13 @@ export const generateDocxBlob = async ({
   footerMarkdown,
   headerAstJson,
   footerAstJson,
+  pluginOptions,
 }: GenerateDocxOptions): Promise<Blob> => {
   const docxProps = {
     title,
     creator: creator ?? `${target} Browser Engine`,
   };
-  const sectionProps = buildDocxHeaderFooterSectionProps({
+  const baseSectionProps = buildDocxHeaderFooterSectionProps({
     mode:
       headerFooterMode === "markdown" && target === "mdast2docx"
         ? "docx"
@@ -261,17 +356,37 @@ export const generateDocxBlob = async ({
     headerAstJson,
     footerAstJson,
   });
+  const sectionProps = {
+    ...baseSectionProps,
+    ...(pluginOptions
+      ? {
+          useTitle: pluginOptions.section.useTitle,
+          page: {
+            orientation: pluginOptions.section.orientation,
+          },
+        }
+      : {}),
+  };
+  const hasCustomOpts = Boolean(
+    pluginOptions && countCustomPluginOptions(pluginOptions) > 0,
+  );
   const cacheModeOverride =
     enableIdbCache === false
       ? { cacheConfig: { cacheMode: "memory" as const } }
       : {};
 
   try {
-    if (useWorker && typeof Worker !== "undefined" && !workerDisabled) {
+    if (
+      useWorker &&
+      !hasCustomOpts &&
+      typeof Worker !== "undefined" &&
+      !workerDisabled
+    ) {
       try {
         const needsDomPreprocess =
           enabledPlugins?.html !== false ||
           enabledPlugins?.mermaid !== false ||
+          enabledPlugins?.chartjs !== false ||
           (enabledPlugins?.image !== false && imageEngine !== "wasm");
 
         if (!needsDomPreprocess) {
@@ -314,6 +429,14 @@ export const generateDocxBlob = async ({
               ...(imageEngine === "wasm"
                 ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
                 : {}),
+              ...cacheModeOverride,
+            }),
+          );
+        }
+        if (enabledPlugins?.chartjs !== false) {
+          domPlugins.push(
+            chartjsPlugin({
+              ...(autoLayout ? { autoLayout } : {}),
               ...cacheModeOverride,
             }),
           );
@@ -374,7 +497,7 @@ export const generateDocxBlob = async ({
       const pluginProps: Mdast2DocxPluginProps = {};
       if (enabledPlugins?.frontmatter === false) {
         pluginProps.frontmatter = false;
-      } else if (coverPage || !infoBox) {
+      } else {
         pluginProps.frontmatter = { coverPage, infoBox };
       }
 
@@ -385,43 +508,57 @@ export const generateDocxBlob = async ({
         pluginProps.code = false;
       } else if (codeEngine !== "code") {
         pluginProps.code = false;
-        const activeCodePlugin = await resolveCodePlugin(codeEngine);
+        const activeCodePlugin = await resolveCodePlugin(
+          codeEngine,
+          pluginOptions?.code,
+        );
         pluginProps.plugins = [activeCodePlugin];
+      } else if (pluginOptions?.code) {
+        pluginProps.code = pluginOptions.code;
       }
 
       if (enabledPlugins?.mermaid === false) {
         pluginProps.mermaid = false;
       } else {
-        pluginProps.mermaid = {
-          ...(imageEngine === "wasm"
-            ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
-            : {}),
-          ...cacheModeOverride,
-        };
+        pluginProps.mermaid = buildMermaidConfig(
+          pluginOptions,
+          imageEngine,
+          cacheModeOverride,
+        );
       }
+      if (enabledPlugins?.chartjs === false) {
+        pluginProps.chartjs = false;
+      } else {
+        pluginProps.chartjs = buildChartJsConfig(
+          pluginOptions,
+          autoLayout,
+          cacheModeOverride,
+        );
+      }
+      const imgConfig = buildImageConfig(
+        pluginOptions,
+        autoLayout,
+        cacheModeOverride,
+      );
       if (enabledPlugins?.image === false) {
         pluginProps.image = false;
       } else if (imageEngine === "wasm") {
         pluginProps.image = false;
         pluginProps.plugins = [
           ...(pluginProps.plugins ?? []),
-          wasmImagePlugin({
-            ...(autoLayout ? { layout: autoLayout } : {}),
-            ...cacheModeOverride,
-          }),
+          wasmImagePlugin(imgConfig),
         ];
       } else {
         pluginProps.image = {
           useWorker: imageEngine !== "main",
-          ...(autoLayout ? { layout: autoLayout } : {}),
-          ...cacheModeOverride,
+          ...imgConfig,
         };
       }
       if (enabledPlugins?.html === false) pluginProps.html = false;
       if (enabledPlugins?.table === false) {
         pluginProps.table = false;
-      } else if (autoLayout) {
-        pluginProps.table = { layout: autoLayout };
+      } else if (pluginOptions?.table || autoLayout) {
+        pluginProps.table = buildTableConfig(pluginOptions, autoLayout);
       }
       if (enabledPlugins?.list === false) pluginProps.list = false;
       if (enabledPlugins?.math === false) pluginProps.math = false;
@@ -459,6 +596,7 @@ export const generateDocxBlob = async ({
       imageEngine,
       autoLayout,
       enableIdbCache,
+      pluginOptions,
     });
     const processor = unified()
       .use(remarkParse)

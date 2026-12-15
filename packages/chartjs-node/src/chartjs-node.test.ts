@@ -73,4 +73,32 @@ data = [10, 20, 35, 50]
     expect(buf?.[0]).toBe(0x89);
     expect(buf?.[1]).toBe(0x50);
   });
+
+  it("registers custom fontPaths once without failing on duplicate entries", async () => {
+    const fontPath = `${process.cwd()}/../../apps/web/public/fonts/mono.ttf`;
+    const exists = await import("node:fs").then((fs) =>
+      fs.existsSync(fontPath),
+    );
+    const bytes = await renderChartNode(
+      {
+        config: {
+          type: "bar",
+          data: { labels: ["A"], datasets: [{ data: [1] }] },
+          options: { animation: false, responsive: false },
+        },
+        width: 300,
+        height: 200,
+      },
+      {
+        scale: 1,
+        fontPaths: exists
+          ? [
+              { path: fontPath, family: "DemoMono" },
+              { path: fontPath, family: "DemoMono" },
+            ]
+          : [],
+      },
+    );
+    expect(bytes).toBeInstanceOf(Uint8Array);
+  });
 });

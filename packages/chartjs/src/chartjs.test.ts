@@ -104,6 +104,41 @@ describe("@m2d/chartjs parser", () => {
     expect(prepared.height).toBe(480);
     expect(prepared.denseRotate).toBe(true);
   });
+
+  it("resolves tick formatter presets, removes unknown callbacks, and handles pie/horizontal non-dense charts", () => {
+    const piePrepared = prepareChartInput(
+      JSON.stringify({
+        type: "pie",
+        data: {
+          labels: Array.from({ length: 20 }, (_, i) => `L${i}`),
+          datasets: [{ data: [1] }],
+        },
+        options: {
+          scales: {
+            y: { ticks: { callback: "currency" } },
+            x: { ticks: { callback: "unknownFormatter" } },
+          },
+        },
+      }),
+      "chartjs",
+      undefined,
+      {},
+    );
+    expect(piePrepared.denseRotate).toBe(false);
+    const scales = piePrepared.config.options?.scales as Record<
+      string,
+      { ticks?: { callback?: (v: number) => string } } | undefined
+    >;
+    const yTicks = scales?.y?.ticks;
+    const xTicks = scales?.x?.ticks;
+    expect(typeof yTicks?.callback).toBe("function");
+    expect(yTicks?.callback?.(1234)).toContain("$");
+    expect(xTicks?.callback).toBeUndefined();
+
+    expect(() =>
+      prepareChartInput(JSON.stringify({ data: {} }), "chartjs", undefined, {}),
+    ).toThrow("Chart.js config must include a valid string 'type'");
+  });
 });
 
 describe("@m2d/chartjs plugin", () => {
@@ -205,5 +240,36 @@ describe("@m2d/chartjs plugin", () => {
       properties?: { page?: { size?: { orientation?: string } } };
     };
     expect(secData?.properties?.page?.size?.orientation).toBe("landscape");
+    plugin.postprocess?.([]);
+  });
+
+  it("handles empty PNG bytes from renderer and runs postprocess cleanup", async () => {
+    const emptyRenderer = vi.fn().mockResolvedValue(new Uint8Array(0));
+    const plugin = chartjsPlugin({
+      renderer: emptyRenderer,
+      fallbackMode: "warn",
+    });
+
+    const root: Root = {
+      type: "root",
+      children: [
+        {
+          type: "code",
+          lang: "chartjs",
+          value: JSON.stringify({
+            type: "bar",
+            data: { labels: ["A"], datasets: [{ data: [1] }] },
+          }),
+        },
+      ],
+    };
+
+    await plugin.preprocess?.(root, {}, {});
+    expect(root.children[0].type).toBe("paragraph");
+    expect((root.children[0] as Paragraph).children[0]).toMatchObject({
+      type: "text",
+      value: "[Chart.js error: Chart renderer returned empty PNG bytes]",
+    });
+    plugin.postprocess?.([]);
   });
 });

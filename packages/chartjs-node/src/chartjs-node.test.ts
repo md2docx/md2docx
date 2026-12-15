@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { Image, Paragraph, Root } from "mdast";
 import { describe, expect, it } from "vitest";
 import {
@@ -75,9 +76,9 @@ data = [10, 20, 35, 50]
   });
 
   it("registers custom fontPaths once without failing on duplicate entries", async () => {
-    const fontPath = `${process.cwd()}/../../apps/web/public/fonts/mono.ttf`;
-    const exists = await import("node:fs").then((fs) =>
-      fs.existsSync(fontPath),
+    const fontPath = path.resolve(
+      import.meta.dirname,
+      "../../../apps/web/public/fonts/mono.ttf",
     );
     const bytes = await renderChartNode(
       {
@@ -91,12 +92,10 @@ data = [10, 20, 35, 50]
       },
       {
         scale: 1,
-        fontPaths: exists
-          ? [
-              { path: fontPath, family: "DemoMono" },
-              { path: fontPath, family: "DemoMono" },
-            ]
-          : [],
+        fontPaths: [
+          { path: fontPath, family: "DemoMono" },
+          { path: fontPath, family: "DemoMono" },
+        ],
       },
     );
     expect(bytes).toBeInstanceOf(Uint8Array);

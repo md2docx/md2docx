@@ -205,5 +205,26 @@ describe("nodeImagePlugin", () => {
       width: 400,
       height: 200,
     });
+
+    // Cover fallback imageType ("png") and default dimensions (800x450)
+    const rootDefaults: any = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "chartjs://chart-2.png",
+              data: { imageBuffer: new Uint8Array(rawBytes) },
+            },
+          ],
+        },
+      ],
+    };
+    await plugin.preprocess?.(rootDefaults, {});
+    const defaultImg = rootDefaults.children[0].children[0];
+    expect(defaultImg.data.type).toBe("png");
+    expect(defaultImg.data.transformation).toBeDefined();
   });
 });

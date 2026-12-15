@@ -135,6 +135,37 @@ describe("@m2d/chartjs parser", () => {
     expect(yTicks?.callback?.(1234)).toContain("$");
     expect(xTicks?.callback).toBeUndefined();
 
+    // Cover percent, compact, number tick formatters & non-numeric fallback
+    const multiScales = prepareChartInput(
+      JSON.stringify({
+        type: "bar",
+        options: {
+          scales: {
+            p: { ticks: { callback: "percent" } },
+            c: { ticks: { callback: "compact" } },
+            n: { ticks: { callback: "number" } },
+          },
+        },
+      }),
+      "chartjs-json",
+      undefined,
+      {},
+    ).config.options?.scales as Record<
+      string,
+      { ticks?: { callback?: (v: number | string) => string } } | undefined
+    >;
+    expect(multiScales?.p?.ticks?.callback?.(0.25)).toBe("25%");
+    expect(multiScales?.c?.ticks?.callback?.(1500)).toBe("1.5K");
+    expect(multiScales?.n?.ticks?.callback?.(1000)).toBe("1,000");
+    expect(multiScales?.n?.ticks?.callback?.("raw")).toBe("raw");
+
+    // Empty source & '{' invalid JSON falling back to TOML
+    expect(() => prepareChartInput("   ", "chartjs", undefined, {})).toThrow(
+      "Empty chart configuration",
+    );
+    expect(() =>
+      prepareChartInput("{ invalid json", "chartjs", undefined, {}),
+    ).toThrow();
     expect(() =>
       prepareChartInput(JSON.stringify({ data: {} }), "chartjs", undefined, {}),
     ).toThrow("Chart.js config must include a valid string 'type'");
@@ -271,5 +302,40 @@ describe("@m2d/chartjs plugin", () => {
       value: "[Chart.js error: Chart renderer returned empty PNG bytes]",
     });
     plugin.postprocess?.([]);
+  });
+
+  it("reuses Map cache across identical charts and auto-rotates wide charts", async () => {
+    const cache = new Map<string, Uint8Array>();
+    const renderer = vi.fn().mockResolvedValue(FAKE_PNG);
+    const plugin = chartjsPlugin({
+      renderer,
+      cache,
+      autoLayout: "fit",
+      cacheConfig: { cacheMode: "memory" },
+    });
+
+    const chartJson = JSON.stringify({
+      type: "bar",
+      width: 1200,
+      height: 400,
+      data: { labels: ["A", "B"], datasets: [{ data: [1, 2] }] },
+    });
+
+    const root1: Root = {
+      type: "root",
+      children: [{ type: "code", lang: "chartjs", value: chartJson }],
+    };
+    await plugin.preprocess?.(root1, {}, {});
+    expect(renderer).toHaveBeenCalledTimes(1);
+    expect(cache.size).toBe(1);
+    expect(root1.children[0].type).toBe("section");
+
+    // Second run with Map cache hit
+    const root2: Root = {
+      type: "root",
+      children: [{ type: "code", lang: "chartjs", value: chartJson }],
+    };
+    await plugin.preprocess?.(root2, {}, {});
+    expect(renderer).toHaveBeenCalledTimes(1);
   });
 });

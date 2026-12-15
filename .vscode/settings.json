@@ -19,6 +19,7 @@
     "@m2d/code",
     "@m2d/code-lowlight",
     "@m2d/code-shiki",
+    "@m2d/code-to-image",
     "@m2d/core",
     "@m2d/emoji",
     "@m2d/frontmatter",

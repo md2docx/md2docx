@@ -42,8 +42,11 @@
         "./packages/code-shiki/src",
         "./packages/code-shiki/dist"
       ],
+      "@m2d/code-to-image": [
+        "./packages/code-to-image/src",
+        "./packages/code-to-image/dist"
+      ],
       "@m2d/core": ["./packages/core/src", "./packages/core/dist"],
-      "@m2d/core/*": ["./packages/core/src/*", "./packages/core/dist/*"],
       "@m2d/emoji": ["./packages/emoji/src", "./packages/emoji/dist"],
       "@m2d/frontmatter": [
         "./packages/frontmatter/src",
@@ -91,11 +94,7 @@
       ],
       "@m2d/table": ["./packages/table/src", "./packages/table/dist"],
       "@m2d/tiptap": ["./packages/tiptap/src", "./packages/tiptap/dist"],
-      "mdast2docx": ["./packages/mdast2docx/src", "./packages/mdast2docx/dist"],
-      "mdast2docx/plugins": ["./packages/mdast2docx/src/plugins/index.ts"],
-      "mdast2docx/plugins/node": [
-        "./packages/mdast2docx/src/plugins/node/index.ts"
-      ]
+      "mdast2docx": ["./packages/mdast2docx/src", "./packages/mdast2docx/dist"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "vitest.config.ts"],

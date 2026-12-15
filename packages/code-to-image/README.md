@@ -19,14 +19,17 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2d/code-to-image" />
 </p>
 
-> @m2d/code-to-image: 
+> @m2d/code-to-image: Generic code-block-to-image plugin for `@m2d/core` (Graphviz, D2, Vega-Lite, PlantUML, SMILES) with automatic fallthrough to syntax highlighters when `render` returns `null`.
+
+Inspired by [`inokawa/remark-docx`](https://github.com/inokawa/remark-docx)'s `codeToImagePlugin` primitive.
 
 ---
 
 ## ✨ Why @m2d/code-to-image?
 
-- 
-- 
+- **Any Diagram Language**: Render Graphviz, D2, Vega-Lite, PlantUML, or custom DSLs to PNG/SVG without a dedicated `@m2d/*` package.
+- **Clean Fallthrough**: Return `null` or `undefined` to leave non-matching code blocks for `@m2d/code` or `@m2d/code-shiki`.
+- **Concurrent & Cached**: Built-in concurrency limiting and optional `@m2d/cache` persistence.
 
 ---
 

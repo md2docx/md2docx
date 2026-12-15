@@ -105,7 +105,7 @@ describe("toDocx integration with tablePlugin", () => {
       plugins: [htmlPlugin(), tablePlugin()],
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles tables with column alignments and inline formatting", async () => {
@@ -120,7 +120,7 @@ describe("toDocx integration with tablePlugin", () => {
     const mdast = unified().use(remarkParse).use(remarkGfm).parse(md);
     const docxBlob = await toDocx(mdast, { plugins: [tablePlugin()] });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("supports custom table plugin options (alignments, headers, shading)", async () => {
@@ -150,7 +150,7 @@ describe("toDocx integration with tablePlugin", () => {
       ],
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("rotates wide tables into landscape sections when layout.autoRotate is enabled", async () => {

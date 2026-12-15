@@ -394,11 +394,19 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
               ...cellParaData
             } = cData;
 
+            const effectiveCellBorders =
+              cellBorders ??
+              (rowIndex === node.children.length - 1 && tableBorders?.bottom
+                ? { bottom: tableBorders.bottom }
+                : undefined);
+
             return new TableCell({
               verticalAlign: alignments.defaultVerticalAlign,
               ...cellProps,
               ...(rowIndex === 0 ? firstRowCellProps : {}),
-              ...(cellBorders ? { borders: cellBorders } : {}),
+              ...(effectiveCellBorders
+                ? { borders: effectiveCellBorders }
+                : {}),
               ...(cellShading ? { shading: cellShading } : {}),
               ...(cellMargins ? { margins: cellMargins } : {}),
               children: blockChildrenProcessor(

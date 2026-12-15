@@ -30,7 +30,7 @@ describe.concurrent("toDocx", () => {
     const docxBlob = await toDocx(mdast, {
       plugins: [htmlPlugin(), mermaidPlugin(), imagePlugin()],
     });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should not have any console.log", async ({ expect }) => {

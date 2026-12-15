@@ -229,7 +229,11 @@ export const handleImageErrorFallback = (
     (existingData as { mermaid?: string } | undefined)?.mermaid ||
       (node as SVG).data?.mermaid,
   );
+  const nodeFallbackMode =
+    (existingData as { fallbackMode?: MermaidFallbackMode } | undefined)
+      ?.fallbackMode ?? (node as SVG).data?.fallbackMode;
   const mermaidFallback =
+    nodeFallbackMode ??
     options?.mermaidFallback ??
     (options?.errorMode === "silent" ? "silent" : "code");
   const svgFallback = options?.svgFallback ?? "warn";

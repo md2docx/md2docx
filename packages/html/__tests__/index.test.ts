@@ -183,4 +183,20 @@ describe.concurrent("toDocx", () => {
     await plugin.preprocess?.(ast, {});
     expect(ast.children[0].type).toBe("paragraph");
   });
+
+  it("preserves HTML comments (e.g. <!-- toc -->) without swallowing following nodes", async ({
+    expect,
+  }) => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse("## Contents\n\n<!-- toc -->\n\n# Intro\n\nBody text") as Root;
+    const plugin = htmlPlugin();
+    await plugin.preprocess?.(ast, {});
+    expect(ast.children.map((node) => node.type)).toEqual([
+      "heading",
+      "html",
+      "heading",
+      "paragraph",
+    ]);
+  });
 });

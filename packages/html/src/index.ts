@@ -963,6 +963,12 @@ const preprocess = (
       (node as Literal).value = remaining;
     }
 
+    // Preserve HTML comments (e.g. <!-- toc -->, <!-- pagebreak -->) untouched for core/section directives
+    if (node.type === "html" && /^<!--[\s\S]*-->$/.test(value.trim())) {
+      (htmlNodeStack[0]?.children ?? children).push(node);
+      continue;
+    }
+
     // match only inline non-self-closing html nodes.
     const tag = value?.split?.(" ")[0].replace(/^<|\/?>$/g, "");
     if (

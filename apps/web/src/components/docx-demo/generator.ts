@@ -24,7 +24,7 @@ import { unified } from "unified";
 import { resolveCodePlugin } from "./code-plugin";
 import type { DocxWorkerRequest, DocxWorkerResponse } from "./docx.worker";
 import { buildDocxHeaderFooterSectionProps } from "./header-footer";
-import { countCustomPluginOptions } from "./plugin-options-panel";
+import { countCustomPluginOptions } from "./plugin-options-defaults";
 import type {
   CodeEngine,
   DemoPluginOptions,
@@ -157,6 +157,79 @@ const collectImageBuffers = (
   return Array.from(buffers);
 };
 
+/** Builds normalized Mermaid plugin options. */
+const buildMermaidConfig = (
+  pluginOptions?: DemoPluginOptions,
+  imageEngine?: ImageEngine,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.mermaid
+    ? {
+        align: pluginOptions.mermaid.align,
+        transparent: pluginOptions.mermaid.transparent,
+      }
+    : {}),
+  ...(imageEngine === "wasm"
+    ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
+    : {}),
+  ...cacheModeOverride,
+});
+
+/** Builds normalized Chart.js plugin options. */
+const buildChartJsConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.chartjs
+    ? {
+        align: pluginOptions.chartjs.align,
+        dpi: pluginOptions.chartjs.dpi,
+        denseRotate: pluginOptions.chartjs.denseRotate,
+        denseResize: pluginOptions.chartjs.denseResize,
+        backgroundColor: pluginOptions.chartjs.backgroundColor,
+      }
+    : {}),
+  ...(autoLayout ? { autoLayout } : {}),
+  ...cacheModeOverride,
+});
+
+/** Builds normalized Table plugin options. */
+const buildTableConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+) => ({
+  ...(pluginOptions?.table
+    ? {
+        headerFill: pluginOptions.table.headerFill,
+        striped: pluginOptions.table.striped,
+        ...(pluginOptions.table.striped
+          ? { stripeFill: pluginOptions.table.stripeFill }
+          : {}),
+      }
+    : {}),
+  ...(autoLayout ? { layout: autoLayout } : {}),
+});
+
+/** Builds normalized Image/WASM-Image plugin options. */
+const buildImageConfig = (
+  pluginOptions?: DemoPluginOptions,
+  autoLayout?: DemoAutoLayoutOptions,
+  cacheModeOverride: Record<string, unknown> = {},
+) => ({
+  ...(pluginOptions?.image
+    ? {
+        scale: pluginOptions.image.scale,
+        maxW: pluginOptions.image.maxW,
+        fallbackImageType: pluginOptions.image.fallbackImageType,
+        quality: pluginOptions.image.quality,
+        errorMode: pluginOptions.image.errorMode,
+      }
+    : {}),
+  ...(autoLayout ? { layout: autoLayout } : {}),
+  ...cacheModeOverride,
+});
+
 /**
  * Collects active client-side plugins for mdast2docx AST compilation.
  */
@@ -194,71 +267,44 @@ export const getActiveClientPlugins = async (
     );
   }
   if (enabledPlugins?.mermaid !== false) {
-    const mOpts = options?.pluginOptions?.mermaid;
     list.push(
-      mermaidPlugin({
-        ...(mOpts
-          ? { align: mOpts.align, transparent: mOpts.transparent }
-          : {}),
-        ...(options?.imageEngine === "wasm"
-          ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
-          : {}),
-        ...cacheModeOverride,
-      }),
+      mermaidPlugin(
+        buildMermaidConfig(
+          options?.pluginOptions,
+          options?.imageEngine,
+          cacheModeOverride,
+        ),
+      ),
     );
   }
   if (enabledPlugins?.chartjs !== false) {
-    const cOpts = options?.pluginOptions?.chartjs;
     list.push(
-      chartjsPlugin({
-        ...(cOpts
-          ? {
-              align: cOpts.align,
-              dpi: cOpts.dpi,
-              denseRotate: cOpts.denseRotate,
-              denseResize: cOpts.denseResize,
-              backgroundColor: cOpts.backgroundColor,
-            }
-          : {}),
-        ...(options?.autoLayout ? { autoLayout: options.autoLayout } : {}),
-        ...cacheModeOverride,
-      }),
+      chartjsPlugin(
+        buildChartJsConfig(
+          options?.pluginOptions,
+          options?.autoLayout,
+          cacheModeOverride,
+        ),
+      ),
     );
   }
   if (enabledPlugins?.html !== false) list.push(htmlPlugin());
   if (enabledPlugins?.list !== false) list.push(listPlugin());
   if (enabledPlugins?.math !== false) list.push(mathPlugin());
   if (enabledPlugins?.table !== false) {
-    const tOpts = options?.pluginOptions?.table;
     list.push(
-      tablePlugin({
-        ...(tOpts
-          ? {
-              headerFill: tOpts.headerFill,
-              striped: tOpts.striped,
-              ...(tOpts.striped ? { stripeFill: tOpts.stripeFill } : {}),
-            }
-          : {}),
-        ...(options?.autoLayout ? { layout: options.autoLayout } : {}),
-      }),
+      tablePlugin(
+        buildTableConfig(options?.pluginOptions, options?.autoLayout),
+      ),
     );
   }
   if (enabledPlugins?.emoji !== false) list.push(emojiPlugin());
   if (enabledPlugins?.image !== false) {
-    const iOpts = options?.pluginOptions?.image;
-    const imgConfig = {
-      ...(iOpts
-        ? {
-            scale: iOpts.scale,
-            maxW: iOpts.maxW,
-            fallbackImageType: iOpts.fallbackImageType,
-            quality: iOpts.quality,
-            errorMode: iOpts.errorMode,
-          }
-        : {}),
-      ...(options?.autoLayout ? { layout: options.autoLayout } : {}),
-      ...cacheModeOverride,
-    };
+    const imgConfig = buildImageConfig(
+      options?.pluginOptions,
+      options?.autoLayout,
+      cacheModeOverride,
+    );
     if (options?.imageEngine === "wasm") {
       list.push(wasmImagePlugin(imgConfig));
     } else {
@@ -474,88 +520,45 @@ export const generateDocxBlob = async ({
       if (enabledPlugins?.mermaid === false) {
         pluginProps.mermaid = false;
       } else {
-        pluginProps.mermaid = {
-          ...(pluginOptions?.mermaid
-            ? {
-                align: pluginOptions.mermaid.align,
-                transparent: pluginOptions.mermaid.transparent,
-              }
-            : {}),
-          ...(imageEngine === "wasm"
-            ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
-            : {}),
-          ...cacheModeOverride,
-        };
+        pluginProps.mermaid = buildMermaidConfig(
+          pluginOptions,
+          imageEngine,
+          cacheModeOverride,
+        );
       }
       if (enabledPlugins?.chartjs === false) {
         pluginProps.chartjs = false;
       } else {
-        pluginProps.chartjs = {
-          ...(pluginOptions?.chartjs
-            ? {
-                align: pluginOptions.chartjs.align,
-                dpi: pluginOptions.chartjs.dpi,
-                denseRotate: pluginOptions.chartjs.denseRotate,
-                denseResize: pluginOptions.chartjs.denseResize,
-                backgroundColor: pluginOptions.chartjs.backgroundColor,
-              }
-            : {}),
-          ...(autoLayout ? { autoLayout } : {}),
-          ...cacheModeOverride,
-        };
+        pluginProps.chartjs = buildChartJsConfig(
+          pluginOptions,
+          autoLayout,
+          cacheModeOverride,
+        );
       }
+      const imgConfig = buildImageConfig(
+        pluginOptions,
+        autoLayout,
+        cacheModeOverride,
+      );
       if (enabledPlugins?.image === false) {
         pluginProps.image = false;
       } else if (imageEngine === "wasm") {
         pluginProps.image = false;
         pluginProps.plugins = [
           ...(pluginProps.plugins ?? []),
-          wasmImagePlugin({
-            ...(pluginOptions?.image
-              ? {
-                  scale: pluginOptions.image.scale,
-                  maxW: pluginOptions.image.maxW,
-                  fallbackImageType: pluginOptions.image.fallbackImageType,
-                  quality: pluginOptions.image.quality,
-                  errorMode: pluginOptions.image.errorMode,
-                }
-              : {}),
-            ...(autoLayout ? { layout: autoLayout } : {}),
-            ...cacheModeOverride,
-          }),
+          wasmImagePlugin(imgConfig),
         ];
       } else {
         pluginProps.image = {
           useWorker: imageEngine !== "main",
-          ...(pluginOptions?.image
-            ? {
-                scale: pluginOptions.image.scale,
-                maxW: pluginOptions.image.maxW,
-                fallbackImageType: pluginOptions.image.fallbackImageType,
-                quality: pluginOptions.image.quality,
-                errorMode: pluginOptions.image.errorMode,
-              }
-            : {}),
-          ...(autoLayout ? { layout: autoLayout } : {}),
-          ...cacheModeOverride,
+          ...imgConfig,
         };
       }
       if (enabledPlugins?.html === false) pluginProps.html = false;
       if (enabledPlugins?.table === false) {
         pluginProps.table = false;
       } else if (pluginOptions?.table || autoLayout) {
-        pluginProps.table = {
-          ...(pluginOptions?.table
-            ? {
-                headerFill: pluginOptions.table.headerFill,
-                striped: pluginOptions.table.striped,
-                ...(pluginOptions.table.striped
-                  ? { stripeFill: pluginOptions.table.stripeFill }
-                  : {}),
-              }
-            : {}),
-          ...(autoLayout ? { layout: autoLayout } : {}),
-        };
+        pluginProps.table = buildTableConfig(pluginOptions, autoLayout);
       }
       if (enabledPlugins?.list === false) pluginProps.list = false;
       if (enabledPlugins?.math === false) pluginProps.math = false;

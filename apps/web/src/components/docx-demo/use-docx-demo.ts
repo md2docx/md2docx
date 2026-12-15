@@ -13,7 +13,7 @@ import {
   DEFAULT_DOCX_HEADER_AST_JSON,
   DEFAULT_DOCX_HEADER_MD,
 } from "./header-footer";
-import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-panel";
+import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-defaults";
 import type {
   CodeEngine,
   DemoPluginOptions,
@@ -41,6 +41,29 @@ export interface GitHubAuthState {
 
 const getApiBase = (): string =>
   (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
+/** Resolves effective auto-layout config from demo options and active preset. */
+const resolveDemoAutoLayout = (
+  pluginOptions: DemoPluginOptions,
+  selectedPreset: PresetId,
+) => {
+  if (pluginOptions.autoLayout.preset === "off") return false as const;
+  if (pluginOptions.autoLayout.preset !== "auto") {
+    return {
+      preset: pluginOptions.autoLayout.preset,
+      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+    };
+  }
+  if (selectedPreset === "auto-layout" || selectedPreset === "full") {
+    return {
+      preset: "fit" as const,
+      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
+      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+    };
+  }
+  return undefined;
+};
 
 export const useDocxDemo = () => {
   const [selectedPreset, setSelectedPreset] = useState<PresetId>("all");
@@ -265,22 +288,7 @@ export const useDocxDemo = () => {
       setLiveBlobError(null);
       const start = performance.now();
       try {
-        const autoLayout =
-          pluginOptions.autoLayout.preset === "off"
-            ? false
-            : pluginOptions.autoLayout.preset !== "auto"
-              ? {
-                  preset: pluginOptions.autoLayout.preset,
-                  keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-                  mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
-                }
-              : selectedPreset === "auto-layout" || selectedPreset === "full"
-                ? {
-                    preset: "fit" as const,
-                    keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-                    mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
-                  }
-                : undefined;
+        const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
         const blob = await generateDocxBlob({
           markdown,
           target: selectedTarget,
@@ -357,22 +365,7 @@ export const useDocxDemo = () => {
         creator: `${selectedTarget} Browser Engine`,
       };
 
-      const autoLayout =
-        pluginOptions.autoLayout.preset === "off"
-          ? false
-          : pluginOptions.autoLayout.preset !== "auto"
-            ? {
-                preset: pluginOptions.autoLayout.preset,
-                keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-                mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
-              }
-            : selectedPreset === "auto-layout" || selectedPreset === "full"
-              ? {
-                  preset: "fit" as const,
-                  keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-                  mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
-                }
-              : undefined;
+      const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
       const docxBlob = await generateDocxBlob({
         markdown,
         target: selectedTarget,

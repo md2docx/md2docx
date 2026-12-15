@@ -9,7 +9,95 @@ import {
   createConcurrencyLimiter,
 } from "@m2d/core/utils";
 import { parseCodeFenceMeta, visitAst } from "@m2d/mdast";
-import { render as renderPele } from "pele";
+import {
+  type RenderOptions as PeleRenderOptions,
+  render as renderPele,
+} from "pele";
+
+export type { PeleRenderOptions };
+
+/** Token overrides mapped to `pele` `--pele-*` CSS custom properties. */
+export interface PeleThemeColors {
+  bg?: string;
+  fg?: string;
+  muted?: string;
+  line?: string;
+  surface?: string;
+  surfaceAlt?: string;
+  border?: string;
+  accent?: string;
+  radius?: string;
+  font?: string;
+  fontMono?: string;
+}
+
+/** Built-in `pele` diagram theme presets. */
+export const PELE_THEMES = {
+  default: {},
+  light: {
+    bg: "#ffffff",
+    fg: "#1f2328",
+    muted: "#59636e",
+    line: "#1f2328",
+    surface: "#f6f8fa",
+    surfaceAlt: "#eaeef2",
+    border: "#d0d7de",
+    accent: "#0969da",
+  },
+  dark: {
+    bg: "#0d1117",
+    fg: "#e6edf3",
+    muted: "#8b949e",
+    line: "#c9d1d9",
+    surface: "#161b22",
+    surfaceAlt: "#21262d",
+    border: "#30363d",
+    accent: "#58a6ff",
+  },
+  forest: {
+    bg: "#f4faf5",
+    fg: "#1b3b24",
+    muted: "#4d7057",
+    line: "#2f6b3f",
+    surface: "#e4f2e7",
+    surfaceAlt: "#cde6d2",
+    border: "#7db88b",
+    accent: "#16a34a",
+  },
+  neutral: {
+    bg: "#ffffff",
+    fg: "#262626",
+    muted: "#737373",
+    line: "#404040",
+    surface: "#f5f5f5",
+    surfaceAlt: "#e5e5e5",
+    border: "#a3a3a3",
+    accent: "#525252",
+  },
+  ocean: {
+    bg: "#f0f9ff",
+    fg: "#0c4a6e",
+    muted: "#0369a1",
+    line: "#0284c7",
+    surface: "#e0f2fe",
+    surfaceAlt: "#bae6fd",
+    border: "#38bdf8",
+    accent: "#0284c7",
+  },
+  dracula: {
+    bg: "#282a36",
+    fg: "#f8f8f2",
+    muted: "#6272a4",
+    line: "#bd93f9",
+    surface: "#44475a",
+    surfaceAlt: "#343746",
+    border: "#6272a4",
+    accent: "#ff79c6",
+  },
+} as const satisfies Record<string, PeleThemeColors>;
+
+export type PeleThemeName = keyof typeof PELE_THEMES;
+export type PeleTheme = PeleThemeName | PeleThemeColors;
 
 export interface PeleRenderResult {
   svg: string;
@@ -76,6 +164,22 @@ export interface IMermaidPelePluginOptions {
    * Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image`.
    */
   layout?: AutoLayoutConfig<SVG>;
+
+  /**
+   * Built-in theme preset (`"default" | "light" | "dark" | "forest" | "neutral" | "ocean" | "dracula"`)
+   * or custom `PeleThemeColors` object mapped to `--pele-*` CSS variables.
+   */
+  theme?: PeleTheme;
+
+  /**
+   * Additional CSS custom property overrides (e.g. `{ "--pele-accent": "#2563eb" }`).
+   */
+  themeVariables?: Record<string, string>;
+
+  /**
+   * Additional render options forwarded to `pele.render()` (e.g. `fontFamily`, `fontSize`, `padding`).
+   */
+  renderOptions?: PeleRenderOptions;
 }
 
 const NAMESPACE = "mmd-pele";
@@ -130,13 +234,59 @@ export const defaultMermaidFixer = (value: string, _error?: Error): string =>
     )
     .replace(/\|([^"\r\n|]+?)\|/g, (_match, text) => `|${quoteLabel(text)}|`);
 
+const THEME_KEY_TO_CSS_VAR: Record<keyof PeleThemeColors, string> = {
+  bg: "--pele-bg",
+  fg: "--pele-fg",
+  muted: "--pele-muted",
+  line: "--pele-line",
+  surface: "--pele-surface",
+  surfaceAlt: "--pele-surface-alt",
+  border: "--pele-border",
+  accent: "--pele-accent",
+  radius: "--pele-radius",
+  font: "--pele-font",
+  fontMono: "--pele-font-mono",
+};
+
+/** Resolves a theme preset or object plus custom variables into `--pele-*` CSS custom properties. */
+export const resolvePeleThemeVariables = (
+  theme?: PeleTheme | string,
+  themeVariables?: Record<string, string>,
+): Record<string, string> => {
+  const resolved: Record<string, string> = {};
+  const colors: PeleThemeColors | undefined =
+    typeof theme === "string" ? PELE_THEMES[theme as PeleThemeName] : theme;
+
+  if (colors) {
+    for (const [key, cssVar] of Object.entries(THEME_KEY_TO_CSS_VAR)) {
+      const value = colors[key as keyof PeleThemeColors];
+      if (value) resolved[cssVar] = value;
+    }
+  }
+
+  if (themeVariables) {
+    for (const [key, value] of Object.entries(themeVariables)) {
+      const cssVar = key.startsWith("--") ? key : `--pele-${key}`;
+      resolved[cssVar] = value;
+    }
+  }
+
+  return resolved;
+};
+
 /**
  * Resolves CSS custom properties (`var(--name, fallback)`) inside SVG tag attributes
  * for `pele` output so `sharp`, `OffscreenCanvas`, and Word render colors accurately.
  * Technique adapted from `inokawa/remark-docx`.
  */
-export const resolvePeleCssVariables = (svg: string): string => {
-  const properties = new Map<string, string>();
+export const resolvePeleCssVariables = (
+  svg: string,
+  cssVariables?: Record<string, string>,
+): string => {
+  const properties = new Map<string, string>(
+    cssVariables ? Object.entries(cssVariables) : [],
+  );
+  /** Substitutes `var(--name, fallback)` expressions using collected CSS custom properties. */
   const substitute = (text: string): string =>
     text.replace(
       /var\((--[\w-]+)(?:,([^()]*))?\)/g,
@@ -156,23 +306,34 @@ export const resolvePeleCssVariables = (svg: string): string => {
   return svg.replace(/<[^<>]*>/g, substitute);
 };
 
-const renderWithPele = (code: string): PeleRenderResult => {
-  const rawSvg = renderPele(code).svg;
+/** Renders Mermaid source with `pele` and resolves theme/CSS variables. */
+const renderWithPele = (
+  code: string,
+  options?: IMermaidPelePluginOptions,
+  themeOverride?: string,
+): PeleRenderResult => {
+  const rawSvg = renderPele(code, options?.renderOptions).svg;
   if (!rawSvg || /viewBox="0\s+0\s+0\s+0"/.test(rawSvg)) {
     throw new Error("Empty diagram rendered by pele");
   }
+  const cssVariables = resolvePeleThemeVariables(
+    themeOverride ?? options?.theme,
+    options?.themeVariables,
+  );
   return {
-    svg: resolvePeleCssVariables(rawSvg),
+    svg: resolvePeleCssVariables(rawSvg, cssVariables),
     diagramType: "mermaid",
   };
 };
 
+/** Renders a Mermaid diagram via `pele` with optional custom/auto-fix syntax recovery. */
 const renderPeleDiagram = async (
   value: string,
   options?: IMermaidPelePluginOptions,
+  themeOverride?: string,
 ): Promise<PeleRenderResult | undefined> => {
   try {
-    return renderWithPele(value);
+    return renderWithPele(value, options, themeOverride);
   } catch (error) {
     if (options?.debug) {
       console.warn(
@@ -183,7 +344,11 @@ const renderPeleDiagram = async (
 
     if (options?.fixMermaid) {
       try {
-        return renderWithPele(options.fixMermaid(value, error as Error));
+        return renderWithPele(
+          options.fixMermaid(value, error as Error),
+          options,
+          themeOverride,
+        );
       } catch (fixErr) {
         if (options.debug) {
           console.warn(
@@ -198,7 +363,7 @@ const renderPeleDiagram = async (
       try {
         const autoFixed = defaultMermaidFixer(value, error as Error);
         if (autoFixed !== value) {
-          return renderWithPele(autoFixed);
+          return renderWithPele(autoFixed, options, themeOverride);
         }
       } catch (autoErr) {
         if (options?.debug) {
@@ -234,7 +399,8 @@ export const mermaidPelePlugin: (
   let cleanupDone = false;
 
   const cachedRenderer = createPersistentCache(
-    (value: string) => renderPeleDiagram(value, options),
+    (value: string, themeOverride?: string) =>
+      renderPeleDiagram(value, options, themeOverride),
     NAMESPACE,
     {
       ...cacheConfig,
@@ -243,6 +409,7 @@ export const mermaidPelePlugin: (
   );
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
 
+  /** Converts Mermaid/mindmap code blocks in the AST to resolved SVG nodes. */
   const preprocess = (root: Root) => {
     visitAst(
       root as unknown as { type: string; children?: unknown[] },
@@ -264,10 +431,10 @@ export const mermaidPelePlugin: (
           }
 
           const meta = parseCodeFenceMeta(node.meta);
-          const { align: metaAlign, theme: _metaTheme, ...metaData } = meta;
+          const { align: metaAlign, theme: metaTheme, ...metaData } = meta;
           const svgNode: SVG = {
             type: "svg",
-            value: limit(() => cachedRenderer(value)),
+            value: limit(() => cachedRenderer(value, metaTheme)),
             data: {
               ...node.data,
               ...(options?.maxWidth !== undefined

@@ -89,4 +89,21 @@ describe("@m2d/mermaid-pele", () => {
       layout: "rotate",
     });
   });
+
+  test("applies theme presets, themeVariables, and per-block theme overrides", async () => {
+    const md = "```mermaid theme=dracula\ngraph LR\n  A --> B\n```";
+    const tree = processor.parse(md) as unknown as Root;
+    const plugin = mermaidPelePlugin({
+      theme: "light",
+      themeVariables: { "--pele-accent": "#ff0055" },
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+    await plugin.preprocess?.(tree, {});
+
+    const para = (tree.children as any)[0];
+    const rendered = await para.children[0].value;
+    expect(rendered.svg).toContain("#282a36"); // dracula bg
+    expect(rendered.svg).toContain("#ff0055"); // custom themeVariables override
+  });
 });

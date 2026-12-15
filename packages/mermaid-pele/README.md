@@ -56,6 +56,9 @@ $ yarn add @m2d/mermaid-pele
 import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 
 mermaidPelePlugin({
+  theme: "ocean", // "default" | "light" | "dark" | "forest" | "neutral" | "ocean" | "dracula" | PeleThemeColors
+  themeVariables: { "--pele-accent": "#0284c7" },
+  renderOptions: { fontFamily: "Inter, sans-serif", fontSize: 15 },
   align: "center",
   maxWidth: 640,
   maxHeight: 480,
@@ -66,7 +69,7 @@ mermaidPelePlugin({
 });
 ```
 
-Per-block fence metadata overrides are supported on ```` ```mermaid ```` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `fallbackMode=`, `unbreakable`, or JSON).
+Per-block fence metadata overrides are supported on ```` ```mermaid ```` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `theme=`, `fallbackMode=`, `unbreakable`, or JSON).
 
 ## License
 

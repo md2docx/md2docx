@@ -1,13 +1,10 @@
 import { type CacheConfigType, createPersistentCache } from "@m2d/cache";
-import type {
-  IPlugin,
-  Parent,
-  PhrasingContent,
-  Root,
-  RootContent,
-  SVG,
-} from "@m2d/core";
-import { createConcurrencyLimiter } from "@m2d/core/utils";
+import type { IPlugin, Root, SVG } from "@m2d/core";
+import {
+  type AutoLayoutConfig,
+  createConcurrencyLimiter,
+} from "@m2d/core/utils";
+import { parseCodeFenceMeta, visitAst } from "@m2d/mdast";
 import {
   type RenderOptions,
   renderMermaidSVGAsync,
@@ -64,6 +61,32 @@ export interface IMermaidNodePluginOptions {
    * @default false
    */
   debug?: boolean;
+
+  /**
+   * Horizontal alignment of the rendered diagram paragraph.
+   * @default "center"
+   */
+  align?: "center" | "left" | "right";
+
+  /**
+   * Maximum rendered width (in pixels) forwarded to `@m2d/image-node`.
+   */
+  maxWidth?: number;
+
+  /**
+   * Maximum rendered height (in pixels) forwarded to `@m2d/image-node`.
+   */
+  maxHeight?: number;
+
+  /**
+   * Fallback mode on render failure (`"code" | "warn" | "silent"`), forwarded via `svgNode.data`.
+   */
+  fallbackMode?: "code" | "warn" | "silent";
+
+  /**
+   * Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image-node`.
+   */
+  layout?: AutoLayoutConfig<SVG>;
 }
 
 /** Cache namespace for Node.js Mermaid rendering */
@@ -411,29 +434,54 @@ const renderDiagram = async (
  * Recursively walks AST to replace mermaid code blocks with SVG nodes.
  */
 const walkAndTransform = (
-  node: Root | RootContent | PhrasingContent,
-  renderFn: (code: string) => Promise<RenderResultLike | undefined>,
+  root: Root,
+  renderFn: (
+    code: string,
+    themeOverride?: string,
+  ) => Promise<RenderResultLike | undefined>,
+  options?: IMermaidNodePluginOptions,
 ): void => {
-  (node as Parent).children?.forEach((child) => {
-    walkAndTransform(child, renderFn);
-  });
-
-  if (node.type === "code" && /(mindmap|mermaid|mmd)/.test(node.lang ?? "")) {
-    const code = node.value.trim();
-    const svgNode: SVG = {
-      type: "svg",
-      value: renderFn(code),
-      data: {
-        ...node.data,
-        mermaid: code,
-      },
-    };
-    Object.assign(node, {
-      type: "paragraph",
-      children: [svgNode],
-      data: { alignment: "center" },
-    });
-  }
+  visitAst(
+    root as unknown as { type: string; children?: unknown[] },
+    (rawNode: { type: string; children?: unknown[] }) => {
+      const node = rawNode as unknown as Root["children"][number];
+      if (
+        node.type === "code" &&
+        /(mindmap|mermaid|mmd)/.test(node.lang ?? "")
+      ) {
+        const code = node.value.trim();
+        const meta = parseCodeFenceMeta(node.meta);
+        const { align: metaAlign, theme: metaTheme, ...metaData } = meta;
+        const svgNode: SVG = {
+          type: "svg",
+          value: renderFn(code, metaTheme),
+          data: {
+            ...node.data,
+            ...(options?.maxWidth !== undefined
+              ? { maxWidth: options.maxWidth }
+              : {}),
+            ...(options?.maxHeight !== undefined
+              ? { maxHeight: options.maxHeight }
+              : {}),
+            ...(options?.fallbackMode
+              ? { fallbackMode: options.fallbackMode }
+              : {}),
+            ...(options?.layout !== undefined
+              ? { layout: options.layout }
+              : {}),
+            ...metaData,
+            mermaid: code,
+          },
+        };
+        Object.assign(node, {
+          type: "paragraph",
+          children: [svgNode],
+          data: { alignment: metaAlign ?? options?.align ?? "center" },
+        });
+        return false;
+      }
+    },
+  );
 };
 
 /**
@@ -450,7 +498,13 @@ export const mermaidNodePlugin: (
   } as CacheConfigType<RenderResultLike | undefined>;
 
   const cachedRenderer = createPersistentCache(
-    (code: string) => renderDiagram(code, options),
+    (code: string, themeOverride?: string) =>
+      renderDiagram(
+        code,
+        themeOverride
+          ? { ...options, theme: themeOverride as MermaidTheme }
+          : options,
+      ),
     NAMESPACE,
     {
       ...cacheConfig,
@@ -458,11 +512,12 @@ export const mermaidNodePlugin: (
     },
   );
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
-  const limitedRenderer = (code: string) => limit(() => cachedRenderer(code));
+  const limitedRenderer = (code: string, themeOverride?: string) =>
+    limit(() => cachedRenderer(code, themeOverride));
 
   return {
     preprocess: async (root: Root) => {
-      walkAndTransform(root, limitedRenderer);
+      walkAndTransform(root, limitedRenderer, options);
     },
   };
 };

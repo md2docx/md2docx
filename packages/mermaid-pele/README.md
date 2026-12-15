@@ -50,6 +50,23 @@ $ npm install @m2d/mermaid-pele
 $ yarn add @m2d/mermaid-pele
 ```
 
+## 🚀 Quick Start & Options
+
+```typescript
+import { mermaidPelePlugin } from "@m2d/mermaid-pele";
+
+mermaidPelePlugin({
+  align: "center",
+  maxWidth: 640,
+  maxHeight: 480,
+  fallbackMode: "code", // "code" | "warn" | "silent"
+  layout: "fit",
+  autoFix: true,
+  concurrency: 4,
+});
+```
+
+Per-block fence metadata overrides are supported on ```` ```mermaid ```` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `fallbackMode=`, `unbreakable`, or JSON).
 
 ## License
 

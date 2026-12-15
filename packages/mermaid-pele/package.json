@@ -44,6 +44,7 @@
   "dependencies": {
     "@m2d/cache": "workspace:*",
     "@m2d/core": "workspace:*",
+    "@m2d/mdast": "workspace:*",
     "pele": "^1.13.0"
   },
   "peerDependencies": {

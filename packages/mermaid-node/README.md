@@ -112,8 +112,25 @@ export interface IMermaidNodePluginOptions {
 
   /** Enable verbose recovery/debug warnings during rendering (default: false) */
   debug?: boolean;
+
+  /** Horizontal alignment of the rendered diagram paragraph (default: "center") */
+  align?: "center" | "left" | "right";
+
+  /** Maximum diagram width (pixels) forwarded to `@m2d/image-node` */
+  maxWidth?: number;
+
+  /** Maximum diagram height (pixels) forwarded to `@m2d/image-node` */
+  maxHeight?: number;
+
+  /** Fallback behavior when rendering fails (`"code" | "warn" | "silent"`) */
+  fallbackMode?: "code" | "warn" | "silent";
+
+  /** Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image-node` */
+  layout?: AutoLayoutConfig;
 }
 ```
+
+Per-block fence metadata overrides are also supported on ```` ```mermaid ```` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `theme=`, `fallbackMode=`, `unbreakable`, or JSON).
 
 ---
 

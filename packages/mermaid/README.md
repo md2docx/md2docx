@@ -109,6 +109,18 @@ export interface IMermaidPluginOptions {
 
   /** Horizontal alignment of the rendered diagram paragraph (default: "center") */
   align?: "center" | "left" | "right";
+
+  /** Maximum diagram width (pixels) forwarded to `@m2d/image` */
+  maxWidth?: number;
+
+  /** Maximum diagram height (pixels) forwarded to `@m2d/image` */
+  maxHeight?: number;
+
+  /** Fallback behavior when rendering fails (`"code" | "warn" | "silent"`) */
+  fallbackMode?: "code" | "warn" | "silent";
+
+  /** Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image` */
+  layout?: AutoLayoutConfig;
 }
 ```
 
@@ -137,7 +149,7 @@ sequenceDiagram
 ```
 ````
 
-- **Supported formats**: `width=500`, `w=500 h=300`, `width=5.5in`, or JSON (`{"width": 600, "height": 320}` / `{"width": "6in"}`).
+- **Supported formats**: `width=500`, `w=500 h=300`, `width=5.5in`, `align=right`, `maxWidth=640`, `maxHeight=480`, `layout=rotate`, `fallbackMode=warn`, `unbreakable`, or JSON (`{"width": 600, "height": 320, "layout": "fit"}`).
 - **Units**: Unitless numbers or `px` are treated as pixels; `in` is converted to pixels at 96 DPI. Providing only one dimension preserves the diagram's natural aspect ratio.
 
 ---

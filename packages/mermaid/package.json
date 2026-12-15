@@ -43,7 +43,8 @@
   },
   "dependencies": {
     "@m2d/cache": "workspace:*",
-    "@m2d/core": "workspace:*"
+    "@m2d/core": "workspace:*",
+    "@m2d/mdast": "workspace:*"
   },
   "peerDependencies": {
     "docx": "^9.15.3",

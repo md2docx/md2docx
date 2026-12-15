@@ -3,15 +3,12 @@ import {
   createPersistentCache,
   simpleCleanup,
 } from "@m2d/cache";
-import type {
-  IPlugin,
-  Parent,
-  PhrasingContent,
-  Root,
-  RootContent,
-  SVG,
-} from "@m2d/core";
-import { createConcurrencyLimiter } from "@m2d/core/utils";
+import type { IPlugin, Root, SVG } from "@m2d/core";
+import {
+  type AutoLayoutConfig,
+  createConcurrencyLimiter,
+} from "@m2d/core/utils";
+import { parseCodeFenceMeta, visitAst } from "@m2d/mdast";
 import { render as renderPele } from "pele";
 
 export interface PeleRenderResult {
@@ -59,6 +56,26 @@ export interface IMermaidPelePluginOptions {
    * @default "center"
    */
   align?: "center" | "left" | "right";
+
+  /**
+   * Maximum rendered width (in pixels) forwarded to `@m2d/image` / `@m2d/image-node`.
+   */
+  maxWidth?: number;
+
+  /**
+   * Maximum rendered height (in pixels) forwarded to `@m2d/image` / `@m2d/image-node`.
+   */
+  maxHeight?: number;
+
+  /**
+   * Fallback mode on render failure (`"code" | "warn" | "silent"`), forwarded via `svgNode.data`.
+   */
+  fallbackMode?: "code" | "warn" | "silent";
+
+  /**
+   * Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image`.
+   */
+  layout?: AutoLayoutConfig<SVG>;
 }
 
 const NAMESPACE = "mmd-pele";
@@ -137,42 +154,6 @@ export const resolvePeleCssVariables = (svg: string): string => {
   }
 
   return svg.replace(/<[^<>]*>/g, substitute);
-};
-
-const parseMermaidMetaDimensions = (
-  meta?: string | null,
-): { width?: number; height?: number } => {
-  if (!meta) return {};
-  const trimmed = meta.trim();
-  if (!trimmed) return {};
-  const parseVal = (v: unknown): number | undefined => {
-    if (typeof v === "number" && Number.isFinite(v) && v > 0) return v;
-    if (typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v.trim())) {
-      return Number(v.trim());
-    }
-    return undefined;
-  };
-  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-    try {
-      const parsed = JSON.parse(trimmed) as Record<string, unknown>;
-      const width = parseVal(parsed.width ?? parsed.w);
-      const height = parseVal(parsed.height ?? parsed.h);
-      return {
-        ...(width !== undefined ? { width } : {}),
-        ...(height !== undefined ? { height } : {}),
-      };
-    } catch {
-      // Fall through to key=value parsing
-    }
-  }
-  const widthMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(trimmed);
-  const heightMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(trimmed);
-  const width = widthMatch ? parseVal(widthMatch[1]) : undefined;
-  const height = heightMatch ? parseVal(heightMatch[1]) : undefined;
-  return {
-    ...(width !== undefined ? { width } : {}),
-    ...(height !== undefined ? { height } : {}),
-  };
 };
 
 const renderWithPele = (code: string): PeleRenderResult => {
@@ -262,34 +243,59 @@ export const mermaidPelePlugin: (
   );
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
 
-  const preprocess = (node: Root | RootContent | PhrasingContent) => {
-    (node as Parent).children?.forEach(preprocess);
+  const preprocess = (root: Root) => {
+    visitAst(
+      root as unknown as { type: string; children?: unknown[] },
+      (rawNode: { type: string; children?: unknown[] }) => {
+        const node = rawNode as unknown as Root["children"][number];
+        if (
+          node.type === "code" &&
+          /(mindmap|mermaid|mmd)/.test(node.lang ?? "")
+        ) {
+          let value = node.value;
+          if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
+            value = `mindmap\n${value}`;
+          }
+          if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
+            value = value
+              .split("\n")
+              .map((line) => line.trim())
+              .join("\n");
+          }
 
-    if (node.type === "code" && /(mindmap|mermaid|mmd)/.test(node.lang ?? "")) {
-      let value = node.value;
-      if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
-        value = `mindmap\n${value}`;
-      }
-      if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
-        value = value
-          .split("\n")
-          .map((line) => line.trim())
-          .join("\n");
-      }
+          const meta = parseCodeFenceMeta(node.meta);
+          const { align: metaAlign, theme: _metaTheme, ...metaData } = meta;
+          const svgNode: SVG = {
+            type: "svg",
+            value: limit(() => cachedRenderer(value)),
+            data: {
+              ...node.data,
+              ...(options?.maxWidth !== undefined
+                ? { maxWidth: options.maxWidth }
+                : {}),
+              ...(options?.maxHeight !== undefined
+                ? { maxHeight: options.maxHeight }
+                : {}),
+              ...(options?.fallbackMode
+                ? { fallbackMode: options.fallbackMode }
+                : {}),
+              ...(options?.layout !== undefined
+                ? { layout: options.layout }
+                : {}),
+              ...metaData,
+              mermaid: value,
+            },
+          };
 
-      const metaDims = parseMermaidMetaDimensions(node.meta);
-      const svgNode: SVG = {
-        type: "svg",
-        value: limit(() => cachedRenderer(value)),
-        data: { ...node.data, ...metaDims, mermaid: value },
-      };
-
-      Object.assign(node, {
-        type: "paragraph",
-        children: [svgNode],
-        data: { alignment: options?.align ?? "center" },
-      });
-    }
+          Object.assign(node, {
+            type: "paragraph",
+            children: [svgNode],
+            data: { alignment: metaAlign ?? options?.align ?? "center" },
+          });
+          return false;
+        }
+      },
+    );
   };
 
   return {

@@ -65,4 +65,28 @@ describe("@m2d/mermaid-pele", () => {
     // Text nodes outside tags remain untouched
     expect(resolved).toContain("<text>var(--_bg)</text>");
   });
+
+  test("forwards plugin options and per-block fence meta overrides via svgNode.data", async () => {
+    const md =
+      "```mermaid align=right maxWidth=640 maxHeight=480 layout=rotate fallbackMode=warn unbreakable\ngraph LR\n  A --> B\n```";
+    const tree = processor.parse(md) as unknown as Root;
+    const plugin = mermaidPelePlugin({
+      maxWidth: 800,
+      fallbackMode: "silent",
+      layout: "fit",
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+    await plugin.preprocess?.(tree, {});
+
+    const para = (tree.children as any)[0];
+    expect(para.data.alignment).toBe("right");
+    expect(para.children[0].data).toMatchObject({
+      maxWidth: 640,
+      maxHeight: 480,
+      fallbackMode: "warn",
+      unbreakable: true,
+      layout: "rotate",
+    });
+  });
 });

@@ -846,7 +846,7 @@ def calculate(value: int) -> bool:
 
     test("applies autoScaleFont and autoRotate via preprocess", async () => {
       const plugin = codePlugin();
-      const longLine = "const x = " + '"a"'.repeat(80) + ";";
+      const longLine = `const x = ${'"a"'.repeat(80)};`;
       const tree: Root = {
         type: "root",
         children: [
@@ -879,6 +879,29 @@ def calculate(value: int) -> bool:
         () => [],
       );
       expect(out?.[0]).toBeInstanceOf(Table);
+    });
+
+    test("handles tabSize: 0 and global autoLayout scaling pass without autoRotate meta", async () => {
+      const plugin = codePlugin({ tabSize: 0, lineNumbers: false });
+      const longLine = `\tconst x = ${'"a"'.repeat(80)};`;
+      const tree: Root = {
+        type: "root",
+        children: [
+          {
+            type: "code",
+            lang: "ts",
+            value: longLine,
+          },
+        ],
+      };
+
+      await plugin.preprocess?.(
+        tree,
+        {},
+        {},
+        { autoScaleFont: { minScale: 0.7 } },
+      );
+      expect(tree.children[0]?.type).toBe("code");
     });
   });
 });

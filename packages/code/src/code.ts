@@ -176,6 +176,7 @@ const resolveNodeStyling = (
   return { theme, fontFamily, fontSize };
 };
 
+/** Parses fence meta and node data for per-block layout, gutter, and breakability options. */
 const resolveCodeBlockOptions = (
   node: unknown,
   defaults: typeof defaultCodeOptions,
@@ -224,6 +225,7 @@ const resolveCodeBlockOptions = (
   return { lineNumbers, gutterStart, blockType, autoRotate, unbreakable };
 };
 
+/** Estimates code block width in twips for auto-layout scaling and rotation. */
 const measureCodeWidthTwips = (
   node: Code,
   fontSize: number,
@@ -258,27 +260,6 @@ const measureCodeWidthTwips = (
   };
 };
 
-const getLineBackground = (
-  line: CodeLine,
-  theme: ICodeTheme,
-  diffHighlight: boolean,
-): string => {
-  if (diffHighlight) {
-    if (line.diffType === "add") return cleanHex(theme.diffAddBackground);
-    if (line.diffType === "delete") return cleanHex(theme.diffDeleteBackground);
-  }
-  return cleanHex(theme.background);
-};
-
-const createTableBorder = (borderColor: string) => ({
-  top: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  bottom: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  left: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  right: { style: BorderStyle.SINGLE, size: 4, color: borderColor },
-  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "auto" },
-  insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
-});
-
 const NO_CELL_BORDERS = {
   top: { style: BorderStyle.NONE, size: 0, color: "auto" },
   bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
@@ -286,6 +267,7 @@ const NO_CELL_BORDERS = {
   right: { style: BorderStyle.NONE, size: 0, color: "auto" },
 };
 
+/** Creates a single-space TextRun placeholder to preserve empty lines in Word. */
 const createEmptyLineRun = (
   fontFamily: string,
   fontSize: number,
@@ -299,6 +281,7 @@ const createEmptyLineRun = (
     ...(lineBreak ? { break: 1 } : {}),
   });
 
+/** Flattens tokenized code lines into line-break-separated TextRuns for single-cell/paragraph rendering. */
 const buildMultilineRuns = (
   codeLines: CodeLine[],
   theme: ICodeTheme,
@@ -324,53 +307,7 @@ const buildMultilineRuns = (
   return children;
 };
 
-const createLanguageHeaderRow = (
-  lang: string,
-  theme: ICodeTheme,
-  borderHex: string,
-  fontSize: number,
-  columnSpan?: number,
-  langAliases?: Record<string, string>,
-): TableRow => {
-  const displayLang = langAliases?.[lang.toLowerCase()] ?? lang.toUpperCase();
-  return new TableRow({
-    cantSplit: true,
-    children: [
-      new TableCell({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        ...(columnSpan && columnSpan > 1 ? { columnSpan } : {}),
-        shading: {
-          type: ShadingType.CLEAR,
-          fill: cleanHex(theme.gutterBackground),
-          color: "auto",
-        },
-        margins: { top: 60, bottom: 60, left: 140, right: 140 },
-        borders: {
-          top: { style: BorderStyle.NONE, size: 0, color: "auto" },
-          left: { style: BorderStyle.NONE, size: 0, color: "auto" },
-          right: { style: BorderStyle.NONE, size: 0, color: "auto" },
-          bottom: { style: BorderStyle.SINGLE, size: 4, color: borderHex },
-        },
-        children: [
-          new Paragraph({
-            alignment: AlignmentType.LEFT,
-            spacing: { before: 0, after: 0 },
-            keepNext: true,
-            children: [
-              new TextRun({
-                text: displayLang,
-                bold: true,
-                size: Math.max(14, fontSize - 3),
-                color: cleanHex(theme.gutterText),
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
-};
-
+/** Creates a left-aligned `blockCode` paragraph with optional shading and border. */
 const createCodeParagraph = (
   children: TextRun[],
   paraProps: Record<string, unknown>,
@@ -417,6 +354,73 @@ const createCodeParagraph = (
     keepLines: true,
     children,
   });
+
+/** Wraps code table rows with an optional language header badge row. */
+const wrapCodeTable = (
+  rows: TableRow[],
+  langLabel: string,
+  theme: ICodeTheme,
+  borderHex: string,
+  fontSize: number,
+  columnSpan: number,
+  showBadge: boolean,
+  langAliases?: Record<string, string>,
+): Table[] => {
+  const borderEdge = { style: BorderStyle.SINGLE, size: 4, color: borderHex };
+  const tableRows = showBadge
+    ? [
+        new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              ...(columnSpan > 1 ? { columnSpan } : {}),
+              shading: {
+                type: ShadingType.CLEAR,
+                fill: cleanHex(theme.gutterBackground),
+                color: "auto",
+              },
+              margins: { top: 60, bottom: 60, left: 140, right: 140 },
+              borders: { ...NO_CELL_BORDERS, bottom: borderEdge },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  spacing: { before: 0, after: 0 },
+                  keepNext: true,
+                  children: [
+                    new TextRun({
+                      text:
+                        langAliases?.[langLabel.toLowerCase()] ??
+                        langLabel.toUpperCase(),
+                      bold: true,
+                      size: Math.max(14, fontSize - 3),
+                      color: cleanHex(theme.gutterText),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+        ...rows,
+      ]
+    : rows;
+
+  return [
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top: borderEdge,
+        bottom: borderEdge,
+        left: borderEdge,
+        right: borderEdge,
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "auto" },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
+      },
+      rows: tableRows,
+    }),
+  ];
+};
 
 /**
  * Code highlighting and formatting plugin for md2docx.
@@ -591,25 +595,16 @@ export const codePlugin: CodePluginFactory = (
           ],
         });
 
-        return [
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: createTableBorder(borderHex),
-            rows: showBadge
-              ? [
-                  createLanguageHeaderRow(
-                    langLabel,
-                    theme,
-                    borderHex,
-                    fontSize,
-                    1,
-                    options.langAliases,
-                  ),
-                  bodyRow,
-                ]
-              : [bodyRow],
-          }),
-        ];
+        return wrapCodeTable(
+          [bodyRow],
+          langLabel,
+          theme,
+          borderHex,
+          fontSize,
+          1,
+          showBadge,
+          options.langAliases,
+        );
       }
 
       const maxLineNumber = gutterStart + codeLines.length - 1;
@@ -633,11 +628,17 @@ export const codePlugin: CodePluginFactory = (
           lineRuns.push(createEmptyLineRun(fontFamily, fontSize, false));
         }
 
-        const rowBg = getLineBackground(
-          line,
-          theme,
-          mergedOptions.diffHighlight,
-        );
+        let bgColor = theme.background;
+        if (mergedOptions.diffHighlight) {
+          if (line.diffType === "add") {
+            bgColor = theme.diffAddBackground;
+          } else if (line.diffType === "delete") {
+            bgColor = theme.diffDeleteBackground;
+          }
+        }
+
+        const rowBg = cleanHex(bgColor);
+
         const gutterBg =
           line.diffType === "add" || line.diffType === "delete"
             ? rowBg
@@ -708,25 +709,16 @@ export const codePlugin: CodePluginFactory = (
         });
       });
 
-      return [
-        new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          borders: createTableBorder(borderHex),
-          rows: showBadge
-            ? [
-                createLanguageHeaderRow(
-                  langLabel,
-                  theme,
-                  borderHex,
-                  fontSize,
-                  lineNumbers ? 2 : 1,
-                  options.langAliases,
-                ),
-                ...rows,
-              ]
-            : rows,
-        }),
-      ];
+      return wrapCodeTable(
+        rows,
+        langLabel,
+        theme,
+        borderHex,
+        fontSize,
+        lineNumbers ? 2 : 1,
+        showBadge,
+        options.langAliases,
+      );
     },
 
     inline: (node) => {

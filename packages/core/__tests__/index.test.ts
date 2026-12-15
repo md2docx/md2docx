@@ -733,4 +733,16 @@ describe("Phase 2 OpenXML ergonomics", () => {
     const blob = await toDocx(ast, { outputType: "blob" });
     expect(blob).toBeInstanceOf(Blob);
   });
+
+  it("inserts a native TableOfContents for <!-- toc --> directives", async ({
+    expect,
+  }) => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse('## Contents\n\n<!-- toc: {"depth": 2} -->\n\n# Intro');
+    const bytes = (await toDocx(ast)) as Uint8Array;
+    const xml = await readDocXml(bytes);
+    expect(xml).toContain("TOC");
+    expect(xml).toContain("1-2");
+  });
 });

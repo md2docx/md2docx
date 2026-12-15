@@ -41,6 +41,7 @@ import type {
   IPlugin,
   ISectionProps,
   MutableRunOptions,
+  TocOptions,
   ToDocxOptions,
 } from "./utils";
 import {
@@ -812,12 +813,18 @@ const createBlockProcessor = (
         case "":
           return docxNodes;
         case "html":
-          if (
-            docxNodes.length === 0 &&
-            typeof node.value === "string" &&
-            /^<!--\s*page-?break\s*-->$/i.test(node.value.trim())
-          ) {
-            return [new Paragraph({ children: [new PageBreak()] })];
+          if (docxNodes.length === 0 && typeof node.value === "string") {
+            const trimmedHtml = node.value.trim();
+            if (/^<!--\s*page-?break\s*-->$/i.test(trimmedHtml)) {
+              return [new Paragraph({ children: [new PageBreak()] })];
+            }
+            const tocDirective = parseTocDirective(trimmedHtml);
+            if (tocDirective) {
+              return buildTocNodes(tocDirective, isRtl) as (
+                | Paragraph
+                | Table
+              )[];
+            }
           }
           if (docxNodes.length > 0) return docxNodes;
           warnOnce("block:html", "May be an unsupported node type: html", node);
@@ -1024,6 +1031,47 @@ const compileSectionContent = async (
   };
 };
 
+/** Builds native Word `TableOfContents` nodes (with optional heading). */
+const buildTocNodes = (
+  toc: true | TocOptions,
+  isRtl = false,
+): (Paragraph | TableOfContents)[] => {
+  const tocOpts = toc === true ? {} : toc;
+  const tocTitle = tocOpts.title;
+  const tocDepth = tocOpts.depth ?? 3;
+  const tocHyperlink = tocOpts.hyperlink ?? true;
+  return [
+    ...(tocTitle
+      ? [
+          new Paragraph({
+            style: "TOCHeading",
+            heading: "Heading1",
+            ...(isRtl ? { bidirectional: true } : {}),
+            children: [new TextRun(tocTitle)],
+          }),
+        ]
+      : []),
+    new TableOfContents(tocTitle ?? "Table of Contents", {
+      headingStyleRange: `1-${tocDepth}`,
+      hyperlink: tocHyperlink,
+    }),
+  ];
+};
+
+/** Parses `<!-- toc -->` or `<!-- toc: {...} -->` HTML comment directives. */
+const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
+  const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(
+    rawHtml.trim(),
+  );
+  if (!match) return null;
+  if (!match[1]) return true;
+  try {
+    return JSON.parse(match[1]) as TocOptions;
+  } catch {
+    return true;
+  }
+};
+
 /**
  * Converts a single MDAST `Root` tree (which may contain `type: "section"` container nodes,
  * including nodes wrapped by plugins during `preprocess`) into `IPropertiesOptions`
@@ -1141,30 +1189,13 @@ export const toSections = async (
     const sections = await Promise.all(sectionPromises);
 
     if (toc) {
-      const tocOpts = toc === true ? {} : toc;
-      const tocTitle = tocOpts.title;
-      const tocDepth = tocOpts.depth ?? 3;
-      const tocHyperlink = tocOpts.hyperlink ?? true;
       const firstSection = sections[0];
       const hasContent = firstSection.children.length > 0;
       const isRtlFirst = Boolean(
         sectionProps.rtl || sectionProps.direction === "rtl",
       );
       firstSection.children.unshift(
-        ...(tocTitle
-          ? [
-              new Paragraph({
-                style: "TOCHeading",
-                heading: "Heading1",
-                ...(isRtlFirst ? { bidirectional: true } : {}),
-                children: [new TextRun(tocTitle)],
-              }),
-            ]
-          : []),
-        new TableOfContents(tocTitle ?? "Table of Contents", {
-          headingStyleRange: `1-${tocDepth}`,
-          hyperlink: tocHyperlink,
-        }),
+        ...buildTocNodes(toc, isRtlFirst),
         ...(hasContent ? [new Paragraph({ children: [new PageBreak()] })] : []),
       );
     }

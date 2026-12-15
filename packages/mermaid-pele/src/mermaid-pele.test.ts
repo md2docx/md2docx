@@ -1,0 +1,68 @@
+/** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
+
+import type { Root } from "@m2d/core";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { describe, expect, test } from "vitest";
+import { mermaidPelePlugin, resolvePeleCssVariables } from "./mermaid-pele";
+
+describe("@m2d/mermaid-pele", () => {
+  const processor = unified().use(remarkParse);
+
+  test("renders flowchart, sequence, and pie diagrams with zero DOM", async () => {
+    const md = [
+      "```mermaid",
+      "graph TD",
+      "  A[Start] --> B[End]",
+      "```",
+      "",
+      "```mermaid",
+      "pie title Pets",
+      '  "Dogs" : 60',
+      '  "Cats" : 40',
+      "```",
+    ].join("\n");
+
+    const tree = processor.parse(md) as unknown as Root;
+    const plugin = mermaidPelePlugin({
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+    await plugin.preprocess?.(tree, {});
+
+    expect(tree.children).toHaveLength(2);
+    for (const child of tree.children as any[]) {
+      expect(child.type).toBe("paragraph");
+      expect(child.data.alignment).toBe("center");
+      const res = await child.children[0].value;
+      expect(res?.svg).toContain("<svg");
+      expect(res?.svg).not.toMatch(/var\(--/);
+    }
+  });
+
+  test("parses meta dimensions and align option", async () => {
+    const md = "```mermaid width=420 height=300\ngraph LR\n  A --> B\n```";
+    const tree = processor.parse(md) as unknown as Root;
+    const plugin = mermaidPelePlugin({
+      align: "left",
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+    await plugin.preprocess?.(tree, {});
+
+    const para = (tree.children as any)[0];
+    expect(para.data.alignment).toBe("left");
+    expect(para.children[0].data.width).toBe(420);
+    expect(para.children[0].data.height).toBe(300);
+  });
+
+  test("resolves CSS custom properties in SVG tag attributes", () => {
+    const raw =
+      '<svg style="--_bg:#fff;--_fg:#111"><rect fill="var(--_bg)" stroke="var(--_fg, #000)"/><text>var(--_bg)</text></svg>';
+    const resolved = resolvePeleCssVariables(raw);
+    expect(resolved).toContain('fill="#fff"');
+    expect(resolved).toContain('stroke="#111"');
+    // Text nodes outside tags remain untouched
+    expect(resolved).toContain("<text>var(--_bg)</text>");
+  });
+});

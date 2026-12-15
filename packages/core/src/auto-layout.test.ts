@@ -300,4 +300,47 @@ describe("@m2d/core autoLayout", () => {
     const buf = await toDocx(tree, { outputType: "nodebuffer" });
     expect(buf).toBeInstanceOf(Buffer);
   });
+
+  it("switches SectionType.CONTINUOUS to NEXT_PAGE when autoRotate changes orientation", async () => {
+    const { PageOrientation, SectionType } = await import("docx");
+    const { applyAutoLayout } = await import("./utils");
+    const tree: Root = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          data: { properties: { type: SectionType.CONTINUOUS } },
+          children: [makeWideTable()],
+        } as any,
+      ],
+    };
+
+    applyAutoLayout(
+      tree,
+      (node) =>
+        node.type === "table"
+          ? { node, metrics: { widthTwips: 14000 } }
+          : undefined,
+      { enabled: true, autoScaleFont: false, autoRotate: true },
+    );
+
+    const rotated = tree.children[0] as any;
+    expect(rotated.type).toBe("section");
+    expect(rotated.data?.properties?.page?.size?.orientation).toBe(
+      PageOrientation.LANDSCAPE,
+    );
+    expect(rotated.data?.properties?.type).toBe(SectionType.NEXT_PAGE);
+  });
+
+  it("expands { preset: 'fit', ... } object configs in normalizeAutoLayoutOptions", async () => {
+    const { normalizeAutoLayoutOptions } = await import("./utils");
+    const resolved = normalizeAutoLayoutOptions({
+      preset: "fit",
+      keepWithPrevious: false,
+    });
+    expect(resolved?.enabled).toBe(true);
+    expect(resolved?.autoRotate).toBe(true);
+    expect(resolved?.autoScaleFont).toBe(true);
+    expect(resolved?.keepWithPrevious).toBe(false);
+  });
 });

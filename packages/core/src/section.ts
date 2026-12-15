@@ -733,7 +733,15 @@ const createBlockProcessor = (
                       },
                       children:
                         innerChildren.length > 0
-                          ? innerChildren
+                          ? innerChildren[innerChildren.length - 1] instanceof
+                            Table
+                            ? [
+                                ...innerChildren,
+                                new Paragraph({
+                                  spacing: { before: 0, after: 0, line: 20 },
+                                }),
+                              ]
+                            : innerChildren
                           : [new Paragraph({})],
                     }),
                   ],

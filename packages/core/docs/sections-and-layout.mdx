@@ -85,6 +85,16 @@ Each section supports the full range of `docx` `ISectionOptions` properties, inc
 
 ---
 
+## Page Breaks, RTL, Columns & Table of Contents
+
+`ISectionProps` and `ToDocxOptions` also support Markdown-driven layout ergonomics:
+
+- **`thematicBreak`**: Controls how `---` renders — `"hr"` (horizontal rule, default), `"pageBreak"`, or `"sectionBreak"` (splits into a new Word section). Inline `<!-- pagebreak -->` HTML comments also emit a Word page break.
+- **`rtl` / `direction` / `columns`**: Pass `rtl: true` (or `direction: "rtl"`) to propagate `bidirectional: true` to paragraphs and runs, `direction: "vertical"` for vertical text (`tbRl`), and `columns: 2` for multi-column layouts.
+- **`toc` & `github-slugger` Bookmarks**: Pass `toc: true` or `toc: { title: "Contents", depth: 3 }` to insert a native Word `TableOfContents` field. Heading bookmarks use `github-slugger` (with `#` / `#top` resolving to Word's `_top` bookmark).
+
+---
+
 ## Definitions, Footnotes & Merging Independent Documents
 
 Within a single `Root` tree (including `SectionNode`s), Markdown link definitions (`[label]: https://example.com`) and footnotes (`[^note]: Note body`) resolve document-wide per the CommonMark/GFM specification.

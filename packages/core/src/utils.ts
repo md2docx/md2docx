@@ -30,7 +30,7 @@ import type {
 
 export { convertInchesToTwip, convertMillimetersToTwip } from "docx";
 
-import { PageOrientation } from "docx";
+import { PageOrientation, SectionType } from "docx";
 
 /** Type representing definition mappings */
 export type Definitions = Record<string, string>;
@@ -560,6 +560,8 @@ export type AutoLayoutConfig<TNode extends RootContent = RootContent> =
  * Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
  */
 export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
+  /** Optional base preset (`"fit" | "rotate" | "full" | false`) merged beneath explicit overrides. */
+  preset?: AutoLayoutPreset;
   /** Master toggle (default: `false` to prevent unexpected page breaks). */
   enabled?: boolean;
   /** Scale font sizes down (default `minScale: 0.75`) when content overflows before rotating. */
@@ -622,6 +624,15 @@ export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
       keepWithPrevious: true,
       mergeAdjacent: true,
     };
+  }
+  if (
+    typeof config === "object" &&
+    config !== null &&
+    config.preset !== undefined
+  ) {
+    if (config.preset === false) return undefined;
+    const base = normalizeAutoLayoutOptions<TNode>(config.preset);
+    return base ? { ...base, ...config } : config;
   }
   return config;
 };
@@ -728,6 +739,9 @@ export const resolveAutoLayout = <TNode extends RootContent>(
       targetH = Math.max(targetH, A3_PAGE_HEIGHT_TWIPS);
     }
 
+    const orientationChanged =
+      Boolean(orientation) && orientation !== page?.size?.orientation;
+
     suggestedProps = {
       ...(effective.headerAst !== undefined
         ? { headerAst: effective.headerAst }
@@ -737,6 +751,10 @@ export const resolveAutoLayout = <TNode extends RootContent>(
         : {}),
       properties: {
         ...currentSectionProps.properties,
+        ...(orientationChanged &&
+        currentSectionProps.properties?.type === SectionType.CONTINUOUS
+          ? { type: SectionType.NEXT_PAGE }
+          : {}),
         page: {
           ...page,
           size: {

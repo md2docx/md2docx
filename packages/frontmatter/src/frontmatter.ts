@@ -332,6 +332,7 @@ const findFrontmatterContext = (
     ? root
     : (root.children as RootContent[]) || [];
 
+  /** isFrontMatterNode */
   const isFmNode = (
     node: RootContent,
   ): node is RootContent & { type: "yaml" | "toml"; value: string } =>

@@ -182,6 +182,7 @@ export const chartjsPlugin = (
       parent?: Parent;
     }> = [];
 
+    /** walker for find code */
     const walk = (
       node: Root | RootContent | PhrasingContent,
       parent?: Parent,

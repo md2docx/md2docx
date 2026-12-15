@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { toDocx } from "@m2d/core";
+import { type Root, toDocx } from "@m2d/core";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
@@ -167,7 +167,7 @@ describe.concurrent("toDocx", () => {
     expect(rules[0].data.color).toBe("112233");
 
     const plugin = htmlPlugin();
-    const ast: any = {
+    const ast: Root = {
       type: "root",
       children: [
         {

@@ -857,20 +857,20 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
         ).data?.properties?.page?.size?.orientation === "landscape";
       const nextLandscape = inLandscape || isLandscapeSection;
       if (nextLandscape && (node.type === "image" || node.type === "svg")) {
-        const d = node.data as
+        const dt = node.data as
           | {
               transformation?: { width: number; height: number };
               naturalTransformation?: { width: number; height: number };
             }
           | undefined;
-        if (d?.naturalTransformation && d.transformation) {
-          const natW = d.naturalTransformation.width;
-          const natH = d.naturalTransformation.height;
+        if (dt?.naturalTransformation && dt.transformation) {
+          const natW = dt.naturalTransformation.width;
+          const natH = dt.naturalTransformation.height;
           const lScale = Math.min(
             (landscapeMaxW * options.dpi) / natW,
             (options.maxW * options.dpi) / natH,
           );
-          d.transformation = {
+          dt.transformation = {
             width: natW * lScale,
             height: natH * lScale,
           };

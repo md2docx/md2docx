@@ -79,6 +79,7 @@ const blob = await toDocx(tree, {
 | `height`          | `number`                       | `450`       | Default logical height in px (clamped `[100, 2400]`).                       |
 | `scale`           | `number`                       | `2`         | Device pixel scale factor (clamped `[1, 4]`).                               |
 | `dpi`             | `number`                       | `96`        | DPI used to convert chart dimensions to twips for auto-layout.              |
+| `align`           | `"center" \| "left" \| "right"` | `"center"`  | Horizontal alignment of the rendered chart paragraph.                       |
 | `backgroundColor` | `string`                       | `"#ffffff"` | Canvas background fill (`"transparent"` omits fill).                        |
 | `chartConfig`     | `Partial<ChartConfiguration>`  | —           | Default Chart.js config merged under each chart.                            |
 | `autoRotate`      | `boolean`                      | `true`      | Auto-rotate dense or ultra-wide charts to landscape.                        |

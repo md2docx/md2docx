@@ -159,6 +159,10 @@ Lines starting with `+` receive a green tint (`diffAddBackground`), while lines 
 | `theme`              | `PresetThemeName \| ICodeTheme`       | `"github-light"` | Active theme name or custom theme object        |
 | `customThemes`       | `Record<string, Partial<ICodeTheme>>` | `undefined`      | Named custom theme dictionary                   |
 | `lineNumbers`        | `boolean`                             | `false`          | Enable 2-column gutter with line numbers        |
+| `languageBadge`      | `boolean`                             | `false`          | Render language header badge row above code     |
+| `langAliases`        | `Record<string, string>`              | `undefined`      | Map raw fence langs to display labels in badge  |
+| `excludeLangs`       | `string[]`                            | `[]`             | Case-insensitive fence languages to skip        |
+| `keepTogetherMaxLines` | `number`                            | `25`             | Max lines kept together on one page (`unbreakable` meta overrides) |
 | `gutterStart`        | `number`                              | `1`              | Starting line number in the gutter              |
 | `gutterWidthPercent` | `number`                              | auto             | Gutter column width percentage (auto 6-15%)     |
 | `fontFamily`         | `string`                              | `"Consolas"`     | Monospace font family for code blocks and runs  |

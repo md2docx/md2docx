@@ -143,13 +143,12 @@ export const PluginOptionsPanel = ({
               label="Auto-Layout Preset"
               hint="Controls adaptive landscape rotation & scaling for wide tables, code, and charts."
               value={options.autoLayout?.preset}
-              defaultLabel="Default (Preset)"
+              defaultLabel="Default"
               options={[
-                { value: "auto", label: "Auto (Preset Default)" },
-                { value: "off", label: "Off (Disabled)" },
                 { value: "fit", label: "Fit (Scale + Rotate)" },
-                { value: "landscape", label: "Landscape" },
-                { value: "scale", label: "Scale Only" },
+                { value: "rotate", label: "Rotate (Landscape)" },
+                { value: "full", label: "Full (Scale + Rotate + A3)" },
+                { value: "off", label: "Off (Disabled)" },
               ]}
               onChange={(preset) =>
                 onChange({

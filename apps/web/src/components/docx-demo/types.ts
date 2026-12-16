@@ -75,12 +75,10 @@ export interface FrontmatterLayoutOptions {
   infoBox: boolean;
 }
 
-export type AutoLayoutPresetChoice =
-  | "auto"
-  | "off"
-  | "fit"
-  | "landscape"
-  | "scale";
+/**
+ * Auto-layout preset choices matching `@m2d/core` (`AutoLayoutPreset` plus `"off"` to disable).
+ */
+export type AutoLayoutPresetChoice = "off" | "rotate" | "fit" | "full";
 
 export interface DemoPluginOptions {
   autoLayout?: {

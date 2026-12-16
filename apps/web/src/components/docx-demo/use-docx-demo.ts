@@ -41,39 +41,21 @@ export interface GitHubAuthState {
 const getApiBase = (): string =>
   (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
-/** Resolves effective auto-layout config from demo options and active preset. */
+/** Resolves effective `@m2d/core` auto-layout config from demo options and active sample. */
 const resolveDemoAutoLayout = (
   pluginOptions: DemoPluginOptions,
   selectedPreset: PresetId,
 ) => {
-  const {
-    preset = "auto",
-    keepWithPrevious,
-    mergeAdjacent,
-  } = pluginOptions.autoLayout ?? {};
+  const { preset, keepWithPrevious, mergeAdjacent } =
+    pluginOptions.autoLayout ?? {};
   const shared = {
     ...(keepWithPrevious !== undefined ? { keepWithPrevious } : {}),
     ...(mergeAdjacent !== undefined ? { mergeAdjacent } : {}),
   };
   if (preset === "off") return false as const;
-  if (preset === "scale") {
+  if (preset) {
     return {
-      enabled: true,
-      autoScaleFont: true,
-      autoRotate: false,
-      autoResize: false,
-      ...shared,
-    };
-  }
-  if (preset === "landscape") {
-    return {
-      preset: "rotate" as const,
-      ...shared,
-    };
-  }
-  if (preset === "fit") {
-    return {
-      preset: "fit" as const,
+      preset,
       ...shared,
     };
   }

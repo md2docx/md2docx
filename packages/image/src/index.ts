@@ -36,6 +36,7 @@ import {
   getImageMimeType,
   handleImageErrorFallback,
   type ImageErrorMode,
+  isFetchableUrl,
   type MermaidFallbackMode,
   type SvgFallbackMode,
 } from "./utils";
@@ -379,6 +380,9 @@ const handleNonDataUrls = async (
   options: IDefaultImagePluginOptions,
 ): Promise<IImageOptions> => {
   const resolvedUrl = resolveImageUrl(url);
+  if (!isFetchableUrl(resolvedUrl)) {
+    throw new Error(`Unsupported image URL scheme: ${resolvedUrl}`);
+  }
   const response = await fetch(resolvedUrl);
 
   if (
@@ -515,12 +519,30 @@ export const fitImageDimensions = (
 };
 
 /**
+ * Normalizes a `Uint8Array`, `ArrayBuffer`, or typed array view into a standalone `ArrayBuffer`.
+ */
+const toArrayBuffer = (input: unknown): ArrayBuffer | undefined => {
+  if (input instanceof ArrayBuffer) return input;
+  if (ArrayBuffer.isView(input)) {
+    return input.buffer.slice(
+      input.byteOffset,
+      input.byteOffset + input.byteLength,
+    ) as ArrayBuffer;
+  }
+  return undefined;
+};
+
+/**
  * The default image resolver.
  * Detects source type and invokes the correct handler (SVG, base64, remote).
  * Computes final dimensions while respecting maxW/maxH and DPI.
  */
 const defaultImageResolver: ImageResolver = async (src, options, node) => {
   try {
+    if (node?.type !== "svg" && !src?.trim()) {
+      throw new Error("Missing image source URL and imageBuffer");
+    }
+
     const imgOptions = await (node?.type === "svg"
       ? handleSvg(node, options)
       : src.startsWith("data:")
@@ -710,14 +732,12 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
               isHeaderFooter && !hints.width && !hints.height
                 ? { ...options, maxH: Math.min(options.maxH, 0.3) }
                 : options;
-            const prebuiltBuffer = (
-              existingData as { imageBuffer?: Uint8Array } | undefined
+            const rawPrebuilt = await (
+              existingData as { imageBuffer?: unknown } | undefined
             )?.imageBuffer;
+            const arrayBuf = toArrayBuffer(rawPrebuilt);
             let resolved: IImageOptions | ImageErrorData;
-            if (
-              prebuiltBuffer instanceof Uint8Array &&
-              prebuiltBuffer.byteLength > 0
-            ) {
+            if (arrayBuf && arrayBuf.byteLength > 0) {
               const imgType = ((
                 existingData as { imageType?: string } | undefined
               )?.imageType ?? "png") as "png" | "jpg" | "gif" | "bmp";
@@ -731,10 +751,6 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
                     }
                   | undefined
               )?.naturalTransformation;
-              const arrayBuf = prebuiltBuffer.buffer.slice(
-                prebuiltBuffer.byteOffset,
-                prebuiltBuffer.byteOffset + prebuiltBuffer.byteLength,
-              ) as ArrayBuffer;
               resolved = fitImageDimensions(
                 {
                   data: arrayBuf,
@@ -781,10 +797,15 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
     preprocessInternal(root);
     await Promise.all(promises);
 
-    const layoutOptions = mergeOptions<AutoLayoutOptions<Image | SVG>>(
-      normalizeAutoLayoutOptions(options.layout),
-      normalizeAutoLayoutOptions(autoLayout as AutoLayoutConfig<Image | SVG>),
-    );
+    const layoutOptions =
+      options.layout === false || autoLayout === false
+        ? undefined
+        : mergeOptions<AutoLayoutOptions<Image | SVG>>(
+            normalizeAutoLayoutOptions(options.layout),
+            normalizeAutoLayoutOptions(
+              autoLayout as AutoLayoutConfig<Image | SVG>,
+            ),
+          );
     if (layoutOptions?.enabled) {
       applyAutoLayout<Image | SVG>(
         root,

@@ -566,4 +566,33 @@ describe("imagePlugin svgRasterizer & layout", () => {
       errSpy.mockRestore();
     }
   });
+
+  it("rejects unsupported custom URL schemes before calling fetch", async ({
+    expect,
+  }) => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const warnSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const plugin = imagePlugin({
+      errorMode: "warn",
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+    const root = unified()
+      .use(remarkParse)
+      .parse("![Chart 1](chartjs://chart-1.png)");
+
+    try {
+      await plugin.preprocess?.(root, {});
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledWith(
+        "[m2d/image] Error resolving image: chartjs://chart-1.png",
+        expect.objectContaining({
+          message: "Unsupported image URL scheme: chartjs://chart-1.png",
+        }),
+      );
+    } finally {
+      fetchSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
+  });
 });

@@ -1,3 +1,11 @@
+/** Returns `true` when `url` uses an HTTP(S)/Blob scheme or a relative path safe for `fetch()`. */
+export const isFetchableUrl = (url: string): boolean => {
+  const schemeMatch = /^([a-zA-Z][a-zA-Z\d+.-]*):/.exec(url.trim());
+  if (!schemeMatch) return true;
+  const scheme = schemeMatch[1].toLowerCase();
+  return scheme === "http" || scheme === "https" || scheme === "blob";
+};
+
 /**
  * Decodes a Base64 `data:` URL into its subtype (e.g. `"png"`, `"jpeg"`) and raw bytes
  * without requiring browser DOM APIs (`Image` or `HTMLCanvasElement`).
@@ -99,6 +107,7 @@ export const parseRasterDimensions = (
   return undefined;
 };
 
+/** Parses a `px` or `in` dimension token into rounded pixel units (at 96 DPI). */
 const parseDimToken = (raw: string): number | undefined => {
   const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
   if (!m) return undefined;
@@ -106,6 +115,7 @@ const parseDimToken = (raw: string): number | undefined => {
   return m[2]?.toLowerCase() === "in" ? Math.round(num * 96) : Math.round(num);
 };
 
+/** Extracts explicit width/height hints from Markdown image alt (`|WxH`) or title attributes. */
 const parseImageSizeHints = (node?: {
   type?: string;
   alt?: string | null;

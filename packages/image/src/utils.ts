@@ -315,6 +315,14 @@ export const handleImageErrorFallback = (
   }
 };
 
+/** Returns `true` when `url` uses an HTTP(S)/Blob scheme or a relative path safe for `fetch()`. */
+export const isFetchableUrl = (url: string): boolean => {
+  const schemeMatch = /^([a-zA-Z][a-zA-Z\d+.-]*):/.exec(url.trim());
+  if (!schemeMatch) return true;
+  const scheme = schemeMatch[1].toLowerCase();
+  return scheme === "http" || scheme === "https" || scheme === "blob";
+};
+
 /**
  * Standard inline DOCX run generation hook for images and SVGs.
  */

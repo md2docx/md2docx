@@ -20,8 +20,14 @@ const CACHE_STORE_NAME = "m2d";
 /** Field name for tracking last access time (in minutes since epoch) */
 const LAST_ACCESSED_FIELD = "last-accessed";
 
+/** Throttle interval (in minutes) before refreshing `last-accessed` in IndexedDB on cache hits */
+const LAST_ACCESSED_THROTTLE_MINUTES = 60;
+
 /** In-memory cache to deduplicate ongoing parallel requests */
 const defaultCache: Record<string, Promise<unknown>> = {};
+
+/** Shared IndexedDB open promise reused across cache reads and writes */
+let cachedDatabasePromise: Promise<IDBDatabase> | null = null;
 
 /**
  * Purges all entries from the shared in-memory cache (or a custom cache map).
@@ -37,27 +43,46 @@ export const clearInMemoryCache = (
 /* v8 ignore start - IndexedDB is not available in test environments */
 /**
  * Opens (and creates if needed) the IndexedDB database and object store.
- * This function reuses a single promise to avoid redundant open operations.
+ * Reuses a single connection promise across reads and writes.
  */
 const openCacheDatabase = (): Promise<IDBDatabase> => {
   if (typeof indexedDB === "undefined") {
     return Promise.reject(new Error("IndexedDB is not available"));
   }
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION);
+  if (!cachedDatabasePromise) {
+    cachedDatabasePromise = new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION);
 
-    request.onupgradeneeded = (event) => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(CACHE_STORE_NAME)) {
-        db.createObjectStore(CACHE_STORE_NAME, { keyPath: "id" });
-      } else if (event.oldVersion > 0 && event.oldVersion < CACHE_DB_VERSION) {
-        request.transaction?.objectStore(CACHE_STORE_NAME).clear();
-      }
-    };
+      request.onupgradeneeded = (event) => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(CACHE_STORE_NAME)) {
+          database.createObjectStore(CACHE_STORE_NAME, { keyPath: "id" });
+        } else if (
+          event.oldVersion > 0 &&
+          event.oldVersion < CACHE_DB_VERSION
+        ) {
+          request.transaction?.objectStore(CACHE_STORE_NAME).clear();
+        }
+      };
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+      request.onsuccess = () => {
+        const database = request.result;
+        database.onversionchange = () => {
+          database.close();
+          cachedDatabasePromise = null;
+        };
+        database.onclose = () => {
+          cachedDatabasePromise = null;
+        };
+        resolve(database);
+      };
+      request.onerror = () => {
+        cachedDatabasePromise = null;
+        reject(request.error);
+      };
+    });
+  }
+  return cachedDatabasePromise;
 };
 
 /**
@@ -69,16 +94,27 @@ const openCacheDatabase = (): Promise<IDBDatabase> => {
 export const readFromCache = <T>(key: string): Promise<T | undefined> => {
   if (typeof indexedDB === "undefined") return Promise.resolve(undefined);
   return openCacheDatabase()
-    .then((db) => {
+    .then((database) => {
       return new Promise<T | undefined>((resolve, reject) => {
-        const tx = db.transaction(CACHE_STORE_NAME, "readonly");
-        const store = tx.objectStore(CACHE_STORE_NAME);
+        const transaction = database.transaction(CACHE_STORE_NAME, "readonly");
+        const store = transaction.objectStore(CACHE_STORE_NAME);
         const request = store.get(key);
 
         request.onsuccess = () => {
-          const result = request.result;
-          // Optionally update last accessed timestamp
-          if (result) writeToCache(result);
+          const result = request.result as
+            | (T & {
+                namespace: string;
+                id: string;
+                [LAST_ACCESSED_FIELD]?: number;
+              })
+            | undefined;
+          if (result) {
+            const nowMinutes = Date.now() / 60000;
+            const lastAccessed = result[LAST_ACCESSED_FIELD] ?? 0;
+            if (nowMinutes - lastAccessed >= LAST_ACCESSED_THROTTLE_MINUTES) {
+              void writeToCache(result);
+            }
+          }
           resolve(result);
         };
 
@@ -101,14 +137,14 @@ export const writeToCache = <T extends { namespace: string; id: string }>(
 ): Promise<void> => {
   if (typeof indexedDB === "undefined") return Promise.resolve();
   return openCacheDatabase()
-    .then((db) => {
-      const tx = db.transaction(CACHE_STORE_NAME, "readwrite");
-      const store = tx.objectStore(CACHE_STORE_NAME);
+    .then((database) => {
+      const transaction = database.transaction(CACHE_STORE_NAME, "readwrite");
+      const store = transaction.objectStore(CACHE_STORE_NAME);
       store.put({ ...value, [LAST_ACCESSED_FIELD]: Date.now() / 60000 });
 
       return new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve();
-        tx.onerror = (err) => reject(err);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = (err) => reject(err);
       });
     })
     .catch((err) => {
@@ -237,7 +273,7 @@ interface IdbOrBothCacheConfig<TResult> extends BaseCacheConfig<TResult> {
 
   /**
    * If true, read from cache and compute in parallel.
-   * Defaults to true.
+   * Defaults to false so IndexedDB hits skip redundant generator work.
    */
   parallel?: boolean;
 }
@@ -290,7 +326,7 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
     ignoreKeys = [],
     cache = defaultCache as Record<string, Promise<TResult>>,
     cacheMode = "both",
-    parallel = true,
+    parallel = false,
     shouldCache,
   } = config ?? {};
 
@@ -298,49 +334,75 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
     const cacheKey = await generateCacheKey(ignoreKeys, namespace, ...args);
 
     if (cacheMode === "memory") {
-      if (shouldCache) {
-        if (!cache[cacheKey]) {
-          const promise = generator(...args);
-          cache[cacheKey] = promise;
-          promise.then((res) => {
-            if (!shouldCache(res)) delete cache[cacheKey];
+      if (!cache[cacheKey]) {
+        const promise = generator(...args);
+        cache[cacheKey] = promise;
+        promise
+          .then((res) => {
+            if (shouldCache && !shouldCache(res)) delete cache[cacheKey];
+          })
+          .catch(() => {
+            delete cache[cacheKey];
           });
-        }
-        return cache[cacheKey];
       }
-      cache[cacheKey] ??= generator(...args);
+      return cache[cacheKey];
+    }
+
+    if (cacheMode === "both" && Object.hasOwn(cache, cacheKey)) {
       return cache[cacheKey];
     }
 
     const resultPromise = (async () => {
-      const result = parallel
-        ? await Promise.any([
-            readFromCache<TResult>(cacheKey).then(
-              (result) => result ?? Promise.reject(),
-            ),
-            generator(...args),
-          ])
-        : ((await readFromCache<TResult>(cacheKey)) ??
-          (await generator(...args)));
+      let fromCache = false;
+      let result: TResult;
+
+      if (parallel) {
+        const resolved = await Promise.any([
+          readFromCache<TResult>(cacheKey).then((cached) =>
+            cached !== undefined
+              ? { value: cached, fromCache: true }
+              : Promise.reject(),
+          ),
+          generator(...args).then((value) => ({ value, fromCache: false })),
+        ]);
+        result = resolved.value;
+        fromCache = resolved.fromCache;
+      } else {
+        const cached = await readFromCache<TResult>(cacheKey);
+        if (cached !== undefined) {
+          result = cached;
+          fromCache = true;
+        } else {
+          result = await generator(...args);
+        }
+      }
 
       if (!shouldCache || shouldCache(result)) {
-        const resultsToCache = { id: cacheKey, namespace } as {
-          id: string;
-          namespace: string;
-          [key: string]: unknown;
-        };
-        if (result)
-          getSerializableKeys(result).forEach((key) => {
-            resultsToCache[key] = (result as Record<string, unknown>)[key];
-          });
-        writeToCache(resultsToCache);
+        if (!fromCache) {
+          const resultsToCache = { id: cacheKey, namespace } as {
+            id: string;
+            namespace: string;
+            [key: string]: unknown;
+          };
+          if (result) {
+            getSerializableKeys(result).forEach((key) => {
+              resultsToCache[key] = (result as Record<string, unknown>)[key];
+            });
+          }
+          void writeToCache(resultsToCache);
+        }
       } else if (cacheMode === "both") {
         delete cache[cacheKey];
       }
       return result;
     })();
 
-    if (cacheMode === "both") cache[cacheKey] = resultPromise;
+    if (cacheMode === "both") {
+      cache[cacheKey] = resultPromise;
+      resultPromise.catch(() => {
+        delete cache[cacheKey];
+      });
+    }
 
     return resultPromise;
   };

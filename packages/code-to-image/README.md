@@ -51,7 +51,6 @@ $ npm install @m2d/code-to-image
 $ yarn add @m2d/code-to-image
 ```
 
-
 ## License
 
 This library is licensed under the MIT open-source license.

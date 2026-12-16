@@ -17,7 +17,7 @@ import {
   imagePlugin,
   listPlugin,
   mathPlugin,
-  mermaidPlugin,
+  mermaidPelePlugin,
   tablePlugin,
 } from "mdast2docx/plugins";
 import remarkFrontmatter from "remark-frontmatter";
@@ -49,9 +49,11 @@ const mdParser = unified()
   .use(remarkFrontmatter)
   .use(remarkSection);
 
+/** Parses a Markdown string into a Remark/MDAST `Root` with GFM, math, frontmatter, and section support. */
 const parseMarkdown = (md: string): Root =>
   mdParser.runSync(mdParser.parse(md)) as Root;
 
+/** Builds the default browser-compatible plugin list for `patchDocx`, respecting disabled (`false`) entries. */
 const buildDefaultBrowserPlugins = (
   pluginProps?: Mdast2DocxPluginProps,
 ): IPlugin[] => {
@@ -59,7 +61,7 @@ const buildDefaultBrowserPlugins = (
     [pluginProps?.frontmatter, frontmatterPlugin],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, htmlPlugin],
-    [pluginProps?.mermaid, mermaidPlugin],
+    [pluginProps?.mermaid, mermaidPelePlugin],
     [pluginProps?.chartjs, chartjsPlugin],
     [pluginProps?.list, listPlugin],
     [pluginProps?.math, mathPlugin],

@@ -30,7 +30,7 @@ describe("@m2d/code-to-image", () => {
     const para = root.children[0] as any;
     expect(para.data.alignment).toBe("center");
     expect(para.children[0].type).toBe("image");
-    expect(para.children[0].url).toMatch(/^data:image\/png;base64,/);
+    expect(para.children[0].url).toBe("");
     expect(para.children[0].data.imageBuffer).toEqual(PNG_1X1);
 
     // Falls through when render returns null

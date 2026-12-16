@@ -77,9 +77,11 @@ const defaultCacheConfig = {
   parallel: true,
 };
 
+/** Normalizes an `ArrayBuffer` or `Uint8Array` into a `Uint8Array`. */
 const toUint8Array = (data: ArrayBuffer | Uint8Array): Uint8Array =>
   data instanceof Uint8Array ? data : new Uint8Array(data);
 
+/** Detects raster or SVG image format from leading magic bytes or XML header. */
 const detectMimeFromBytes = (
   bytes: Uint8Array,
 ): "png" | "jpg" | "gif" | "bmp" | "svg" | undefined => {
@@ -120,21 +122,7 @@ const detectMimeFromBytes = (
   return undefined;
 };
 
-const uint8ToBase64 = (bytes: Uint8Array): string => {
-  if (typeof Buffer !== "undefined") {
-    return Buffer.from(
-      bytes.buffer,
-      bytes.byteOffset,
-      bytes.byteLength,
-    ).toString("base64");
-  }
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
-};
-
+/** Recursively collects matching fenced `code` nodes from an MDAST subtree. */
 const collectCodeNodes = (
   node: Root | RootContent | PhrasingContent,
   allowedLangs: Set<string> | null,
@@ -155,6 +143,7 @@ const collectCodeNodes = (
   }
 };
 
+/** Converts a rendered SVG/URL string or image buffer into an MDAST `Image` or `SVG` node. */
 const toImageOrSvgNode = (
   source: CodeImageSource,
   codeNode: Code,
@@ -188,12 +177,10 @@ const toImageOrSvgNode = (
   }
 
   const imgType = mime ?? "png";
-  const mimeHeader = imgType === "jpg" ? "image/jpeg" : `image/${imgType}`;
-  const dataUrl = `data:${mimeHeader};base64,${uint8ToBase64(bytes)}`;
 
   return {
     type: "image",
-    url: dataUrl,
+    url: "",
     alt: codeNode.lang ?? undefined,
     data: {
       ...codeNode.data,

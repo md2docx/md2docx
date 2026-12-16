@@ -202,7 +202,7 @@ describe("@m2d/chartjs plugin", () => {
     expect((para.data as { alignment?: string })?.alignment).toBe("center");
     const img = para.children[0] as Image;
     expect(img.type).toBe("image");
-    expect(img.url.startsWith("chartjs://")).toBe(true);
+    expect(img.url).toBe("");
     expect((img.data as { imageBuffer?: Uint8Array })?.imageBuffer).toEqual(
       FAKE_PNG,
     );

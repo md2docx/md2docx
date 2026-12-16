@@ -11,6 +11,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
+  chartjsPlugin,
   clearInMemoryCache,
   emojiPlugin,
   htmlPlugin,
@@ -503,11 +504,24 @@ export const getBenchmarkSuites = (
   options?: BenchmarkRunOptions,
 ): BenchmarkSuiteDef[] => {
   const imageCount = options?.graphicsImageCount ?? 12;
+  /** Shared warmup + sample.md preload for Suite 1 target comparisons. */
+  const prepareFullSampleTarget = async () => {
+    await ensureCoreWarmup();
+    await loadSampleMarkdown();
+  };
+
+  /** Builds fresh memory-cached plugin options so Suite 1 runs stay uncached. */
+  const createMemoryCachePluginProps = () => ({
+    mermaid: { cache: {}, cacheConfig: { cacheMode: "memory" as const } },
+    chartjs: { cache: {}, cacheConfig: { cacheMode: "memory" as const } },
+    image: { cache: {}, cacheConfig: { cacheMode: "memory" as const } },
+  });
+
   const targetsSuite: BenchmarkSuiteDef = {
     id: "targets",
     title: "1. Core Compilation Targets",
     subtitle:
-      "Compares the batteries-included wrapper, raw AST compiler, and Unified remark plugin on a standard technical spec.",
+      "Compares @m2d/md2docx, mdast2docx, @m2d/remark-docx, and inokawa/remark-docx on the full sample.md showcase.",
     badge: "Architecture",
     cases: [
       {
@@ -516,24 +530,21 @@ export const getBenchmarkSuites = (
         name: "@m2d/md2docx (All-in-One)",
         pkg: "@m2d/md2docx",
         description:
-          "Single-call Markdown-to-DOCX pipeline with default plugin suite (warm JIT, unique nonce).",
+          "Single-call Markdown-to-DOCX pipeline with default plugin suite on full sample.md (warm JIT, unique nonce).",
         fidelityNote:
-          "Full GFM, math, tables, lists, frontmatter & diagrams out of the box.",
+          "Full GFM, math, tables, lists, frontmatter, charts & diagrams out of the box.",
         docsUrl: "/docs/md2docx/v0/overview",
-        prepare: ensureCoreWarmup,
+        prepare: prepareFullSampleTarget,
         run: async () => {
           const nonce = Math.floor(Math.random() * 1e9);
+          const sampleMd = `${await loadSampleMarkdown()}\n\nRun: ${nonce}`;
           return {
             blob: (await md2docx(
-              `${STANDARD_MIXED_MD}\n\nRun: ${nonce}`,
+              sampleMd,
               { title: "Benchmark" },
               undefined,
               "blob",
-              {
-                mermaid: false,
-                chartjs: false,
-                image: false,
-              },
+              createMemoryCachePluginProps(),
             )) as Blob,
           };
         },
@@ -544,30 +555,32 @@ export const getBenchmarkSuites = (
         name: "mdast2docx (Core AST)",
         pkg: "mdast2docx",
         description:
-          "Direct MDAST compilation with explicit plugins (zero extra wrapper overhead).",
+          "Direct MDAST compilation with explicit plugins on full sample.md (zero extra wrapper overhead).",
         fidelityNote:
           "Identical OpenXML output; you control exact plugin order & tree-shaking.",
         docsUrl: "/docs/mdast2docx/v1/overview",
-        prepare: ensureCoreWarmup,
+        prepare: prepareFullSampleTarget,
         run: async () => {
           const nonce = Math.floor(Math.random() * 1e9);
+          const sampleMd = `${await loadSampleMarkdown()}\n\nRun: ${nonce}`;
+          const cacheProps = createMemoryCachePluginProps();
           return {
-            blob: (await toDocx(
-              parseAst(`${STANDARD_MIXED_MD}\n\nRun: ${nonce}`),
-              {
-                docxProps: { title: "Benchmark" },
-                plugins: [
-                  frontmatterPlugin(),
-                  codePlugin(),
-                  tablePlugin(),
-                  listPlugin(),
-                  mathPlugin(),
-                  htmlPlugin(),
-                  emojiPlugin(),
-                ] as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
-                outputType: "blob",
-              },
-            )) as Blob,
+            blob: (await toDocx(parseAst(sampleMd), {
+              docxProps: { title: "Benchmark" },
+              plugins: [
+                frontmatterPlugin(),
+                codePlugin(),
+                tablePlugin(),
+                listPlugin(),
+                mathPlugin(),
+                htmlPlugin(),
+                emojiPlugin(),
+                mermaidPelePlugin(cacheProps.mermaid),
+                chartjsPlugin(cacheProps.chartjs),
+                imagePlugin(cacheProps.image),
+              ] as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
+              outputType: "blob",
+            })) as Blob,
           };
         },
       },
@@ -577,25 +590,28 @@ export const getBenchmarkSuites = (
         name: "@m2d/remark-docx (Unified)",
         pkg: "@m2d/remark-docx",
         description:
-          "Compiler attached to a unified().use(...) remark transformation chain.",
+          "Compiler attached to a unified().use(...) remark transformation chain on full sample.md.",
         fidelityNote:
           "Seamless Unified/Remark ecosystem compatibility with full AST fidelity.",
         docsUrl: "/docs/remark-docx/v1/overview",
-        prepare: ensureCoreWarmup,
+        prepare: prepareFullSampleTarget,
         run: async () => {
           const nonce = Math.floor(Math.random() * 1e9);
+          const sampleMd = `${await loadSampleMarkdown()}\n\nRun: ${nonce}`;
           const res = await unified()
             .use(remarkParse)
             .use(remarkGfm)
             .use(remarkMath)
             .use(remarkFrontmatter)
             .use(remarkSection)
-            .use(remarkDocx, "blob", { title: "Benchmark" }, undefined, {
-              mermaid: false,
-              chartjs: false,
-              image: false,
-            })
-            .process(`${STANDARD_MIXED_MD}\n\nRun: ${nonce}`);
+            .use(
+              remarkDocx,
+              "blob",
+              { title: "Benchmark" },
+              undefined,
+              createMemoryCachePluginProps(),
+            )
+            .process(sampleMd);
           return { blob: (await res.result) as Blob };
         },
       },
@@ -605,39 +621,17 @@ export const getBenchmarkSuites = (
         name: "remark-docx (inokawa/remark-docx)",
         pkg: "remark-docx",
         description:
-          "Single-package Unified remark-to-DOCX compiler (baseline ecosystem comparison).",
+          "Single-package Unified remark-to-DOCX compiler with plugins on full sample.md (baseline ecosystem comparison).",
         fidelityNote:
-          "Monolithic remark plugin with built-in math & GFM tables; zero-config baseline.",
+          "Full inokawa/remark-docx plugin set (toc, pageNumbers, mermaid, shiki); Chart.js & CSS HTML tables unsupported.",
         docsUrl: "https://github.com/inokawa/remark-docx",
-        prepare: ensureCoreWarmup,
+        prepare: prepareFullSampleTarget,
         run: async () => {
           const nonce = Math.floor(Math.random() * 1e9);
-          const res = await unified()
-            .use(remarkParse)
-            .use(remarkGfm)
-            .use(remarkMath)
-            .use(remarkFrontmatter)
-            .use(inokawaRemarkDocx)
-            .process(`${STANDARD_MIXED_MD}\n\nRun: ${nonce}`);
-          const output =
-            res.result ??
-            (res.data as { docx?: Uint8Array | Blob } | undefined)?.docx;
-          if (output instanceof Blob) {
-            return { blob: output };
-          }
-          if (output instanceof Uint8Array || ArrayBuffer.isView(output)) {
-            const copy = new Uint8Array(
-              output.buffer,
-              output.byteOffset,
-              output.byteLength,
-            );
-            return {
-              blob: new Blob([new Uint8Array(copy)], {
-                type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-              }),
-            };
-          }
-          throw new Error("remark-docx produced empty output");
+          const sampleMd = `${await loadSampleMarkdown()}\n\nRun: ${nonce}`;
+          return {
+            blob: await runInokawaRemarkDocx(sampleMd, true),
+          };
         },
       },
     ],

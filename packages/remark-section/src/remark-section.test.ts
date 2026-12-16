@@ -452,4 +452,12 @@ describe("@m2d/remark-section", () => {
     expect(tree.children[2].data?.direction).toBe("rtl");
     expect(tree.children[3].data?.columns).toBe(2);
   });
+
+  it("reports non-object margins config via onError callback", () => {
+    const errors: string[] = [];
+    buildSectionProps({ margins: "invalid-margins" }, undefined, (err) =>
+      errors.push(err.message),
+    );
+    expect(errors.some((e) => e.includes("Invalid margin config"))).toBe(true);
+  });
 });

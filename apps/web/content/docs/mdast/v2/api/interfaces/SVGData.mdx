@@ -35,7 +35,7 @@ declare module 'mdast' {
 
 > `optional` **alignment?**: `"left"` \| `"right"` \| `"start"` \| `"center"` \| `"end"` \| `"both"` \| `"mediumKashida"` \| `"distribute"` \| `"numTab"` \| `"highKashida"` \| `"lowKashida"` \| `"thaiDistribute"`
 
-Defined in: [packages/mdast/src/index.ts:100](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L100)
+Defined in: [packages/mdast/src/index.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L110)
 
 #### Inherited from
 
@@ -47,7 +47,7 @@ Defined in: [packages/mdast/src/index.ts:100](https://github.com/md2docx/md2docx
 
 > `optional` **allCaps?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:111](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L111)
+Defined in: [packages/mdast/src/index.ts:121](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L121)
 
 #### Inherited from
 
@@ -59,7 +59,7 @@ Defined in: [packages/mdast/src/index.ts:111](https://github.com/md2docx/md2docx
 
 > `optional` **altText?**: `DocPropertiesOptions` \| \{ `description?`: `string`; `name?`: `string`; `title?`: `string`; \}
 
-Defined in: [packages/mdast/src/index.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L125)
+Defined in: [packages/mdast/src/index.ts:135](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L135)
 
 #### Inherited from
 
@@ -71,7 +71,7 @@ Defined in: [packages/mdast/src/index.ts:125](https://github.com/md2docx/md2docx
 
 > `optional` **bold?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:101](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L101)
+Defined in: [packages/mdast/src/index.ts:111](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L111)
 
 #### Inherited from
 
@@ -83,7 +83,7 @@ Defined in: [packages/mdast/src/index.ts:101](https://github.com/md2docx/md2docx
 
 > `optional` **border?**: [`Mutable`](../type-aliases/Mutable.mdx)\<`IBorderOptions` \| `IBordersOptions`\>
 
-Defined in: [packages/mdast/src/index.ts:99](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L99)
+Defined in: [packages/mdast/src/index.ts:109](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L109)
 
 #### Inherited from
 
@@ -95,7 +95,7 @@ Defined in: [packages/mdast/src/index.ts:99](https://github.com/md2docx/md2docx/
 
 > `optional` **checked?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:122](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L122)
+Defined in: [packages/mdast/src/index.ts:132](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L132)
 
 #### Inherited from
 
@@ -107,7 +107,7 @@ Defined in: [packages/mdast/src/index.ts:122](https://github.com/md2docx/md2docx
 
 > `optional` **color?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:115](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L115)
+Defined in: [packages/mdast/src/index.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L125)
 
 #### Inherited from
 
@@ -119,7 +119,7 @@ Defined in: [packages/mdast/src/index.ts:115](https://github.com/md2docx/md2docx
 
 > `optional` **emphasisMark?**: `Record`\<`string`, `never`\>
 
-Defined in: [packages/mdast/src/index.ts:109](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L109)
+Defined in: [packages/mdast/src/index.ts:119](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L119)
 
 #### Inherited from
 
@@ -127,11 +127,21 @@ Defined in: [packages/mdast/src/index.ts:109](https://github.com/md2docx/md2docx
 
 ***
 
+### fallbackMode?
+
+> `optional` **fallbackMode?**: `"code"` \| `"warn"` \| `"silent"`
+
+Defined in: [packages/mdast/src/index.ts:57](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L57)
+
+Optional fallback mode override (`"code" | "warn" | "silent"`) on render failure.
+
+***
+
 ### frame?
 
 > `optional` **frame?**: `IFrameOptions`
 
-Defined in: [packages/mdast/src/index.ts:117](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L117)
+Defined in: [packages/mdast/src/index.ts:127](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L127)
 
 #### Inherited from
 
@@ -161,7 +171,7 @@ be used.
 
 > `optional` **height?**: `number`
 
-Defined in: [packages/mdast/src/index.ts:129](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L129)
+Defined in: [packages/mdast/src/index.ts:139](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L139)
 
 #### Inherited from
 
@@ -173,7 +183,7 @@ Defined in: [packages/mdast/src/index.ts:129](https://github.com/md2docx/md2docx
 
 > `optional` **highlight?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:116](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L116)
+Defined in: [packages/mdast/src/index.ts:126](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L126)
 
 #### Inherited from
 
@@ -221,11 +231,41 @@ be used.
 
 > `optional` **italics?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:102](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L102)
+Defined in: [packages/mdast/src/index.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L112)
 
 #### Inherited from
 
 [`Data`](Data.mdx).[`italics`](Data.mdx#italics)
+
+***
+
+### layout?
+
+> `optional` **layout?**: `unknown`
+
+Defined in: [packages/mdast/src/index.ts:61](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L61)
+
+Optional per-node auto-layout configuration.
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `number`
+
+Defined in: [packages/mdast/src/index.ts:55](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L55)
+
+Optional max height override (in pixels) forwarded to image rasterizers.
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `number`
+
+Defined in: [packages/mdast/src/index.ts:53](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L53)
+
+Optional max width override (in pixels) forwarded to image rasterizers.
 
 ***
 
@@ -243,7 +283,7 @@ Mermaid source code
 
 > `optional` **name?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:124](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L124)
+Defined in: [packages/mdast/src/index.ts:134](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L134)
 
 #### Inherited from
 
@@ -255,7 +295,7 @@ Defined in: [packages/mdast/src/index.ts:124](https://github.com/md2docx/md2docx
 
 > `optional` **pre?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L118)
+Defined in: [packages/mdast/src/index.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L128)
 
 #### Inherited from
 
@@ -267,7 +307,7 @@ Defined in: [packages/mdast/src/index.ts:118](https://github.com/md2docx/md2docx
 
 > `optional` **smallCaps?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L112)
+Defined in: [packages/mdast/src/index.ts:122](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L122)
 
 #### Inherited from
 
@@ -279,7 +319,7 @@ Defined in: [packages/mdast/src/index.ts:112](https://github.com/md2docx/md2docx
 
 > `optional` **strike?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L110)
+Defined in: [packages/mdast/src/index.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L120)
 
 #### Inherited from
 
@@ -291,7 +331,7 @@ Defined in: [packages/mdast/src/index.ts:110](https://github.com/md2docx/md2docx
 
 > `optional` **style?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L120)
+Defined in: [packages/mdast/src/index.ts:130](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L130)
 
 #### Inherited from
 
@@ -303,7 +343,7 @@ Defined in: [packages/mdast/src/index.ts:120](https://github.com/md2docx/md2docx
 
 > `optional` **subScript?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:113](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L113)
+Defined in: [packages/mdast/src/index.ts:123](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L123)
 
 #### Inherited from
 
@@ -315,7 +355,7 @@ Defined in: [packages/mdast/src/index.ts:113](https://github.com/md2docx/md2docx
 
 > `optional` **superScript?**: `boolean`
 
-Defined in: [packages/mdast/src/index.ts:114](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L114)
+Defined in: [packages/mdast/src/index.ts:124](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L124)
 
 #### Inherited from
 
@@ -327,7 +367,7 @@ Defined in: [packages/mdast/src/index.ts:114](https://github.com/md2docx/md2docx
 
 > `optional` **tag?**: `"symbol"` \| `"object"` \| `"style"` \| `"a"` \| `"abbr"` \| `"address"` \| `"area"` \| `"article"` \| `"aside"` \| `"audio"` \| `"b"` \| `"base"` \| `"bdi"` \| `"bdo"` \| `"blockquote"` \| `"body"` \| `"br"` \| `"button"` \| `"canvas"` \| `"caption"` \| `"cite"` \| `"code"` \| `"col"` \| `"colgroup"` \| `"data"` \| `"datalist"` \| `"dd"` \| `"del"` \| `"details"` \| `"dfn"` \| `"dialog"` \| `"div"` \| `"dl"` \| `"dt"` \| `"em"` \| `"embed"` \| `"fieldset"` \| `"figcaption"` \| `"figure"` \| `"footer"` \| `"form"` \| `"h1"` \| `"h2"` \| `"h3"` \| `"h4"` \| `"h5"` \| `"h6"` \| `"head"` \| `"header"` \| `"hgroup"` \| `"hr"` \| `"html"` \| `"i"` \| `"iframe"` \| `"img"` \| `"input"` \| `"ins"` \| `"kbd"` \| `"label"` \| `"legend"` \| `"li"` \| `"link"` \| `"main"` \| `"map"` \| `"mark"` \| `"menu"` \| `"meta"` \| `"meter"` \| `"nav"` \| `"noscript"` \| `"ol"` \| `"optgroup"` \| `"option"` \| `"output"` \| `"p"` \| `"picture"` \| `"pre"` \| `"progress"` \| `"q"` \| `"rp"` \| `"rt"` \| `"ruby"` \| `"s"` \| `"samp"` \| `"script"` \| `"search"` \| `"section"` \| `"select"` \| `"slot"` \| `"small"` \| `"source"` \| `"span"` \| `"strong"` \| `"sub"` \| `"summary"` \| `"sup"` \| `"table"` \| `"tbody"` \| `"td"` \| `"template"` \| `"textarea"` \| `"tfoot"` \| `"th"` \| `"thead"` \| `"time"` \| `"title"` \| `"tr"` \| `"track"` \| `"u"` \| `"ul"` \| `"var"` \| `"video"` \| `"wbr"` \| `"animate"` \| `"animateMotion"` \| `"animateTransform"` \| `"circle"` \| `"clipPath"` \| `"defs"` \| `"desc"` \| `"ellipse"` \| `"feBlend"` \| `"feColorMatrix"` \| `"feComponentTransfer"` \| `"feComposite"` \| `"feConvolveMatrix"` \| `"feDiffuseLighting"` \| `"feDisplacementMap"` \| `"feDistantLight"` \| `"feDropShadow"` \| `"feFlood"` \| `"feFuncA"` \| `"feFuncB"` \| `"feFuncG"` \| `"feFuncR"` \| `"feGaussianBlur"` \| `"feImage"` \| `"feMerge"` \| `"feMergeNode"` \| `"feMorphology"` \| `"feOffset"` \| `"fePointLight"` \| `"feSpecularLighting"` \| `"feSpotLight"` \| `"feTile"` \| `"feTurbulence"` \| `"filter"` \| `"foreignObject"` \| `"g"` \| `"image"` \| `"line"` \| `"linearGradient"` \| `"marker"` \| `"mask"` \| `"metadata"` \| `"mpath"` \| `"path"` \| `"pattern"` \| `"polygon"` \| `"polyline"` \| `"radialGradient"` \| `"rect"` \| `"set"` \| `"stop"` \| `"svg"` \| `"switch"` \| `"text"` \| `"textPath"` \| `"tspan"` \| `"use"` \| `"view"`
 
-Defined in: [packages/mdast/src/index.ts:119](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L119)
+Defined in: [packages/mdast/src/index.ts:129](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L129)
 
 #### Inherited from
 
@@ -339,7 +379,7 @@ Defined in: [packages/mdast/src/index.ts:119](https://github.com/md2docx/md2docx
 
 > `optional` **type?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:121](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L121)
+Defined in: [packages/mdast/src/index.ts:131](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L131)
 
 #### Inherited from
 
@@ -347,11 +387,21 @@ Defined in: [packages/mdast/src/index.ts:121](https://github.com/md2docx/md2docx
 
 ***
 
+### unbreakable?
+
+> `optional` **unbreakable?**: `boolean`
+
+Defined in: [packages/mdast/src/index.ts:59](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L59)
+
+Keep diagram unbreakable across page boundaries when supported.
+
+***
+
 ### underline?
 
 > `optional` **underline?**: \{ `color`: `string`; `type`: `"single"` \| `"words"` \| `"double"` \| `"thick"` \| `"dotted"` \| `"dottedHeavy"` \| `"dash"` \| `"dashedHeavy"` \| `"dashLong"` \| `"dashLongHeavy"` \| `"dotDash"` \| `"dashDotHeavy"` \| `"dotDotDash"` \| `"dashDotDotHeavy"` \| `"wave"` \| `"wavyHeavy"` \| `"wavyDouble"` \| `"none"`; \} \| `Record`\<`string`, `never`\>
 
-Defined in: [packages/mdast/src/index.ts:103](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L103)
+Defined in: [packages/mdast/src/index.ts:113](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L113)
 
 #### Inherited from
 
@@ -363,7 +413,7 @@ Defined in: [packages/mdast/src/index.ts:103](https://github.com/md2docx/md2docx
 
 > `optional` **value?**: `string`
 
-Defined in: [packages/mdast/src/index.ts:123](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L123)
+Defined in: [packages/mdast/src/index.ts:133](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L133)
 
 #### Inherited from
 
@@ -375,7 +425,7 @@ Defined in: [packages/mdast/src/index.ts:123](https://github.com/md2docx/md2docx
 
 > `optional` **width?**: `number`
 
-Defined in: [packages/mdast/src/index.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L128)
+Defined in: [packages/mdast/src/index.ts:138](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/index.ts#L138)
 
 #### Inherited from
 

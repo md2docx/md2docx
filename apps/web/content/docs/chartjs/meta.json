@@ -1,0 +1,12 @@
+{
+  "title": "@m2d/chartjs",
+  "description": "Chart.js to DOCX Plugin",
+  "tagLine": "Enhance Markdown-to-DOCX conversion with Chart.js data visualization support using this plugin for @m2d/core. Parses JSON and TOML chart configs into crisp high-DPI PNG images.",
+  "lastModified": "2026-12-16T11:52:37.065Z",
+  "version": "0.1.0",
+  "root": true,
+  "icon": "BarChart3",
+  "pages": [
+    "v0"
+  ]
+}

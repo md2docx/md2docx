@@ -6,7 +6,7 @@
 
 # Interface: RemarkSectionProps
 
-Defined in: [packages/remark-docx/src/index.ts:32](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L32)
+Defined in: [packages/remark-docx/src/index.ts:34](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L34)
 
 Defines properties for a document section, omitting the "children" property from ISectionOptions.
 Also defining properties for MDAST to DOCX conversion
@@ -21,7 +21,7 @@ Also defining properties for MDAST to DOCX conversion
 
 > `optional` **blockquoteStyle?**: `BlockquoteStyleOptions`
 
-Defined in: [packages/core/src/utils.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L140)
+Defined in: [packages/core/src/utils.ts:179](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L179)
 
 Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
 
@@ -31,11 +31,39 @@ Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
 
 ***
 
+### columns?
+
+> `optional` **columns?**: `number`
+
+Defined in: [packages/core/src/utils.ts:149](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L149)
+
+Number of page columns in the section.
+
+#### Inherited from
+
+`ISectionProps.columns`
+
+***
+
+### direction?
+
+> `optional` **direction?**: `TextDirectionMode`
+
+Defined in: [packages/core/src/utils.ts:139](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L139)
+
+Text direction for the section (`"ltr"`, `"rtl"`, or `"vertical"`).
+
+#### Inherited from
+
+`ISectionProps.direction`
+
+***
+
 ### footerAst?
 
 > `optional` **footerAst?**: `FooterAst`
 
-Defined in: [packages/core/src/utils.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L125)
+Defined in: [packages/core/src/utils.ts:164](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L164)
 
 Pre-parsed MDAST Root for section footers.
 
@@ -49,7 +77,7 @@ Pre-parsed MDAST Root for section footers.
 
 > `optional` **footerMarkdown?**: `FooterMarkdown`
 
-Defined in: [packages/remark-docx/src/index.ts:34](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L34)
+Defined in: [packages/remark-docx/src/index.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L36)
 
 ***
 
@@ -89,7 +117,7 @@ Footer for the first page of the section.
 
 > `optional` **footerStyle?**: `false` \| `HeaderFooterStyleOptions`
 
-Defined in: [packages/core/src/utils.ts:135](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L135)
+Defined in: [packages/core/src/utils.ts:174](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L174)
 
 Styling options for `footerAst`, or `false` to disable default footer spacing/border.
 
@@ -103,7 +131,7 @@ Styling options for `footerAst`, or `false` to disable default footer spacing/bo
 
 > `optional` **footnoteProps?**: `Omit`\<`Mutable`\<`IParagraphOptions`\>, `"children"`\> & `object` & `Mutable`\<`Omit`\<`IRunOptions`, `"children"`\>\> & `object`
 
-Defined in: [packages/core/src/utils.ts:115](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L115)
+Defined in: [packages/core/src/utils.ts:154](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L154)
 
 Configures paragraph and run styling options specifically for footnote content rendering
 
@@ -131,7 +159,7 @@ Configures paragraph and run styling options specifically for footnote content r
 
 > `optional` **headerAst?**: `HeaderAst`
 
-Defined in: [packages/core/src/utils.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L120)
+Defined in: [packages/core/src/utils.ts:159](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L159)
 
 Pre-parsed MDAST Root for section headers.
 
@@ -145,7 +173,7 @@ Pre-parsed MDAST Root for section headers.
 
 > `optional` **headerMarkdown?**: `HeaderMarkdown`
 
-Defined in: [packages/remark-docx/src/index.ts:33](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L33)
+Defined in: [packages/remark-docx/src/index.ts:35](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/src/index.ts#L35)
 
 ***
 
@@ -185,13 +213,28 @@ Header for the first page of the section.
 
 > `optional` **headerStyle?**: `false` \| `HeaderFooterStyleOptions`
 
-Defined in: [packages/core/src/utils.ts:130](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L130)
+Defined in: [packages/core/src/utils.ts:169](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L169)
 
 Styling options for `headerAst`, or `false` to disable default header spacing/border.
 
 #### Inherited from
 
 `ISectionProps.headerStyle`
+
+***
+
+### inheritStyles?
+
+> `optional` **inheritStyles?**: `boolean`
+
+Defined in: [packages/core/src/utils.ts:185](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L185)
+
+When `true`, omits hardcoded inline font/color/spacing overrides (e.g. `Consolas` on code)
+so an external `.docx` template's `styles.xml` takes precedence.
+
+#### Inherited from
+
+`ISectionProps.inheritStyles`
 
 ***
 
@@ -209,11 +252,62 @@ Section properties such as page size, margins, and orientation.
 
 ***
 
+### rtl?
+
+> `optional` **rtl?**: `boolean`
+
+Defined in: [packages/core/src/utils.ts:144](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L144)
+
+Shorthand to enable right-to-left (`bidirectional: true`) on paragraphs and runs.
+
+#### Inherited from
+
+`ISectionProps.rtl`
+
+***
+
+### styleMap?
+
+> `optional` **styleMap?**: `Partial`\<`Record`\<`TemplateStyleRole`, `string`\>\>
+
+Defined in: [packages/core/src/utils.ts:190](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L190)
+
+Optional semantic role-to-`w:styleId` map resolved from a template's `word/styles.xml`.
+
+#### Inherited from
+
+`ISectionProps.styleMap`
+
+***
+
+### thematicBreak?
+
+> `optional` **thematicBreak?**: `ThematicBreakMode`
+
+Defined in: [packages/core/src/utils.ts:134](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L134)
+
+How Markdown `thematicBreak` (`---`) is rendered.
+- `"hr"`: Horizontal rule paragraph (default)
+- `"pageBreak"`: Page break paragraph
+- `"sectionBreak"`: Splits into a new Word section
+
+#### Default
+
+```ts
+"hr"
+```
+
+#### Inherited from
+
+`ISectionProps.thematicBreak`
+
+***
+
 ### trimInnerSpaces?
 
 > `optional` **trimInnerSpaces?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L110)
+Defined in: [packages/core/src/utils.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L125)
 
 Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
@@ -227,7 +321,7 @@ Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
 > `optional` **useTitle?**: `boolean`
 
-Defined in: [packages/core/src/utils.ts:105](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L105)
+Defined in: [packages/core/src/utils.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/core/src/utils.ts#L120)
 
 If true, H1 corresponds to the title, H2 to Heading1, etc.
 

@@ -1,0 +1,29 @@
+[**@m2d/mermaid-pele**](../index.mdx)
+
+***
+
+[@m2d/mermaid-pele](../index.mdx) / resolvePeleCssVariables
+
+# Function: resolvePeleCssVariables()
+
+> **resolvePeleCssVariables**(`svg`, `cssVariables?`): `string`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:283](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L283)
+
+Resolves CSS custom properties (`var(--name, fallback)`) inside SVG tag attributes
+for `pele` output so `sharp`, `OffscreenCanvas`, and Word render colors accurately.
+Technique adapted from `inokawa/remark-docx`.
+
+## Parameters
+
+### svg
+
+`string`
+
+### cssVariables?
+
+`Record`\<`string`, `string`\>
+
+## Returns
+
+`string`

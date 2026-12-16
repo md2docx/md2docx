@@ -8,7 +8,7 @@
 
 > `const` **remarkDocx**: `Plugin`\<\[`outputType?`: `OutputType`, `docxProps?`: `IDocxProps`, `sectionProps?`: [`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx), `pluginProps?`: [`Mdast2DocxNodePluginProps`](../interfaces/Mdast2DocxNodePluginProps.mdx)\], `Root`\>
 
-Defined in: [packages/remark-docx-node/src/index.ts:87](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx-node/src/index.ts#L87)
+Defined in: [packages/remark-docx-node/src/index.ts:92](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx-node/src/index.ts#L92)
 
 A unified compiler plugin to convert MDAST to DOCX on Node.js using `mdast2docx/plugins/node`.
 Automatically configures `codePlugin`, `nodeHtmlPlugin`, `nodeImagePlugin`, and `nodeMermaidPlugin` for server-side rasterization and parsing.
@@ -17,8 +17,8 @@ Automatically configures `codePlugin`, `nodeHtmlPlugin`, `nodeImagePlugin`, and 
 
 **outputType**
 
-The output type for DOCX generation (e.g. "blob", "buffer", "base64").
-                    Defaults to `"blob"`.
+The output type for DOCX generation (e.g. "uint8array", "blob", "buffer", "base64").
+                    Defaults to `"uint8array"`.
 
 ## Param
 

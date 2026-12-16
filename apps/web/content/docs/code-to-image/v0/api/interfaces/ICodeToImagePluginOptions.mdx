@@ -1,0 +1,111 @@
+[**@m2d/code-to-image**](../index.mdx)
+
+***
+
+[@m2d/code-to-image](../index.mdx) / ICodeToImagePluginOptions
+
+# Interface: ICodeToImagePluginOptions
+
+Defined in: [code-to-image.ts:24](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L24)
+
+Configuration options for `codeToImagePlugin`.
+
+## Properties
+
+### align?
+
+> `optional` **align?**: `"center"` \| `"left"` \| `"right"`
+
+Defined in: [code-to-image.ts:47](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L47)
+
+Horizontal alignment of the rendered image paragraph.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
+
+Defined in: [code-to-image.ts:58](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L58)
+
+Optional in-memory cache object for sharing across runs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<CodeImageSource \| null \| undefined\>
+
+Defined in: [code-to-image.ts:63](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L63)
+
+Optional persistent cache configuration.
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [code-to-image.ts:53](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L53)
+
+Maximum number of concurrent render calls.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### debug?
+
+> `optional` **debug?**: `boolean`
+
+Defined in: [code-to-image.ts:69](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L69)
+
+Enable warning logs when `render` throws an error.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### langs?
+
+> `optional` **langs?**: readonly `string`[]
+
+Defined in: [code-to-image.ts:41](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L41)
+
+Optional language filter. When provided, only code blocks whose `lang` matches
+(case-insensitive) are passed to `render`.
+
+***
+
+### render
+
+> **render**: (`node`) => [`CodeImageSource`](../type-aliases/CodeImageSource.mdx) \| `Promise`\<CodeImageSource \| null \| undefined\> \| `null` \| `undefined`
+
+Defined in: [code-to-image.ts:29](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L29)
+
+Renders a MDAST `code` node into image bytes (`Uint8Array` / `ArrayBuffer`) or an SVG string.
+Return `null` or `undefined` to fall through to subsequent code plugins.
+
+#### Parameters
+
+##### node
+
+`Code`
+
+#### Returns
+
+[`CodeImageSource`](../type-aliases/CodeImageSource.mdx) \| `Promise`\<CodeImageSource \| null \| undefined\> \| `null` \| `undefined`

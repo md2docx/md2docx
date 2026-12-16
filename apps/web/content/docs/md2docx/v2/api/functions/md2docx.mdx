@@ -36,15 +36,15 @@ Default section properties (page size, margins, plugins).
 
 ### outputType?
 
-keyof `OutputByType` = `"blob"`
+keyof `OutputByType` = `"uint8array"`
 
-Desired DOCX output format (`"blob"`, `"buffer"`, `"base64"`, etc.). Default: `"blob"`.
+Desired DOCX output format (`"uint8array"`, `"blob"`, `"buffer"`, `"base64"`, etc.). Default: `"uint8array"`.
 
 ### pluginProps?
 
 [`Mdast2DocxPluginProps`](../interfaces/Mdast2DocxPluginProps.mdx)
 
-Configurations for default plugins (code, mermaid, list, table, emoji, image, html, math, frontmatter), or pass `false` to disable any default plugin.
+Configurations for default plugins (code, mermaid, chartjs, list, table, emoji, image, html, math, frontmatter), or pass `false` to disable any default plugin.
 
 ## Returns
 

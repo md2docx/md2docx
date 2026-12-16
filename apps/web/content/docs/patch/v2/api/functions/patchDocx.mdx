@@ -8,7 +8,7 @@
 
 > **patchDocx**\<`T`\>(`__namedParameters`): `Promise`\<`OutputByType`\[`T`\]\>
 
-Defined in: [packages/patch/src/patch.ts:244](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L244)
+Defined in: [packages/patch/src/patch.ts:272](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L272)
 
 Patches an existing `.docx` template by compiling MDAST patches into OpenXML nodes
 using `@m2d/core` and `docx`'s `patchDocument`.
@@ -20,7 +20,7 @@ parsing belongs in higher-level wrappers such as `@m2d/md2docx` or `@m2d/cli`.
 
 ### T
 
-`T` *extends* keyof `OutputByType` = `"blob"`
+`T` *extends* keyof `OutputByType` = `"uint8array"`
 
 ## Parameters
 

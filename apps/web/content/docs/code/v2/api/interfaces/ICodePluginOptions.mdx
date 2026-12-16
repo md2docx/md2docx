@@ -56,6 +56,22 @@ true
 
 ***
 
+### excludeLangs?
+
+> `optional` **excludeLangs?**: `string`[]
+
+Defined in: [types.ts:170](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L170)
+
+Languages to skip (case-insensitive) so downstream diagram/chart plugins or core fallback handle them.
+
+#### Default
+
+```ts
+[]
+```
+
+***
+
 ### fontFamily?
 
 > `optional` **fontFamily?**: `string`
@@ -135,7 +151,7 @@ true
 
 > `optional` **keepTogetherMaxLines?**: `number`
 
-Defined in: [types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+Defined in: [types.ts:177](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L177)
 
 Maximum number of lines for which a code block is kept together on a single page.
 Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they don't split awkwardly across pages.
@@ -148,11 +164,39 @@ Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they 
 
 ***
 
+### langAliases?
+
+> `optional` **langAliases?**: `Record`\<`string`, `string`\>
+
+Defined in: [types.ts:164](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L164)
+
+Optional mapping of raw MDAST language identifiers to display labels in the header badge
+(e.g. `{ ts: "TypeScript", py: "Python" }`).
+
+***
+
+### languageBadge?
+
+> `optional` **languageBadge?**: `boolean`
+
+Defined in: [types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+
+Whether to show an uppercase language header bar above fenced code blocks when a language is specified.
+Applies when rendering as a table (`blockType: "table"` or `lineNumbers: true`).
+
+#### Default
+
+```ts
+false
+```
+
+***
+
 ### layout?
 
 > `optional` **layout?**: `AutoLayoutConfig`\<`Code`\>
 
-Defined in: [types.ts:165](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L165)
+Defined in: [types.ts:184](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L184)
 
 Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
 By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while

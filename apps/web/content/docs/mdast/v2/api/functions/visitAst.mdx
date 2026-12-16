@@ -1,0 +1,42 @@
+[**@m2d/mdast**](../index.mdx)
+
+***
+
+[@m2d/mdast](../index.mdx) / visitAst
+
+# Function: visitAst()
+
+> **visitAst**\<`TNode`\>(`node`, `visitor`, `index?`, `parent?`): `void`
+
+Defined in: [packages/mdast/src/utils.ts:58](https://github.com/md2docx/md2docx/blob/main/packages/mdast/src/utils.ts#L58)
+
+Zero-dependency recursive AST visitor.
+Returning `false` from `visitor` skips descending into `node.children`.
+
+## Type Parameters
+
+### TNode
+
+`TNode` *extends* `object`
+
+## Parameters
+
+### node
+
+`TNode`
+
+### visitor
+
+(`node`, `index?`, `parent?`) => `boolean` \| `undefined`
+
+### index?
+
+`number`
+
+### parent?
+
+`TNode`
+
+## Returns
+
+`void`

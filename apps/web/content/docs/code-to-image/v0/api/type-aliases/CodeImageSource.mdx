@@ -1,0 +1,15 @@
+[**@m2d/code-to-image**](../index.mdx)
+
+***
+
+[@m2d/code-to-image](../index.mdx) / CodeImageSource
+
+# Type Alias: CodeImageSource
+
+> **CodeImageSource** = `ArrayBuffer` \| `Uint8Array` \| `string`
+
+Defined in: [code-to-image.ts:19](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L19)
+
+Supported return types from a `codeToImagePlugin` renderer.
+Returning `null` or `undefined` leaves the code node untouched so subsequent plugins
+(e.g. `@m2d/code` or `@m2d/code-shiki`) can handle it.

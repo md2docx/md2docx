@@ -8,7 +8,7 @@
 
 > **patchDocx**\<`T`\>(`__namedParameters`): `Promise`\<`OutputByType`\[`T`\]\>
 
-Defined in: [packages/md2docx/src/patch.ts:77](https://github.com/md2docx/md2docx/blob/main/packages/md2docx/src/patch.ts#L77)
+Defined in: [packages/md2docx/src/patch.ts:82](https://github.com/md2docx/md2docx/blob/main/packages/md2docx/src/patch.ts#L82)
 
 Patches an existing `.docx` template using Markdown strings, MDAST trees, or native `docx` patches.
 Automatically wires default `@m2d/*` browser plugins and optional frontmatter placeholder mapping.
@@ -17,7 +17,7 @@ Automatically wires default `@m2d/*` browser plugins and optional frontmatter pl
 
 ### T
 
-`T` *extends* keyof `OutputByType` = `"blob"`
+`T` *extends* keyof `OutputByType` = `"uint8array"`
 
 ## Parameters
 

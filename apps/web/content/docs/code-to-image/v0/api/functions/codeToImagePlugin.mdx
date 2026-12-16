@@ -1,0 +1,28 @@
+[**@m2d/code-to-image**](../index.mdx)
+
+***
+
+[@m2d/code-to-image](../index.mdx) / codeToImagePlugin
+
+# Function: codeToImagePlugin()
+
+> **codeToImagePlugin**(`options`): `IPlugin`
+
+Defined in: [code-to-image.ts:201](https://github.com/md2docx/md2docx/blob/main/packages/code-to-image/src/code-to-image.ts#L201)
+
+Generic plugin to render fenced `code` blocks as images (SVG, PNG, JPEG, GIF, BMP)
+using a custom `render` callback.
+
+Inspired by `inokawa/remark-docx`'s `codeToImagePlugin` primitive.
+Returning `null` or `undefined` from `render` leaves the code block untouched
+so subsequent plugins (such as `@m2d/code` or `@m2d/code-shiki`) handle it.
+
+## Parameters
+
+### options
+
+[`ICodeToImagePluginOptions`](../interfaces/ICodeToImagePluginOptions.mdx)
+
+## Returns
+
+`IPlugin`

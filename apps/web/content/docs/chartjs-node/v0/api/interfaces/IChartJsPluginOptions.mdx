@@ -1,0 +1,251 @@
+[**@m2d/chartjs-node**](../index.mdx)
+
+***
+
+[@m2d/chartjs-node](../index.mdx) / IChartJsPluginOptions
+
+# Interface: IChartJsPluginOptions
+
+Defined in: [chartjs/src/types.ts:22](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L22)
+
+## Extended by
+
+- [`IChartJsNodePluginOptions`](IChartJsNodePluginOptions.mdx)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: `ChartAlign`
+
+Defined in: [chartjs/src/types.ts:61](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L61)
+
+Horizontal alignment of the rendered chart paragraph.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### autoRotate?
+
+> `optional` **autoRotate?**: `boolean`
+
+Defined in: [chartjs/src/types.ts:73](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L73)
+
+Automatically rotate wide or dense charts (`width >= 750 && height / width <= 0.6`,
+or dense category/bar charts) to a landscape section when the current section is portrait.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### backgroundColor?
+
+> `optional` **backgroundColor?**: `string`
+
+Defined in: [chartjs/src/types.ts:55](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L55)
+
+Background color painted behind the chart before rendering.
+Set to `"transparent"` to omit background fill.
+
+#### Default
+
+```ts
+"#ffffff"
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [chartjs/src/types.ts:101](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L101)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+Defined in: [chartjs/src/types.ts:106](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L106)
+
+Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+
+***
+
+### chartConfig?
+
+> `optional` **chartConfig?**: `Partial`\<`ChartConfiguration`\<keyof `ChartTypeRegistry`, (`number` \| \[`number`, `number`\] \| `Point` \| `BubbleDataPoint` \| `null`)[], `unknown`\>\>
+
+Defined in: [chartjs/src/types.ts:66](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L66)
+
+Default Chart.js configuration merged under each chart's own config.
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [chartjs/src/types.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L118)
+
+Maximum number of concurrent chart renders.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### dpi?
+
+> `optional` **dpi?**: `number`
+
+Defined in: [chartjs/src/types.ts:48](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L48)
+
+DPI used when converting chart pixel dimensions to twips for adaptive layout calculations.
+
+#### Default
+
+```ts
+96
+```
+
+***
+
+### fallbackMode?
+
+> `optional` **fallbackMode?**: [`ChartFallbackMode`](../type-aliases/ChartFallbackMode.mdx)
+
+Defined in: [chartjs/src/types.ts:88](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L88)
+
+Strategy when chart parsing or rendering fails:
+- `"code"`: Fall back to a standard monospace code block preserving the source.
+- `"warn"`: Emit a warning paragraph.
+- `"silent"`: Drop the chart block completely.
+
+#### Default
+
+```ts
+"code"
+```
+
+***
+
+### height?
+
+> `optional` **height?**: `number`
+
+Defined in: [chartjs/src/types.ts:35](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L35)
+
+Default logical height in pixels when not specified in the chart config or code block meta.
+Clamped to `[100, 2400]`.
+
+#### Default
+
+```ts
+450
+```
+
+***
+
+### layout?
+
+> `optional` **layout?**: `AutoLayoutConfig`\<`Code`\>
+
+Defined in: [chartjs/src/types.ts:79](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L79)
+
+Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
+
+#### Default
+
+```ts
+"fit"
+```
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [chartjs/src/types.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L112)
+
+Clean up cached entries that are not used for the specified minutes.
+
+#### Default
+
+```ts
+30 * 24 * 60 (30 days)
+```
+
+***
+
+### renderer?
+
+> `optional` **renderer?**: (`parsed`, `options`) => `Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+Defined in: [chartjs/src/types.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L93)
+
+Optional custom chart renderer returning PNG bytes.
+
+#### Parameters
+
+##### parsed
+
+[`IParsedChartInput`](IParsedChartInput.mdx)
+
+##### options
+
+`IChartJsPluginOptions`
+
+#### Returns
+
+`Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+***
+
+### scale?
+
+> `optional` **scale?**: `number`
+
+Defined in: [chartjs/src/types.ts:42](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L42)
+
+Device pixel scale factor for crisp high-DPI PNG output.
+Clamped to `[1, 4]`.
+
+#### Default
+
+```ts
+2
+```
+
+***
+
+### width?
+
+> `optional` **width?**: `number`
+
+Defined in: [chartjs/src/types.ts:28](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/types.ts#L28)
+
+Default logical width in pixels when not specified in the chart config or code block meta.
+Clamped to `[100, 2400]`.
+
+#### Default
+
+```ts
+800
+```

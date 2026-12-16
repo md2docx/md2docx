@@ -6,15 +6,31 @@
 
 # Interface: IMermaidNodePluginOptions
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:25](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L25)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:22](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L22)
 
 ## Properties
+
+### align?
+
+> `optional` **align?**: `"center"` \| `"left"` \| `"right"`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:69](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L69)
+
+Horizontal alignment of the rendered diagram paragraph.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
 
 ### cache?
 
 > `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:51](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L51)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:48](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L48)
 
 In-memory cache object, useful for cache sharing across plugins.
 
@@ -24,7 +40,7 @@ In-memory cache object, useful for cache sharing across plugins.
 
 > `optional` **cacheConfig?**: `CacheConfigType`\<[`RenderResultLike`](RenderResultLike.mdx) \| `undefined`\>
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:54](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L54)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:51](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L51)
 
 Configure caching
 
@@ -34,7 +50,7 @@ Configure caching
 
 > `optional` **concurrency?**: `number`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:60](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L60)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:57](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L57)
 
 Maximum number of Mermaid diagrams rendered concurrently.
 
@@ -50,7 +66,7 @@ Maximum number of Mermaid diagrams rendered concurrently.
 
 > `optional` **debug?**: `boolean`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:66](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L66)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:63](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L63)
 
 Enable verbose warning logs on Mermaid render or recovery failures.
 
@@ -62,11 +78,21 @@ false
 
 ***
 
+### fallbackMode?
+
+> `optional` **fallbackMode?**: `"code"` \| `"warn"` \| `"silent"`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:84](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L84)
+
+Fallback mode on render failure (`"code" | "warn" | "silent"`), forwarded via `svgNode.data`.
+
+***
+
 ### fixMermaid?
 
 > `optional` **fixMermaid?**: (`mermaidCode`, `error`) => `string`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:46](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L46)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:43](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L43)
 
 Optional fixer function to repair invalid Mermaid code before retrying render.
 
@@ -86,11 +112,41 @@ Optional fixer function to repair invalid Mermaid code before retrying render.
 
 ***
 
+### layout?
+
+> `optional` **layout?**: `AutoLayoutConfig`\<`SVG`\>
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:89](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L89)
+
+Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image-node`.
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `number`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:79](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L79)
+
+Maximum rendered height (in pixels) forwarded to `@m2d/image-node`.
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `number`
+
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:74](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L74)
+
+Maximum rendered width (in pixels) forwarded to `@m2d/image-node`.
+
+***
+
 ### renderOptions?
 
 > `optional` **renderOptions?**: [`RenderOptions`](RenderOptions.mdx)
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:41](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L41)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:38](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L38)
 
 Additional render options passed to beautiful-mermaid (e.g. font, padding, nodeSpacing, layerSpacing, componentSpacing).
 
@@ -100,7 +156,7 @@ Additional render options passed to beautiful-mermaid (e.g. font, padding, nodeS
 
 > `optional` **theme?**: [`MermaidTheme`](../type-aliases/MermaidTheme.mdx)
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L30)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:27](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L27)
 
 Built-in theme name (e.g. 'zinc-light', 'zinc-dark', 'github-light', 'github-dark', 'dracula') or custom theme object.
 
@@ -116,7 +172,7 @@ Built-in theme name (e.g. 'zinc-light', 'zinc-dark', 'github-light', 'github-dar
 
 > `optional` **transparent?**: `boolean`
 
-Defined in: [packages/mermaid-node/src/mermaid-node.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L36)
+Defined in: [packages/mermaid-node/src/mermaid-node.ts:33](https://github.com/md2docx/md2docx/blob/main/packages/mermaid-node/src/mermaid-node.ts#L33)
 
 Whether to render with a transparent background.
 

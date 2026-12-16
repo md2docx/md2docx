@@ -2,8 +2,8 @@
   "title": "@m2d/tiptap",
   "description": "Tiptap DOCX Export Extension",
   "tagLine": "Tiptap extension to export rich-text editor content directly to Word (.docx) documents.",
-  "lastModified": "2026-12-14T10:48:21.926Z",
-  "version": "2.0.5",
+  "lastModified": "2026-12-16T11:53:46.304Z",
+  "version": "2.0.6",
   "root": true,
   "icon": "FileDown",
   "pages": [

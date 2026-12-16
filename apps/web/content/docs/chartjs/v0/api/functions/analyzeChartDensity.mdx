@@ -1,0 +1,36 @@
+[**@m2d/chartjs**](../index.mdx)
+
+***
+
+[@m2d/chartjs](../index.mdx) / analyzeChartDensity
+
+# Function: analyzeChartDensity()
+
+> **analyzeChartDensity**(`raw`, `mergedOptions`): `object`
+
+Defined in: [parser.ts:153](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/parser.ts#L153)
+
+Infers whether a Chart.js configuration has high horizontal data density
+(many categories, grouped series, or long X-axis labels) that benefits from landscape rotation.
+
+## Parameters
+
+### raw
+
+`Record`\<`string`, `unknown`\>
+
+### mergedOptions
+
+`Record`\<`string`, `unknown`\>
+
+## Returns
+
+`object`
+
+### isDense
+
+> **isDense**: `boolean`
+
+### isUltraDense
+
+> **isUltraDense**: `boolean`

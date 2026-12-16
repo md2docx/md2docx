@@ -6,9 +6,9 @@
 
 # Function: md2docx()
 
-> **md2docx**\<`T`\>(`md`, `docxProps?`, `sectionProps?`, `outputType?`, `pluginProps?`): `Promise`\<[`OutputByType`](../type-aliases/OutputByType.mdx)\[`T`\]\>
+> **md2docx**\<`T`\>(`md`, `docxProps?`, `sectionProps?`, `outputType?`, `pluginProps?`, `filePath?`, `onMessages?`): `Promise`\<[`OutputByType`](../type-aliases/OutputByType.mdx)\[`T`\]\>
 
-Defined in: [packages/cli/src/shared.ts:48](https://github.com/md2docx/md2docx/blob/main/packages/cli/src/shared.ts#L48)
+Defined in: [packages/cli/src/shared.ts:49](https://github.com/md2docx/md2docx/blob/main/packages/cli/src/shared.ts#L49)
 
 Converts Markdown to DOCX in Node.js using `@m2d/remark-docx-node` with native image and Mermaid rasterization.
 
@@ -49,6 +49,14 @@ Desired DOCX output format (`"nodebuffer"` by default on Node)
 [`Mdast2DocxNodePluginProps`](../interfaces/Mdast2DocxNodePluginProps.mdx)
 
 Configurations for built-in plugins (code, nodeImage, nodeMermaid, list, table, emoji, html, math, frontmatter), or pass `false` to disable any default plugin
+
+### filePath?
+
+`string`
+
+### onMessages?
+
+(`messages`) => `void`
 
 ## Returns
 

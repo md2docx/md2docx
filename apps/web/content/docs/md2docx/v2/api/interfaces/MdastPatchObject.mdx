@@ -6,7 +6,7 @@
 
 # Interface: MdastPatchObject
 
-Defined in: [packages/patch/src/patch.ts:52](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L52)
+Defined in: [packages/patch/src/patch.ts:63](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L63)
 
 Explicit MDAST patch configuration object.
 
@@ -16,7 +16,7 @@ Explicit MDAST patch configuration object.
 
 > `readonly` **ast**: `Root`
 
-Defined in: [packages/patch/src/patch.ts:54](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L54)
+Defined in: [packages/patch/src/patch.ts:65](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L65)
 
 Parsed MDAST Root tree to compile into DOCX nodes.
 
@@ -26,7 +26,7 @@ Parsed MDAST Root tree to compile into DOCX nodes.
 
 > `readonly` `optional` **sectionProps?**: `Optional`\<`IDefaultMdastToDocxSectionProps`\>
 
-Defined in: [packages/patch/src/patch.ts:58](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L58)
+Defined in: [packages/patch/src/patch.ts:69](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L69)
 
 Optional per-patch sectionProps overrides (plugins, useTitle, trimInnerSpaces, etc.).
 
@@ -36,6 +36,6 @@ Optional per-patch sectionProps overrides (plugins, useTitle, trimInnerSpaces, e
 
 > `readonly` `optional` **type?**: [`AstPatchType`](../type-aliases/AstPatchType.mdx)
 
-Defined in: [packages/patch/src/patch.ts:56](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L56)
+Defined in: [packages/patch/src/patch.ts:67](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L67)
 
 Target patch level (`"document"` by default, or `"paragraph"` for inline runs).

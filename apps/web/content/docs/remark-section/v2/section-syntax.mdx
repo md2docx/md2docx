@@ -36,7 +36,26 @@ If the fence body starts with `{`, it is parsed with `JSON.parse`:
 ~~~
 ```
 
-### 3. Custom YAML Parser & Diagnostics
+### 3. HTML Comment Directives
+For lightweight inline layout switches, `@m2d/remark-section` also recognizes `<!-- section: ... -->` and `<!-- layout: ... -->` HTML comments:
+
+```markdown
+<!-- section: landscape -->
+
+Wide table or diagram...
+
+<!-- section: rtl -->
+
+Right-to-left section...
+
+<!-- section: { "columns": 2 } -->
+
+Two-column content...
+
+<!-- section: reset -->
+```
+
+### 4. Custom YAML Parser & Diagnostics
 Pass a `parser` option (e.g. `yaml` package — must return a plain object) if you need full YAML 1.2 support, and an optional `onError` callback to inspect invalid JSON/YAML or unknown `pageSize` presets (by default, invalid configs fall back cleanly to `{}` / `"A4"`):
 
 ```typescript
@@ -63,6 +82,10 @@ processor.use(remarkSection, {
 | `header` / `footer` | `string \| false` | Markdown string compiled to `headerAst` / `footerAst`. Word inherits the previous section's header/footer when omitted; pass `false` to explicitly suppress it. |
 | `useTitle` | `boolean` | Overrides `ISectionProps.useTitle` for this section. |
 | `trimInnerSpaces` | `boolean` | Overrides `ISectionProps.trimInnerSpaces` for this section. |
+| `direction` | `"ltr" \| "rtl" \| "vertical"` | Text direction for the section. |
+| `rtl` | `boolean` | Shorthand for `bidirectional: true` on paragraphs and runs. |
+| `columns` | `number` | Number of page columns in the section. |
+| `thematicBreak` | `"hr" \| "pageBreak" \| "sectionBreak"` | Controls how `---` renders within the section. |
 | `end` | `boolean` | Reverts to the document's default `sectionProps` (can also be passed as `~~~section end` / `~~~layout end`). |
 | `reset` | `boolean` | Breaks Word header/footer inheritance (`headerAst: false`, `footerAst: false` unless overridden) and applies default `sectionProps` (can also be passed as `~~~section reset` / `~~~layout reset`). |
 

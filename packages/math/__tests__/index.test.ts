@@ -35,7 +35,7 @@ describe("toDocx", () => {
 
     const docxBlob = await toDocx(mdast, { plugins: [mathPlugin()] });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles runaway block math with markdown block markers safely", async ({
@@ -52,7 +52,7 @@ $$
 
     // Should not throw or crash
     const docxBlob = await toDocx(mdast, { plugins: [mathPlugin()] });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles runaway inline math exceeding maxInlineLength", async ({
@@ -65,7 +65,7 @@ $$
     const docxBlob = await toDocx(mdast, {
       plugins: [mathPlugin({ maxInlineLength: 100 })],
     });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("renders raw formula when errorMode is 'raw'", async ({ expect }) => {
@@ -79,7 +79,7 @@ $$
     const docxBlob = await toDocx(mdast, {
       plugins: [mathPlugin({ errorMode: "raw" })],
     });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("throws error when errorMode is 'throw' and syntax is broken", async ({
@@ -127,7 +127,7 @@ $$
     const md = "A: $e^{-x^2}$\n\nB: $a^{b^2}$\n\nC: $x_{i_j}$\n";
     const mdast = unified().use(remarkParse).use(remarkMath).parse(md);
     const docxBlob = await toDocx(mdast, { plugins: [mathPlugin()] });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles simultaneous nested sub-superscripts (x_{i_j}^{a^b})", ({
@@ -190,7 +190,7 @@ $$
     const blobWarn = await toDocx(mdastWarn, {
       plugins: [mathPlugin({ maxInlineLength: 50, errorMode: "warn" })],
     });
-    expect(blobWarn).toBeInstanceOf(Blob);
+    expect(blobWarn).toBeInstanceOf(Uint8Array);
 
     const mdastRaw = unified()
       .use(remarkParse)
@@ -199,7 +199,7 @@ $$
     const blobRaw = await toDocx(mdastRaw, {
       plugins: [mathPlugin({ maxInlineLength: 50, errorMode: "raw" })],
     });
-    expect(blobRaw).toBeInstanceOf(Blob);
+    expect(blobRaw).toBeInstanceOf(Uint8Array);
 
     // Block math error under warn mode
     const badBlockMd = "$$\nx = 1\n# Markdown marker in equation\n$$";
@@ -210,7 +210,7 @@ $$
     const blobBadBlock = await toDocx(mdastBadBlock, {
       plugins: [mathPlugin({ errorMode: "warn" })],
     });
-    expect(blobBadBlock).toBeInstanceOf(Blob);
+    expect(blobBadBlock).toBeInstanceOf(Uint8Array);
   });
 
   it("ignores non-math nodes in plugin hooks", ({ expect }) => {
@@ -488,7 +488,7 @@ $$
       const supportedBlob = await toDocx(supportedMdast, {
         plugins: [mathPlugin({ errorMode: "throw" })],
       });
-      expect(supportedBlob).toBeInstanceOf(Blob);
+      expect(supportedBlob).toBeInstanceOf(Uint8Array);
 
       const blockMd = `$$\n${unknownEnvLatex}\n$$`;
       const inlineMd = `Unknown: $${unknownEnvLatex}$`;
@@ -501,7 +501,7 @@ $$
       const warnBlob = await toDocx(warnMdast, {
         plugins: [mathPlugin({ errorMode: "warn" })],
       });
-      expect(warnBlob).toBeInstanceOf(Blob);
+      expect(warnBlob).toBeInstanceOf(Uint8Array);
 
       const rawMdast = unified()
         .use(remarkParse)
@@ -510,7 +510,7 @@ $$
       const rawBlob = await toDocx(rawMdast, {
         plugins: [mathPlugin({ errorMode: "raw" })],
       });
-      expect(rawBlob).toBeInstanceOf(Blob);
+      expect(rawBlob).toBeInstanceOf(Uint8Array);
 
       const inlineWarnMdast = unified()
         .use(remarkParse)
@@ -519,7 +519,7 @@ $$
       const inlineWarnBlob = await toDocx(inlineWarnMdast, {
         plugins: [mathPlugin()],
       });
-      expect(inlineWarnBlob).toBeInstanceOf(Blob);
+      expect(inlineWarnBlob).toBeInstanceOf(Uint8Array);
 
       // throw mode rejects for both block and inline unsupported environments
       const throwBlockMdast = unified()

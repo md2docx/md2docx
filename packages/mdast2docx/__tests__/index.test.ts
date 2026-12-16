@@ -19,6 +19,6 @@ describe("toDocx", () => {
       sectionProps: { useTitle: false },
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 });

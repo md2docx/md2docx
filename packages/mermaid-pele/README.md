@@ -69,7 +69,7 @@ mermaidPelePlugin({
 });
 ```
 
-Per-block fence metadata overrides are supported on ```` ```mermaid ```` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `theme=`, `fallbackMode=`, `unbreakable`, or JSON).
+Per-block fence metadata overrides are supported on ` ```mermaid ` fences (`width=`, `height=`, `maxWidth=`, `maxHeight=`, `align=`, `layout=`, `theme=`, `fallbackMode=`, `unbreakable`, or JSON).
 
 ## License
 

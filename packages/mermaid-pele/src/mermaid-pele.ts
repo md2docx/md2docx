@@ -190,6 +190,7 @@ const defaultCacheConfig = {
   parallel: true,
 };
 
+/** Wraps a Mermaid node or edge label in double quotes, replacing inner double quotes with single quotes. */
 const quoteLabel = (text: string): string => {
   const trimmed = text.trim();
   if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
@@ -296,10 +297,13 @@ export const resolvePeleCssVariables = (
 
   for (const [, style] of svg.matchAll(/\sstyle="([^"]*)"/g)) {
     if (!style) continue;
-    for (const [, name, value] of style.matchAll(/(--[\w-]+):([^;]*)/g)) {
-      if (name && value !== undefined) {
-        properties.set(name, substitute(value));
-      }
+    for (const declaration of style.split(";")) {
+      const colonIndex = declaration.indexOf(":");
+      if (colonIndex === -1) continue;
+      const name = declaration.slice(0, colonIndex).trim();
+      if (!name.startsWith("--")) continue;
+      const value = declaration.slice(colonIndex + 1);
+      properties.set(name, substitute(value));
     }
   }
 
@@ -320,8 +324,16 @@ const renderWithPele = (
     themeOverride ?? options?.theme,
     options?.themeVariables,
   );
+  let resolvedSvg = resolvePeleCssVariables(rawSvg, cssVariables);
+  const background = cssVariables["--pele-bg"];
+  if (background) {
+    resolvedSvg = resolvedSvg.replace(
+      /(<svg\b[^>]*>)/,
+      `$1<rect width="100%" height="100%" fill="${background}"/>`,
+    );
+  }
   return {
-    svg: resolvePeleCssVariables(rawSvg, cssVariables),
+    svg: resolvedSvg,
     diagramType: "mermaid",
   };
 };
@@ -432,6 +444,7 @@ export const mermaidPelePlugin: (
 
           const meta = parseCodeFenceMeta(node.meta);
           const { align: metaAlign, theme: metaTheme, ...metaData } = meta;
+          const effectiveTheme = metaTheme ?? options?.theme;
           const svgNode: SVG = {
             type: "svg",
             value: limit(() => cachedRenderer(value, metaTheme)),
@@ -448,6 +461,9 @@ export const mermaidPelePlugin: (
                 : {}),
               ...(options?.layout !== undefined
                 ? { layout: options.layout }
+                : {}),
+              ...(effectiveTheme !== undefined
+                ? { theme: effectiveTheme }
                 : {}),
               ...metaData,
               mermaid: value,

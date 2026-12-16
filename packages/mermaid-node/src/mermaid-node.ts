@@ -98,6 +98,7 @@ const defaultCacheConfig = {
   parallel: true,
 };
 
+/** Parses a 3- or 6-digit hex color string into an `[r, g, b]` tuple. */
 const hexToRgb = (hex: string): [number, number, number] => {
   let c = hex.replace("#", "");
   if (c.length === 3) {
@@ -110,10 +111,12 @@ const hexToRgb = (hex: string): [number, number, number] => {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 };
 
+/** Formats an `[r, g, b]` tuple as a `#rrggbb` hex string. */
 const rgbToHex = ([r, g, b]: [number, number, number]): string => {
   return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
 };
 
+/** Linearly blends two hex colors using `pct1` (0–100) weight for the first color. */
 const mixColors = (
   color1Hex: string,
   color2Hex: string,
@@ -129,6 +132,7 @@ const mixColors = (
   ]);
 };
 
+/** Returns `true` when the perceived luminance of `hex` is below the midpoint threshold. */
 const isDark = (hex: string): boolean => {
   const [r, g, b] = hexToRgb(hex);
   return (r * 299 + g * 587 + b * 114) / 1000 < 128;
@@ -438,6 +442,7 @@ const walkAndTransform = (
   renderFn: (
     code: string,
     themeOverride?: string,
+    optionsKey?: string,
   ) => Promise<RenderResultLike | undefined>,
   options?: IMermaidNodePluginOptions,
 ): void => {
@@ -452,9 +457,16 @@ const walkAndTransform = (
         const code = node.value.trim();
         const meta = parseCodeFenceMeta(node.meta);
         const { align: metaAlign, theme: metaTheme, ...metaData } = meta;
+        const effectiveTheme = metaTheme ?? options?.theme;
+        const optionsKey = JSON.stringify({
+          theme: effectiveTheme ?? "zinc-light",
+          transparent:
+            options?.transparent ?? options?.renderOptions?.transparent ?? true,
+          renderOptions: options?.renderOptions,
+        });
         const svgNode: SVG = {
           type: "svg",
-          value: renderFn(code, metaTheme),
+          value: renderFn(code, metaTheme, optionsKey),
           data: {
             ...node.data,
             ...(options?.maxWidth !== undefined
@@ -469,6 +481,7 @@ const walkAndTransform = (
             ...(options?.layout !== undefined
               ? { layout: options.layout }
               : {}),
+            ...(effectiveTheme !== undefined ? { theme: effectiveTheme } : {}),
             ...metaData,
             mermaid: code,
           },
@@ -498,7 +511,7 @@ export const mermaidNodePlugin: (
   } as CacheConfigType<RenderResultLike | undefined>;
 
   const cachedRenderer = createPersistentCache(
-    (code: string, themeOverride?: string) =>
+    (code: string, themeOverride?: string, _optionsKey?: string) =>
       renderDiagram(
         code,
         themeOverride
@@ -512,8 +525,11 @@ export const mermaidNodePlugin: (
     },
   );
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
-  const limitedRenderer = (code: string, themeOverride?: string) =>
-    limit(() => cachedRenderer(code, themeOverride));
+  const limitedRenderer = (
+    code: string,
+    themeOverride?: string,
+    optionsKey?: string,
+  ) => limit(() => cachedRenderer(code, themeOverride, optionsKey));
 
   return {
     preprocess: async (root: Root) => {

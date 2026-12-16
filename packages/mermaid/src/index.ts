@@ -9,7 +9,17 @@ import {
   createConcurrencyLimiter,
 } from "@m2d/core/utils";
 import { parseCodeFenceMeta, visitAst } from "@m2d/mdast";
-import mermaid, { type MermaidConfig, type RenderResult } from "mermaid";
+import type { MermaidConfig, RenderResult } from "mermaid";
+
+let mermaidPromise: Promise<typeof import("mermaid")["default"]> | undefined;
+
+/** Lazily imports `mermaid` on first render so module evaluation is Worker-safe. */
+const getMermaid = () => {
+  if (!mermaidPromise) {
+    mermaidPromise = import("mermaid").then((mod) => mod.default);
+  }
+  return mermaidPromise;
+};
 
 export interface IMermaidPluginOptions {
   /**
@@ -182,11 +192,15 @@ export const defaultMermaidFixer = (value: string, _error?: Error): string => {
   );
 };
 
+/** Renders a Mermaid diagram lazily loading `mermaid` with syntax auto-healing fallback. */
 const renderMermaidDiagram = async (
   value: string,
   options?: IMermaidPluginOptions,
+  config?: MermaidConfig,
 ): Promise<RenderResult | undefined> => {
   const mId = `m${crypto.randomUUID()}`; // Must not start with a number
+  const mermaid = await getMermaid();
+  if (config) mermaid.initialize(config);
 
   try {
     return await mermaid.render(mId, value);
@@ -247,7 +261,7 @@ const renderMermaidDiagram = async (
 export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   options,
 ) => {
-  // Merge user config with defaults and initialize Mermaid
+  // Merge user config with defaults (applied lazily inside renderMermaidDiagram)
   const finalConfig: MermaidConfig = {
     ...defaultMermaidConfig,
     ...options?.mermaidConfig,
@@ -260,7 +274,6 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
       ...options?.mermaidConfig?.gantt,
     },
   };
-  mermaid.initialize(finalConfig);
 
   const cacheConfig = {
     cache: options?.cache ?? undefined,
@@ -271,8 +284,8 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   const maxAgeMinutes = options?.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
 
-  const mermaidProcessor = (value: string, _config?: MermaidConfig) =>
-    renderMermaidDiagram(value, options);
+  const mermaidProcessor = (value: string, config?: MermaidConfig) =>
+    renderMermaidDiagram(value, options, config ?? finalConfig);
 
   const cachedRenderer = createPersistentCache(mermaidProcessor, NAMESPACE, {
     ...cacheConfig,
@@ -306,6 +319,7 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
 
           const meta = parseCodeFenceMeta(node.meta);
           const { align: metaAlign, theme: _metaTheme, ...metaData } = meta;
+          const effectiveTheme = _metaTheme ?? options?.mermaidConfig?.theme;
           const svgNode: SVG = {
             type: "svg",
             value: limit(() => cachedRenderer(value, finalConfig)),
@@ -323,6 +337,7 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
               ...(options?.layout !== undefined
                 ? { layout: options.layout }
                 : {}),
+              ...(effectiveTheme ? { theme: effectiveTheme } : {}),
               ...metaData,
               mermaid: value,
             },

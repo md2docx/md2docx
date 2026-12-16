@@ -102,8 +102,11 @@ describe("@m2d/mermaid-pele", () => {
     await plugin.preprocess?.(tree, {});
 
     const para = (tree.children as any)[0];
+    expect(para.children[0].data.theme).toBe("dracula");
     const rendered = await para.children[0].value;
-    expect(rendered.svg).toContain("#282a36"); // dracula bg
+    expect(rendered.svg).toContain(
+      '<rect width="100%" height="100%" fill="#282a36"/>',
+    );
     expect(rendered.svg).toContain("#ff0055"); // custom themeVariables override
   });
 });

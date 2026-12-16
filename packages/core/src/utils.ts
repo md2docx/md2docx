@@ -177,7 +177,37 @@ export interface IDefaultMdastToDocxSectionProps
    * Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
    */
   blockquoteStyle?: BlockquoteStyleOptions;
+
+  /**
+   * When `true`, omits hardcoded inline font/color/spacing overrides (e.g. `Consolas` on code)
+   * so an external `.docx` template's `styles.xml` takes precedence.
+   */
+  inheritStyles?: boolean;
+
+  /**
+   * Optional semantic role-to-`w:styleId` map resolved from a template's `word/styles.xml`.
+   */
+  styleMap?: TemplateStyleMap;
 }
+
+/** Semantic document roles that can be mapped to template `w:styleId` values. */
+export type TemplateStyleRole =
+  | "title"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "normal"
+  | "codeBlock"
+  | "code"
+  | "quote"
+  | "listParagraph"
+  | "table";
+
+/** Mapping from semantic document roles to `.docx` template `w:styleId` strings. */
+export type TemplateStyleMap = Partial<Record<TemplateStyleRole, string>>;
 
 /**
  * Styling options for standard Markdown blockquotes in DOCX output.

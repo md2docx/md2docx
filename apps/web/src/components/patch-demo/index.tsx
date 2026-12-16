@@ -1,6 +1,11 @@
 "use client";
 
-import { detectPlaceholders, patchDocx } from "@m2d/patch";
+import {
+  detectPlaceholders,
+  inspectTemplateStyles,
+  patchDocx,
+  type TemplateStyleMap,
+} from "@m2d/patch";
 import { remarkSection } from "@m2d/remark-section";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 import { Download, FileUp, Loader2, RotateCcw, Sparkles } from "lucide-react";
@@ -89,11 +94,29 @@ const DEFAULT_PATCH_VALUES: Record<
   },
 };
 
+/** Builds a branded sample `.docx` template with custom `styles.xml` typography and placeholders. */
 const createSampleTemplateBytes = async (
   start: string,
   end: string,
 ): Promise<Uint8Array> => {
   const doc = new Document({
+    styles: {
+      default: {
+        document: {
+          run: { font: "Georgia", size: 22, color: "1E293B" },
+          paragraph: { spacing: { after: 140, line: 320 } },
+        },
+        title: {
+          run: { font: "Georgia", size: 42, bold: true, color: "0F172A" },
+        },
+        heading1: {
+          run: { font: "Georgia", size: 30, bold: true, color: "0F766E" },
+        },
+        heading2: {
+          run: { font: "Georgia", size: 26, bold: true, color: "0369A1" },
+        },
+      },
+    },
     sections: [
       {
         children: [
@@ -138,6 +161,8 @@ export const PatchDemo = () => {
   const [isCustomTemplate, setIsCustomTemplate] = useState(false);
   const [delimiterMode, setDelimiterMode] = useState<DelimiterMode>("curly");
   const [trimPlaceholders, setTrimPlaceholders] = useState(true);
+  const [inheritStyles, setInheritStyles] = useState(true);
+  const [templateStyles, setTemplateStyles] = useState<TemplateStyleMap>({});
   const [placeholders, setPlaceholders] = useState<string[]>([]);
   const [patchValues, setPatchValues] = useState(DEFAULT_PATCH_VALUES);
 
@@ -155,6 +180,7 @@ export const PatchDemo = () => {
 
   const activeDelimiters = DELIMITER_PRESETS[delimiterMode];
 
+  /** Loads the built-in branded sample `.docx` template for the selected delimiter mode. */
   const loadSampleTemplate = useCallback(async (mode: DelimiterMode) => {
     const { start, end } = DELIMITER_PRESETS[mode];
     const bytes = await createSampleTemplateBytes(start, end);
@@ -167,26 +193,30 @@ export const PatchDemo = () => {
 
   useEffect(() => {
     if (!isCustomTemplate) {
-      void loadSampleTemplate(delimiterMode);
+      loadSampleTemplate(delimiterMode).catch(console.error);
     }
   }, [delimiterMode, isCustomTemplate, loadSampleTemplate]);
 
-  // Re-detect placeholders whenever templateBytes, delimiters, or trimPlaceholders change
+  // Re-detect placeholders and inspect word/styles.xml whenever templateBytes or delimiters change
   useEffect(() => {
     if (!templateBytes) return;
     let active = true;
-    void detectPlaceholders({
-      data: templateBytes,
-      placeholderDelimiters: {
-        start: activeDelimiters.start,
-        end: activeDelimiters.end,
-      },
-      trimPlaceholders,
-    })
-      .then((detected) => {
+    Promise.all([
+      detectPlaceholders({
+        data: templateBytes,
+        placeholderDelimiters: {
+          start: activeDelimiters.start,
+          end: activeDelimiters.end,
+        },
+        trimPlaceholders,
+      }),
+      inspectTemplateStyles(templateBytes),
+    ])
+      .then(([detected, inspected]) => {
         if (!active) return;
         const unique = [...new Set(detected)];
         setPlaceholders(unique);
+        setTemplateStyles(inspected);
         setPatchValues((prev) => {
           const next = { ...prev };
           for (const key of unique) {
@@ -205,6 +235,7 @@ export const PatchDemo = () => {
               : "Failed to inspect .docx template placeholders.",
           );
           setPlaceholders([]);
+          setTemplateStyles({});
         }
       });
     return () => {
@@ -217,6 +248,7 @@ export const PatchDemo = () => {
     trimPlaceholders,
   ]);
 
+  /** Reads an uploaded `.docx` template file into memory for inspection and patching. */
   const handleUploadTemplate = async (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -266,13 +298,13 @@ export const PatchDemo = () => {
         const blob = await patchDocx({
           data: templateBytes,
           outputType: "blob",
+          inheritStyles,
           placeholderDelimiters: {
             start: activeDelimiters.start,
             end: activeDelimiters.end,
           },
           trimPlaceholders,
-          // biome-ignore lint/suspicious/noExplicitAny: generic AST plugin compatibility
-          plugins: plugins as any,
+          plugins: plugins as Parameters<typeof patchDocx>[0]["plugins"],
           patches,
         });
 
@@ -303,11 +335,13 @@ export const PatchDemo = () => {
     codeEngine,
     coverPage,
     infoBox,
+    inheritStyles,
     activeDelimiters.start,
     activeDelimiters.end,
     trimPlaceholders,
   ]);
 
+  /** Downloads the currently loaded `.docx` template file. */
   const handleDownloadTemplate = () => {
     if (!templateBytes) return;
     const copy = new Uint8Array(templateBytes);
@@ -319,6 +353,7 @@ export const PatchDemo = () => {
     );
   };
 
+  /** Downloads the compiled patched `.docx` document. */
   const handleDownloadPatched = () => {
     if (!patchedBlob) return;
     downloadBlob(patchedBlob, `patched-${templateName}`);
@@ -375,6 +410,16 @@ export const PatchDemo = () => {
             Trim spaces
           </label>
 
+          <label className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={inheritStyles}
+              onChange={(e) => setInheritStyles(e.target.checked)}
+              className="rounded"
+            />
+            Inherit template styles
+          </label>
+
           <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent">
             <FileUp className="w-3.5 h-3.5" />
             Upload .docx
@@ -398,7 +443,9 @@ export const PatchDemo = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void loadSampleTemplate(delimiterMode)}
+            onClick={() => {
+              loadSampleTemplate(delimiterMode).catch(console.error);
+            }}
           >
             <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
             Reset
@@ -417,6 +464,23 @@ export const PatchDemo = () => {
           </Button>
         </div>
       </div>
+
+      {inheritStyles && Object.keys(templateStyles).length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-4 px-4 py-2.5 rounded-xl border border-border/50 bg-muted/20 text-xs">
+          <span className="font-semibold text-foreground">
+            Resolved <code className="font-mono">styles.xml</code> roles:
+          </span>
+          {Object.entries(templateStyles).map(([role, styleId]) => (
+            <Badge
+              key={role}
+              variant="outline"
+              className="font-mono text-[11px]"
+            >
+              {role} → {styleId}
+            </Badge>
+          ))}
+        </div>
+      )}
 
       <PluginPipeline
         enabledPlugins={enabledPlugins}

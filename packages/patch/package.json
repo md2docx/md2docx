@@ -42,7 +42,8 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/core": "workspace:*"
+    "@m2d/core": "workspace:*",
+    "jszip": "^3.10.2"
   },
   "peerDependencies": {
     "docx": "^9.15.3"
@@ -53,7 +54,6 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "docx": "^9.16.2",
-    "jszip": "^3.10.2",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "tsup": "latest",

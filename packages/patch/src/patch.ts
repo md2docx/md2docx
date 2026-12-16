@@ -36,7 +36,19 @@ import {
   TextRun,
 } from "docx";
 
-export { PatchType, patchDetector };
+import {
+  inspectTemplateStyles,
+  type TemplateStyleMap,
+  type TemplateStyleRole,
+} from "./styles";
+
+export {
+  inspectTemplateStyles,
+  PatchType,
+  patchDetector,
+  type TemplateStyleMap,
+  type TemplateStyleRole,
+};
 
 /**
  * Patch rendering mode for an MDAST patch:
@@ -89,6 +101,15 @@ export interface PatchDocxOptions<
   readonly autoLayout?: AutoLayoutOptions;
   /** Preserve original formatting of replaced placeholder text (default: `true`). */
   readonly keepOriginalStyles?: boolean;
+  /**
+   * When `true`, skips `DEFAULT_DOCX_PROPS` and inline code overrides (such as `Consolas` font),
+   * and inspects `word/styles.xml` so the `.docx` template's own styles take precedence.
+   */
+  readonly inheritStyles?: boolean;
+  /** Alias for {@link inheritStyles}. */
+  readonly templateMode?: boolean;
+  /** Optional semantic role-to-`w:styleId` overrides merged with inspected template styles. */
+  readonly styleMap?: TemplateStyleMap;
   /** Custom placeholder delimiters (default: `{{` and `}}`). */
   readonly placeholderDelimiters?: PatchDocumentOptions<T>["placeholderDelimiters"];
   /** Replace every occurrence of a placeholder in a paragraph (default: `true`). */
@@ -224,7 +245,13 @@ const compileDocumentPatch = async (
 
   typedSections.forEach((sec, idx) => {
     children.push(...sec.children);
-    if (sec.properties || idx < typedSections.length - 1) {
+    const hasExplicitSectionProps =
+      Boolean(sec.properties) &&
+      Object.keys(sec.properties as object).length > 0;
+    if (
+      !("SECTIONS" in PatchType) &&
+      (hasExplicitSectionProps || idx < typedSections.length - 1)
+    ) {
       children.push(createSectionBreakParagraph(sec.properties));
     }
   });
@@ -253,6 +280,9 @@ export const patchDocx = async <
   plugins: rawPlugins = [],
   autoLayout,
   keepOriginalStyles,
+  inheritStyles,
+  templateMode,
+  styleMap: userStyleMap,
   placeholderDelimiters,
   recursive,
   trimPlaceholders,
@@ -262,7 +292,17 @@ export const patchDocx = async <
   pageNumbers,
   properties,
 }: PatchDocxOptions<T>): Promise<OutputByType[T]> => {
-  const mergedDocxProps: IDocxProps = { ...DEFAULT_DOCX_PROPS, ...docxProps };
+  const useInheritStyles = Boolean(inheritStyles ?? templateMode);
+  const mergedDocxProps: IDocxProps = useInheritStyles
+    ? { ...docxProps }
+    : { ...DEFAULT_DOCX_PROPS, ...docxProps };
+  const inspectedStyles = useInheritStyles
+    ? await inspectTemplateStyles(data)
+    : {};
+  const resolvedStyleMap: TemplateStyleMap | undefined =
+    useInheritStyles || userStyleMap
+      ? { ...inspectedStyles, ...userStyleMap }
+      : undefined;
   const activePlugins = rawPlugins.filter((p): p is IPlugin => Boolean(p));
   const compiledFootnotes: Record<number, { children: Paragraph[] }> = {};
 
@@ -278,12 +318,12 @@ export const patchDocx = async <
     const patchType: AstPatchType = isMdastRoot(entry)
       ? "document"
       : (entry.type ?? "document");
-    const patchSectionProps: ISectionProps = isMdastRoot(entry)
-      ? { ...sectionProps }
-      : {
-          ...sectionProps,
-          ...entry.sectionProps,
-        };
+    const patchSectionProps: ISectionProps = {
+      ...sectionProps,
+      ...(useInheritStyles ? { inheritStyles: true } : {}),
+      ...(resolvedStyleMap ? { styleMap: resolvedStyleMap } : {}),
+      ...(isMdastRoot(entry) ? {} : entry.sectionProps),
+    } as ISectionProps;
 
     if (patchType === "paragraph") {
       const { definitions, footnoteDefinitions } = getDefinitions(ast.children);

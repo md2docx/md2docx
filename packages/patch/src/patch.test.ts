@@ -9,7 +9,13 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { describe, expect, it } from "vitest";
-import { detectPlaceholders, PatchType, patch, patchDocx } from "./patch";
+import {
+  detectPlaceholders,
+  inspectTemplateStyles,
+  PatchType,
+  patch,
+  patchDocx,
+} from "./patch";
 
 const parseMd = (md: string): Root =>
   unified().use(remarkParse).use(remarkGfm).parse(md) as Root;
@@ -193,5 +199,57 @@ describe("@m2d/patch", () => {
     expect(xml).toContain("Landscape table");
     expect(xml).toContain("Portrait outro");
     expect(xml).toContain('w:orient="landscape"');
+  });
+
+  it("inspects word/styles.xml and inherits template styles when inheritStyles is true", async () => {
+    const baseTemplate = await createTemplateBuffer(["{{body}}"]);
+    const zip = await JSZip.loadAsync(baseTemplate);
+    zip.file(
+      "word/styles.xml",
+      [
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+        '  <w:style w:type="paragraph" w:styleId="CorpNormal"><w:name w:val="Normal"/></w:style>',
+        '  <w:style w:type="paragraph" w:styleId="CorpTitle"><w:name w:val="Title"/></w:style>',
+        '  <w:style w:type="paragraph" w:styleId="CorpH1"><w:name w:val="heading 1"/></w:style>',
+        '  <w:style w:type="paragraph" w:styleId="CorpCodeBlock"><w:name w:val="Code Block"/></w:style>',
+        '  <w:style w:type="character" w:styleId="CorpInlineCode"><w:name w:val="Inline Code"/></w:style>',
+        "</w:styles>",
+      ].join("\n"),
+    );
+    const styledTemplate = await zip.generateAsync({ type: "nodebuffer" });
+
+    const inspected = await inspectTemplateStyles(styledTemplate);
+    expect(inspected).toEqual({
+      normal: "CorpNormal",
+      title: "CorpTitle",
+      h1: "CorpH1",
+      codeBlock: "CorpCodeBlock",
+      code: "CorpInlineCode",
+    });
+
+    // Invalid zip returns empty style map gracefully
+    expect(await inspectTemplateStyles(new Uint8Array([1, 2, 3]))).toEqual({});
+
+    const patched = await patchDocx({
+      data: styledTemplate,
+      outputType: "nodebuffer",
+      inheritStyles: true,
+      styleMap: { h2: "CustomH2Override" },
+      patches: {
+        body: parseMd(
+          "# Doc Title\n\n## Section\n\n### Sub\n\nBody with `inline`.\n\n```ts\nconst x = 1;\n```",
+        ),
+      },
+    });
+
+    const xml = await readDocXml(patched);
+    expect(xml).toContain('w:val="CorpTitle"');
+    expect(xml).toContain('w:val="CorpH1"');
+    expect(xml).toContain('w:val="CustomH2Override"');
+    expect(xml).toContain('w:val="CorpNormal"');
+    expect(xml).toContain('w:val="CorpCodeBlock"');
+    expect(xml).toContain('w:val="CorpInlineCode"');
+    expect(xml).not.toContain("Consolas");
   });
 });

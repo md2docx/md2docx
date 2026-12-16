@@ -41,6 +41,8 @@ import type {
   IPlugin,
   ISectionProps,
   MutableRunOptions,
+  TemplateStyleMap,
+  TemplateStyleRole,
   TocOptions,
   ToDocxOptions,
 } from "./utils";
@@ -97,6 +99,8 @@ export const createInlineProcessor = (
   trimInnerSpaces: boolean,
   isHeaderFooter = false,
   headingSlugs?: Set<string>,
+  inheritStyles = false,
+  styleMap?: TemplateStyleMap,
 ) => {
   const normalizeText = (text: string) =>
     trimInnerSpaces ? text.replace(/ +/g, " ") : text;
@@ -159,8 +163,8 @@ export const createInlineProcessor = (
               new TextRun({
                 text: normalizeText(node.value),
                 ...newRunProps,
-                style: "code",
-                font: { name: "Consolas" },
+                style: styleMap?.code ?? "code",
+                ...(inheritStyles ? {} : { font: { name: "Consolas" } }),
               }),
             ];
           case "emphasis":
@@ -498,6 +502,8 @@ const createBlockProcessor = (
   headerFooterKind: "header" | "footer" | false = false,
   sectionProps?: ISectionProps,
 ): BlockNodeChildrenProcessor => {
+  const inheritStyles = Boolean(sectionProps?.inheritStyles);
+  const styleMap = sectionProps?.styleMap;
   const processInlineNodeChildren = createInlineProcessor(
     definitions,
     footnoteDefinitions,
@@ -505,6 +511,8 @@ const createBlockProcessor = (
     trimInnerSpaces,
     Boolean(headerFooterKind),
     headingSlugs,
+    inheritStyles,
+    styleMap,
   );
   const isRtl = Boolean(sectionProps?.rtl || sectionProps?.direction === "rtl");
   const thematicBreakMode = sectionProps?.thematicBreak ?? "hr";
@@ -581,9 +589,17 @@ const createBlockProcessor = (
           const inlineRunProps = hasInlineImage
             ? { position: hfTextOffset, ...newParaProps }
             : newParaProps;
+          const templateParaStyle = !preStyles.style
+            ? newParaProps.bullet
+              ? styleMap?.listParagraph
+              : !headerFooterKind
+                ? styleMap?.normal
+                : undefined
+            : undefined;
           return [
             ...docxNodes,
             new Paragraph({
+              ...(templateParaStyle ? { style: templateParaStyle } : {}),
               ...preStyles,
               ...hfParaOptions,
               ...autoTabStops,
@@ -602,8 +618,14 @@ const createBlockProcessor = (
         case "heading": {
           const bookmarkId = slugger.slug(getTextContent(node)) || "section";
           headingSlugs.add(bookmarkId);
+          const headingRole: TemplateStyleRole =
+            useTitle && node.depth === 1
+              ? "title"
+              : (`h${useTitle ? node.depth - 1 : node.depth}` as TemplateStyleRole);
+          const templateHeadingStyle = styleMap?.[headingRole];
           return [
             new Paragraph({
+              ...(templateHeadingStyle ? { style: templateHeadingStyle } : {}),
               ...newParaProps,
               ...docxNodes,
               ...(isRtl && newParaProps.bidirectional === undefined
@@ -625,19 +647,25 @@ const createBlockProcessor = (
             }),
           ];
         }
-        case "code":
+        case "code": {
+          const codeBlockStyle = styleMap?.codeBlock ?? "blockCode";
+          const codeInlineStyle = styleMap?.code ?? "code";
           return [
             ...docxNodes,
             new Paragraph({
-              border: {
-                bottom: { style: BorderStyle.SINGLE, space: 5, size: 1 },
-                left: { style: BorderStyle.SINGLE, space: 10, size: 1 },
-                right: { style: BorderStyle.SINGLE, space: 5, size: 1 },
-                top: { style: BorderStyle.SINGLE, space: 6, size: 1 },
-              },
+              ...(inheritStyles && styleMap?.codeBlock
+                ? {}
+                : {
+                    border: {
+                      bottom: { style: BorderStyle.SINGLE, space: 5, size: 1 },
+                      left: { style: BorderStyle.SINGLE, space: 10, size: 1 },
+                      right: { style: BorderStyle.SINGLE, space: 5, size: 1 },
+                      top: { style: BorderStyle.SINGLE, space: 6, size: 1 },
+                    },
+                    alignment: "left",
+                  }),
               ...newParaProps,
-              alignment: "left",
-              style: "blockCode",
+              style: codeBlockStyle,
               keepLines: true,
               children: node.value.split("\n").map(
                 (line, i) =>
@@ -646,12 +674,13 @@ const createBlockProcessor = (
                     ...newParaProps,
                     text: line,
                     break: i === 0 ? 0 : 1,
-                    style: "code",
-                    font: { name: "Consolas" },
+                    style: codeInlineStyle,
+                    ...(inheritStyles ? {} : { font: { name: "Consolas" } }),
                   }),
               ),
             }),
           ];
+        }
         case "list":
           newParaProps.bullet = {
             level: (newParaProps.bullet?.level ?? -1) + 1,

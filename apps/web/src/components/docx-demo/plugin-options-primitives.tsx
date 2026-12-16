@@ -160,7 +160,7 @@ export const OptionNumberInput = ({
   max?: number;
   step?: number;
   placeholder?: string;
-  onChange: (value: number | undefined) => void;
+  onChange: (value?: number | undefined) => void;
 }) => (
   <label className="flex flex-col gap-1">
     <span className="text-muted-foreground font-medium">
@@ -177,7 +177,7 @@ export const OptionNumberInput = ({
       onChange={(event) => {
         const raw = event.target.value.trim();
         if (!raw) {
-          onChange(undefined);
+          onChange();
           return;
         }
         const parsed = Number(raw);

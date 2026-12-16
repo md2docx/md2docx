@@ -443,6 +443,48 @@ const resolveHeaderFooterParaOptions = (
 /**
  * Creates a block-level MDAST children processor for a section.
  */
+/** Builds native Word `TableOfContents` nodes (with optional heading). */
+const buildTocNodes = (
+  toc: true | TocOptions,
+  tocIsRtl = false,
+): (Paragraph | TableOfContents)[] => {
+  const tocOpts = toc === true ? {} : toc;
+  const tocTitle = tocOpts.title;
+  const tocDepth = tocOpts.depth ?? 3;
+  const tocHyperlink = tocOpts.hyperlink ?? true;
+  return [
+    ...(tocTitle
+      ? [
+          new Paragraph({
+            style: "TOCHeading",
+            heading: "Heading1",
+            ...(tocIsRtl ? { bidirectional: true } : {}),
+            children: [new TextRun(tocTitle)],
+          }),
+        ]
+      : []),
+    new TableOfContents(tocTitle ?? "Table of Contents", {
+      headingStyleRange: `1-${tocDepth}`,
+      hyperlink: tocHyperlink,
+    }),
+  ];
+};
+
+// @promptshield-ignore next 4
+/** Parses `<!-- toc -->` or `<!-- toc: {...} -->` HTML comment directives. */
+const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
+  const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(
+    rawHtml.trim(),
+  );
+  if (!match) return null;
+  if (!match[1]) return true;
+  try {
+    return JSON.parse(match[1]) as TocOptions;
+  } catch {
+    return true;
+  }
+};
+
 const createBlockProcessor = (
   definitions: Definitions,
   footnoteDefinitions: FootnoteDefinitions,
@@ -1050,48 +1092,6 @@ const compileSectionContent = async (
   };
 };
 
-/** Builds native Word `TableOfContents` nodes (with optional heading). */
-const buildTocNodes = (
-  toc: true | TocOptions,
-  isRtl = false,
-): (Paragraph | TableOfContents)[] => {
-  const tocOpts = toc === true ? {} : toc;
-  const tocTitle = tocOpts.title;
-  const tocDepth = tocOpts.depth ?? 3;
-  const tocHyperlink = tocOpts.hyperlink ?? true;
-  return [
-    ...(tocTitle
-      ? [
-          new Paragraph({
-            style: "TOCHeading",
-            heading: "Heading1",
-            ...(isRtl ? { bidirectional: true } : {}),
-            children: [new TextRun(tocTitle)],
-          }),
-        ]
-      : []),
-    new TableOfContents(tocTitle ?? "Table of Contents", {
-      headingStyleRange: `1-${tocDepth}`,
-      hyperlink: tocHyperlink,
-    }),
-  ];
-};
-
-// @promptshield-ignore next 4
-/** Parses `<!-- toc -->` or `<!-- toc: {...} -->` HTML comment directives. */
-const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
-  const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(
-    rawHtml.trim(),
-  );
-  if (!match) return null;
-  if (!match[1]) return true;
-  try {
-    return JSON.parse(match[1]) as TocOptions;
-  } catch {
-    return true;
-  }
-};
-
 /**
  * Converts a single MDAST `Root` tree (which may contain `type: "section"` container nodes,
  * including nodes wrapped by plugins during `preprocess`) into `IPropertiesOptions`
@@ -1162,6 +1162,7 @@ export const toSections = async (
     const sectionPromises: Promise<DocxSection>[] = [];
     let looseNodes: RootContent[] = [];
 
+    /** Splits nodes on thematic breaks when `thematicBreak: "sectionBreak"` and queues section compilations. */
     const pushNodesWithSectionBreaks = (
       nodes: RootContent[],
       secOpts: CompileSectionContentOptions,
@@ -1182,6 +1183,7 @@ export const toSections = async (
       sectionPromises.push(compileSectionContent(chunk, secOpts));
     };
 
+    /** Flushes accumulated top-level non-section nodes into section compilation. */
     const flushLoose = () => {
       if (looseNodes.length === 0) return;
       pushNodesWithSectionBreaks(looseNodes, sectionCompileOptions);
@@ -1231,7 +1233,7 @@ export const toSections = async (
     };
   } finally {
     if (onWarn) {
-      warnOnce.setHandler(undefined);
+      warnOnce.setHandler();
     }
   }
 };

@@ -86,6 +86,31 @@ const openCacheDatabase = (): Promise<IDBDatabase> => {
 };
 
 /**
+ * Writes a value to IndexedDB under the given cache key.
+ *
+ * @param value - Object to store; must include `id` and `namespace`
+ */
+export const writeToCache = <T extends { namespace: string; id: string }>(
+  value: T,
+): Promise<void> => {
+  if (typeof indexedDB === "undefined") return Promise.resolve();
+  return openCacheDatabase()
+    .then((database) => {
+      const transaction = database.transaction(CACHE_STORE_NAME, "readwrite");
+      const store = transaction.objectStore(CACHE_STORE_NAME);
+      store.put({ ...value, [LAST_ACCESSED_FIELD]: Date.now() / 60000 });
+
+      return new Promise<void>((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = (err) => reject(err);
+      });
+    })
+    .catch((err) => {
+      console.warn("[cache]", err);
+    });
+};
+
+/**
  * Reads a cached value from IndexedDB by key.
  *
  * @param key - Unique cache key
@@ -112,7 +137,7 @@ export const readFromCache = <T>(key: string): Promise<T | undefined> => {
             const nowMinutes = Date.now() / 60000;
             const lastAccessed = result[LAST_ACCESSED_FIELD] ?? 0;
             if (nowMinutes - lastAccessed >= LAST_ACCESSED_THROTTLE_MINUTES) {
-              void writeToCache(result);
+              writeToCache(result);
             }
           }
           resolve(result);
@@ -124,31 +149,6 @@ export const readFromCache = <T>(key: string): Promise<T | undefined> => {
     .catch((err) => {
       console.warn("[cache]", err);
       return undefined;
-    });
-};
-
-/**
- * Writes a value to IndexedDB under the given cache key.
- *
- * @param value - Object to store; must include `id` and `namespace`
- */
-export const writeToCache = <T extends { namespace: string; id: string }>(
-  value: T,
-): Promise<void> => {
-  if (typeof indexedDB === "undefined") return Promise.resolve();
-  return openCacheDatabase()
-    .then((database) => {
-      const transaction = database.transaction(CACHE_STORE_NAME, "readwrite");
-      const store = transaction.objectStore(CACHE_STORE_NAME);
-      store.put({ ...value, [LAST_ACCESSED_FIELD]: Date.now() / 60000 });
-
-      return new Promise<void>((resolve, reject) => {
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = (err) => reject(err);
-      });
-    })
-    .catch((err) => {
-      console.warn("[cache]", err);
     });
 };
 /* v8 ignore end */
@@ -339,10 +339,12 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
         cache[cacheKey] = promise;
         promise
           .then((res) => {
-            if (shouldCache && !shouldCache(res)) delete cache[cacheKey];
+            if (shouldCache && !shouldCache(res)) {
+              Reflect.deleteProperty(cache, cacheKey);
+            }
           })
           .catch(() => {
-            delete cache[cacheKey];
+            Reflect.deleteProperty(cache, cacheKey);
           });
       }
       return cache[cacheKey];
@@ -361,7 +363,7 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
           readFromCache<TResult>(cacheKey).then((cached) =>
             cached !== undefined
               ? { value: cached, fromCache: true }
-              : Promise.reject(),
+              : Promise.reject(new Error("Cache miss")),
           ),
           generator(...args).then((value) => ({ value, fromCache: false })),
         ]);
@@ -389,10 +391,10 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
               resultsToCache[key] = (result as Record<string, unknown>)[key];
             });
           }
-          void writeToCache(resultsToCache);
+          writeToCache(resultsToCache);
         }
       } else if (cacheMode === "both") {
-        delete cache[cacheKey];
+        Reflect.deleteProperty(cache, cacheKey);
       }
       return result;
     })();
@@ -400,7 +402,7 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
     if (cacheMode === "both") {
       cache[cacheKey] = resultPromise;
       resultPromise.catch(() => {
-        delete cache[cacheKey];
+        Reflect.deleteProperty(cache, cacheKey);
       });
     }
 

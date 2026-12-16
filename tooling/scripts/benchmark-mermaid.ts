@@ -17,6 +17,7 @@ const mermaidPkgRequire = createRequire(
   join(repoRoot, "packages/mermaid/package.json"),
 );
 
+/** Recursively computes total directory size in bytes. */
 const dirSizeBytes = (dir: string): number => {
   let total = 0;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -103,6 +104,7 @@ const DIAGRAMS: Record<string, string> = {
     merge develop`,
 };
 
+/** Benchmarks `pele` vs official `mermaid` import, cold render, and batch timings. */
 async function runBenchmark() {
   const pelePkgDir = dirname(mermaidPkgRequire.resolve("pele/package.json"));
   const mermaidPkgDir = dirname(
@@ -165,18 +167,18 @@ async function runBenchmark() {
     JSON.stringify(
       {
         pele: {
-          unpackedKB: +(dirSizeBytes(pelePkgDir) / 1024).toFixed(1),
-          importMs: +peleImportMs.toFixed(2),
-          coldMs: +peleColdMs.toFixed(2),
-          avg8DiagramsMs: +peleBatchMs.toFixed(2),
+          unpackedKB: Number((dirSizeBytes(pelePkgDir) / 1024).toFixed(1)),
+          importMs: Number(peleImportMs.toFixed(2)),
+          coldMs: Number(peleColdMs.toFixed(2)),
+          avg8DiagramsMs: Number(peleBatchMs.toFixed(2)),
           firstSvgBytes: peleFirst.svg.length,
           results: peleResults,
         },
         mermaidOfficial: {
-          unpackedKB: +(dirSizeBytes(mermaidPkgDir) / 1024).toFixed(1),
-          importMs: +mmdImportMs.toFixed(2),
-          coldMs: +mmdColdMs.toFixed(2),
-          avg8DiagramsMs: +mmdBatchMs.toFixed(2),
+          unpackedKB: Number((dirSizeBytes(mermaidPkgDir) / 1024).toFixed(1)),
+          importMs: Number(mmdImportMs.toFixed(2)),
+          coldMs: Number(mmdColdMs.toFixed(2)),
+          avg8DiagramsMs: Number(mmdBatchMs.toFixed(2)),
           results: mmdResults,
         },
       },
@@ -186,4 +188,4 @@ async function runBenchmark() {
   );
 }
 
-void runBenchmark();
+runBenchmark().catch(console.error);

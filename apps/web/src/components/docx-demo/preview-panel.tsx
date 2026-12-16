@@ -61,6 +61,7 @@ interface PreviewPanelProps {
   onChangeFooterAstJson?: (value: string) => void;
 }
 
+/** Renders the active playground tab: Markdown editor, React preview, DOCX canvas, Tiptap, metadata, or code snippet. */
 export const PreviewPanel = ({
   viewMode,
   markdown,
@@ -241,6 +242,7 @@ export const PreviewPanel = ({
 
       {/* 2. Live Document Preview via @m2d/react-markdown (only active on preview tab) */}
       {viewMode === "preview" && (
+        // skipcq: JS-0415
         <div className="w-full min-h-[260px] max-h-[500px] overflow-y-auto p-5 rounded-xl border border-border bg-background text-foreground prose prose-sm dark:prose-invert max-w-none leading-relaxed">
           {/* Showcase Banner: @m2d/react-markdown & Live Render Time */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border/60 text-xs not-prose">

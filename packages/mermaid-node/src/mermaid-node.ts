@@ -493,6 +493,7 @@ const walkAndTransform = (
         });
         return false;
       }
+      return undefined;
     },
   );
 };

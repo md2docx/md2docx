@@ -293,6 +293,7 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   });
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
 
+  /** Converts Mermaid/mindmap code blocks in the AST to resolved SVG nodes. */
   const preprocess = (root: Root) => {
     visitAst(
       root as unknown as { type: string; children?: unknown[] },
@@ -350,6 +351,7 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
           });
           return false;
         }
+        return undefined;
       },
     );
   };

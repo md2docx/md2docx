@@ -3,7 +3,7 @@
 import type { Root } from "@m2d/core";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { mermaidPelePlugin, resolvePeleCssVariables } from "./mermaid-pele";
 
 describe("@m2d/mermaid-pele", () => {
@@ -108,5 +108,58 @@ describe("@m2d/mermaid-pele", () => {
       '<rect width="100%" height="100%" fill="#282a36"/>',
     );
     expect(rendered.svg).toContain("#ff0055"); // custom themeVariables override
+  });
+
+  test("adds mindmap prefix, handles fixMermaid/autoFix recovery, and resolves nested CSS vars", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      // 1. Mindmap auto-prefix + custom themeVariables
+      const mindmapMd = "```mindmap\n  root((Hub))\n    Leaf\n```";
+      const tree1 = processor.parse(mindmapMd) as unknown as Root;
+      const plugin1 = mermaidPelePlugin({
+        themeVariables: { "--pele-bg": "#101010", "--pele-fg": "#eeeeee" },
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      });
+      await plugin1.preprocess?.(tree1, {});
+      const svgNode1 = (tree1.children as any)[0].children[0];
+      expect(svgNode1.data.mermaid).toMatch(/^mindmap\n/);
+      const res1 = await svgNode1.value;
+      expect(res1?.svg).toContain("#101010");
+
+      // 2. fixMermaid recovery with debug=true
+      const brokenMd = "```mermaid\n%%%broken-pele-syntax%%%\n```";
+      const tree2 = processor.parse(brokenMd) as unknown as Root;
+      const plugin2 = mermaidPelePlugin({
+        debug: true,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+        fixMermaid: () => "graph TD\n  A[Recovered] --> B[OK]",
+      });
+      await plugin2.preprocess?.(tree2, {});
+      const res2 = await (tree2.children as any)[0].children[0].value;
+      expect(res2?.svg).toContain("<svg");
+      expect(warnSpy).toHaveBeenCalled();
+
+      // 3. fixMermaid fails + autoFix=false returns undefined
+      const tree3 = processor.parse(brokenMd) as unknown as Root;
+      const plugin3 = mermaidPelePlugin({
+        debug: true,
+        autoFix: false,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+        fixMermaid: () => "%%%still-broken%%%",
+      });
+      await plugin3.preprocess?.(tree3, {});
+      const res3 = await (tree3.children as any)[0].children[0].value;
+      expect(res3).toBeUndefined();
+
+      // 4. Nested CSS var() fallback resolution
+      const nested =
+        '<svg style="--b: #123456"><rect fill="var(--a, var(--b))"/></svg>';
+      expect(resolvePeleCssVariables(nested)).toContain("#123456");
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

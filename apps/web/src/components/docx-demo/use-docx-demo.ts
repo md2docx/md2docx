@@ -84,6 +84,7 @@ export const useDocxDemo = () => {
   );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
   const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>({});
+  /** Resets all playground plugin options back to defaults. */
   const resetPluginOptions = () => setPluginOptions({});
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({

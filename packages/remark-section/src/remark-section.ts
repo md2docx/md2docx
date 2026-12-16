@@ -423,6 +423,7 @@ export const buildSectionProps = (
   };
 };
 
+/** Parses an HTML comment section directive (e.g. `<!-- section: landscape -->`) into section props. */
 const parseCommentSectionDirective = (
   value: string,
   allowedLangs: Set<string>,

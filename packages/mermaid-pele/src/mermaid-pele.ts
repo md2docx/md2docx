@@ -339,13 +339,13 @@ const renderWithPele = (
 };
 
 /** Renders a Mermaid diagram via `pele` with optional custom/auto-fix syntax recovery. */
-const renderPeleDiagram = async (
+const renderPeleDiagram = (
   value: string,
   options?: IMermaidPelePluginOptions,
   themeOverride?: string,
 ): Promise<PeleRenderResult | undefined> => {
   try {
-    return renderWithPele(value, options, themeOverride);
+    return Promise.resolve(renderWithPele(value, options, themeOverride));
   } catch (error) {
     if (options?.debug) {
       console.warn(
@@ -356,10 +356,12 @@ const renderPeleDiagram = async (
 
     if (options?.fixMermaid) {
       try {
-        return renderWithPele(
-          options.fixMermaid(value, error as Error),
-          options,
-          themeOverride,
+        return Promise.resolve(
+          renderWithPele(
+            options.fixMermaid(value, error as Error),
+            options,
+            themeOverride,
+          ),
         );
       } catch (fixErr) {
         if (options.debug) {
@@ -375,7 +377,9 @@ const renderPeleDiagram = async (
       try {
         const autoFixed = defaultMermaidFixer(value, error as Error);
         if (autoFixed !== value) {
-          return renderWithPele(autoFixed, options, themeOverride);
+          return Promise.resolve(
+            renderWithPele(autoFixed, options, themeOverride),
+          );
         }
       } catch (autoErr) {
         if (options?.debug) {
@@ -390,7 +394,7 @@ const renderPeleDiagram = async (
     if (options?.debug) {
       console.warn("[m2d/mermaid-pele] Failed to render diagram:", error);
     }
-    return undefined;
+    return Promise.resolve(undefined);
   }
 };
 
@@ -477,6 +481,7 @@ export const mermaidPelePlugin: (
           });
           return false;
         }
+        return undefined;
       },
     );
   };

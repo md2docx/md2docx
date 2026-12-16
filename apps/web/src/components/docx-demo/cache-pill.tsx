@@ -227,6 +227,7 @@ async function readCacheSnapshot(): Promise<{
   }
 }
 
+/** Clears in-memory and IndexedDB cached entries (optionally scoped to a namespace). */
 export async function clearCacheStore(namespace?: string): Promise<void> {
   clearInMemoryCache();
   const db = await openCacheDb();

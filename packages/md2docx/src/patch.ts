@@ -79,9 +79,7 @@ const buildDefaultBrowserPlugins = (
  * Patches an existing `.docx` template using Markdown strings, MDAST trees, or native `docx` patches.
  * Automatically wires default `@m2d/*` browser plugins and optional frontmatter placeholder mapping.
  */
-export const patchDocx = async <
-  T extends PatchDocumentOutputType = "uint8array",
->({
+export const patchDocx = <T extends PatchDocumentOutputType = "uint8array">({
   outputType = "uint8array" as T,
   pluginProps,
   ...rest

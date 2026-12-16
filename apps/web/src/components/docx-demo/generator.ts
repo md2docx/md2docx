@@ -5,7 +5,7 @@ import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import { type Mdast2DocxPluginProps, remarkDocx } from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
-import { toDocx } from "mdast2docx";
+import { type IPlugin, toDocx } from "mdast2docx";
 import {
   chartjsPlugin,
   emojiPlugin,
@@ -421,8 +421,7 @@ export const generateDocxBlob = async ({
       }
 
       for (const plugin of domPlugins) {
-        // biome-ignore lint/suspicious/noExplicitAny: plugin preprocess compatibility
-        await (plugin as any).preprocess?.(
+        await (plugin as IPlugin).preprocess?.(
           ast,
           definitions,
           docxProps,
@@ -531,8 +530,7 @@ export const generateDocxBlob = async ({
       return (await md2docx(
         markdown,
         docxProps,
-        // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-        sectionProps as any,
+        sectionProps as Parameters<typeof md2docx>[2],
         "blob",
         pluginProps,
       )) as Blob;
@@ -544,8 +542,13 @@ export const generateDocxBlob = async ({
       .use(remarkMath)
       .use(remarkFrontmatter)
       .use(remarkSection)
-      // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-      .use(remarkDocx, "blob", docxProps, sectionProps as any, pluginProps);
+      .use(
+        remarkDocx,
+        "blob",
+        docxProps,
+        sectionProps as Parameters<typeof remarkDocx>[2],
+        pluginProps,
+      );
     const res = await processor.process(markdown);
     return (await res.result) as Blob;
   }
@@ -569,10 +572,10 @@ export const generateDocxBlob = async ({
   const ast = processor.runSync(processor.parse(markdown)) as Root;
   return (await toDocx(ast, {
     docxProps,
-    // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-    sectionProps: sectionProps as any,
-    // biome-ignore lint/suspicious/noExplicitAny: generic AST plugin compatibility
-    plugins: plugins as any,
+    sectionProps: sectionProps as NonNullable<
+      Parameters<typeof toDocx>[1]
+    >["sectionProps"],
+    plugins: plugins as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
     autoLayout,
     outputType: "blob",
   })) as Blob;

@@ -214,13 +214,11 @@ export const codeToImagePlugin = (
   } as CacheConfigType<CodeImageSource | null | undefined>;
 
   const cachedRender = createPersistentCache(
-    async (
-      key: string,
+    (
+      _key: string,
       codeNode: Code,
-    ): Promise<CodeImageSource | null | undefined> => {
-      void key;
-      return options.render(codeNode);
-    },
+    ): Promise<CodeImageSource | null | undefined> =>
+      Promise.resolve(options.render(codeNode)),
     NAMESPACE,
     {
       ...cacheConfig,

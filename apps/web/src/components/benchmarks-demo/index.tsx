@@ -155,12 +155,13 @@ export const BenchmarksDemo = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  /** Triggers a browser download for a benchmark-generated DOCX blob. */
   const handleDownloadDocx = (caseId: string, blob: Blob) => {
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${caseId}.docx`;
-    a.click();
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${caseId}.docx`;
+    anchor.click();
     URL.revokeObjectURL(url);
   };
 
@@ -720,7 +721,7 @@ export const BenchmarksDemo = () => {
                         c.id.startsWith("gfx-mermaid-"),
                       ) ?? [];
                     if (mermaidCases.length > 0) {
-                      void runCases(mermaidCases, "graphics");
+                      runCases(mermaidCases, "graphics").catch(console.error);
                     }
                   }}
                   className="gap-1.5 w-fit"

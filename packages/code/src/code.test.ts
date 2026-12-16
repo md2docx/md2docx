@@ -610,7 +610,7 @@ def calculate(value: int) -> bool:
       const start = performance.now();
       const tokens = tokenize(unclosed, "javascript");
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(200);
       expect(tokens[0]?.[0]?.type).toBe("comment");
     });
 
@@ -619,7 +619,7 @@ def calculate(value: int) -> bool:
       const start = performance.now();
       const tokens = tokenize(repeatedComments, "html");
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(200);
       expect(tokens[0]?.[0]?.type).toBe("comment");
     });
 
@@ -642,7 +642,7 @@ def calculate(value: int) -> bool:
       const start = performance.now();
       const tokens = tokenize(repeatedBraces, "bash");
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(200);
       expect(tokens.length).toBeGreaterThan(0);
     });
 

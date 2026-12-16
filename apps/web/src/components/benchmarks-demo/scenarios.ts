@@ -320,6 +320,7 @@ const buildGraphicsStressMd = (runNonce: number, diagramCount = 12): string => {
   return sections.join("\n\n");
 };
 
+/** Builds a unique multi-diagram Mermaid benchmark document for uncached runs. */
 const buildMermaidBenchMd = (
   runNonce: number,
 ): string => `# Mermaid Backend Benchmark (Run ${runNonce})
@@ -353,6 +354,17 @@ pie title Run ${runNonce} Breakdown
   "Pack" : 25
 \`\`\`
 `;
+
+/** Parses Markdown with GFM, math, frontmatter, and section plugins into an MDAST `Root`. */
+const parseAst = (markdown: string): Root => {
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkMath)
+    .use(remarkFrontmatter)
+    .use(remarkSection);
+  return processor.runSync(processor.parse(markdown)) as Root;
+};
 
 let coreWarmedUp = false;
 let workerWarmedUp = false;
@@ -397,6 +409,7 @@ const ensureWorkerWarmup = async (): Promise<void> => {
   });
 };
 
+/** Compiles the 4-diagram Mermaid benchmark using either official `mermaid` or `pele`. */
 const runMermaidBench = async (backend: "mermaid" | "pele"): Promise<Blob> => {
   const runNonce = Math.floor(Math.random() * 1e9);
   const md = buildMermaidBenchMd(runNonce);
@@ -479,16 +492,6 @@ Validates that \`OffscreenCanvas\` / \`Canvas\` rasterization clamps dimensions 
 
 let sharedShikiPluginPromise: ReturnType<typeof createCodeShikiPlugin> | null =
   null;
-
-const parseAst = (markdown: string): Root => {
-  const processor = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkMath)
-    .use(remarkFrontmatter)
-    .use(remarkSection);
-  return processor.runSync(processor.parse(markdown)) as Root;
-};
 
 export interface BenchmarkRunOptions {
   graphicsImageCount?: number;

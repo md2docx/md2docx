@@ -359,14 +359,18 @@ export const createPersistentCache = <TArgs extends unknown[], TResult>(
       let result: TResult;
 
       if (parallel) {
-        const resolved = await Promise.any([
-          readFromCache<TResult>(cacheKey).then((cached) =>
-            cached !== undefined
-              ? { value: cached, fromCache: true }
-              : Promise.reject(new Error("Cache miss")),
-          ),
-          generator(...args).then((value) => ({ value, fromCache: false })),
-        ]);
+        const genPromise = generator(...args).then((value) => ({
+          value,
+          fromCache: false,
+        }));
+        // Prevent unhandled rejection if cache hits before generator rejects
+        genPromise.catch(() => {});
+        const cachePromise = readFromCache<TResult>(cacheKey).then((cached) =>
+          cached !== undefined
+            ? { value: cached, fromCache: true }
+            : genPromise,
+        );
+        const resolved = await Promise.race([cachePromise, genPromise]);
         result = resolved.value;
         fromCache = resolved.fromCache;
       } else {

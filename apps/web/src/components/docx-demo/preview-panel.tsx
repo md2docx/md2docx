@@ -267,106 +267,12 @@ export const PreviewPanel = ({
           </div>
           {/* Cover Page Visual Card */}
           {enabledPlugins?.frontmatter && coverPage && frontmatterMetadata && (
-            <div className="mb-6 p-6 rounded-xl border border-primary/30 bg-card/60 shadow-md not-prose">
-              <div className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary w-fit font-bold mb-3">
-                Word Document Cover Page (Page 1)
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
-                {String(frontmatterMetadata.title || "Untitled Document")}
-              </h1>
-              {(frontmatterMetadata.subtitle ||
-                frontmatterMetadata.description) && (
-                <p className="text-sm italic text-muted-foreground mb-4">
-                  {String(
-                    frontmatterMetadata.subtitle ||
-                      frontmatterMetadata.description,
-                  )}
-                </p>
-              )}
-              <hr className="border-border my-4" />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
-                {Boolean(frontmatterMetadata.author) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Author:{" "}
-                    </span>
-                    {String(frontmatterMetadata.author)}
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.date) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Date:{" "}
-                    </span>
-                    {String(frontmatterMetadata.date)}
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.version) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Version:{" "}
-                    </span>
-                    {String(frontmatterMetadata.version)}
-                  </div>
-                )}
-              </div>
-              <div className="mt-5 pt-3 border-t border-dashed border-primary/30 text-center font-mono text-[11px] text-primary flex items-center justify-center gap-2">
-                <span>📄</span>
-                <span>--- Word Page Break • Page 2 Begins Below ---</span>
-              </div>
-            </div>
+            <FrontmatterCoverCard metadata={frontmatterMetadata} />
           )}
 
           {/* Info-Box Banner */}
           {enabledPlugins?.frontmatter && infoBox && frontmatterMetadata && (
-            <div className="mb-5 p-4 rounded-xl border-l-4 border-l-primary border-y border-r border-border bg-muted/40 not-prose shadow-xs">
-              <div className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-primary" />
-                <span>Document Overview</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                {Boolean(frontmatterMetadata.author) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Author:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.author)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.date) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Date:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.date)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.version) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Version:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.version)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.status) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Status:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.status)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
+            <FrontmatterInfoBox metadata={frontmatterMetadata} />
           )}
 
           <Md
@@ -486,3 +392,95 @@ description: "Comprehensive system architecture overview and engineering roadmap
     </div>
   );
 };
+
+/** Renders the Word cover-page preview card from parsed YAML frontmatter metadata. */
+const FrontmatterCoverCard = ({
+  metadata,
+}: {
+  metadata: Record<string, unknown>;
+}) => (
+  <div className="mb-6 p-6 rounded-xl border border-primary/30 bg-card/60 shadow-md not-prose">
+    <div className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary w-fit font-bold mb-3">
+      Word Document Cover Page (Page 1)
+    </div>
+    <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
+      {String(metadata.title || "Untitled Document")}
+    </h1>
+    {(metadata.subtitle || metadata.description) && (
+      <p className="text-sm italic text-muted-foreground mb-4">
+        {String(metadata.subtitle || metadata.description)}
+      </p>
+    )}
+    <hr className="border-border my-4" />
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
+      {Boolean(metadata.author) && (
+        <div>
+          <span className="font-semibold text-foreground">Author: </span>
+          {String(metadata.author)}
+        </div>
+      )}
+      {Boolean(metadata.date) && (
+        <div>
+          <span className="font-semibold text-foreground">Date: </span>
+          {String(metadata.date)}
+        </div>
+      )}
+      {Boolean(metadata.version) && (
+        <div>
+          <span className="font-semibold text-foreground">Version: </span>
+          {String(metadata.version)}
+        </div>
+      )}
+    </div>
+    <div className="mt-5 pt-3 border-t border-dashed border-primary/30 text-center font-mono text-[11px] text-primary flex items-center justify-center gap-2">
+      <span>📄</span>
+      <span>--- Word Page Break • Page 2 Begins Below ---</span>
+    </div>
+  </div>
+);
+
+/** Renders the frontmatter metadata info-box banner above the document preview. */
+const FrontmatterInfoBox = ({
+  metadata,
+}: {
+  metadata: Record<string, unknown>;
+}) => (
+  <div className="mb-5 p-4 rounded-xl border-l-4 border-l-primary border-y border-r border-border bg-muted/40 not-prose shadow-xs">
+    <div className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+      <FileText className="w-3.5 h-3.5 text-primary" />
+      <span>Document Overview</span>
+    </div>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      {Boolean(metadata.author) && (
+        <div>
+          <span className="font-semibold text-foreground">Author: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.author)}
+          </span>
+        </div>
+      )}
+      {Boolean(metadata.date) && (
+        <div>
+          <span className="font-semibold text-foreground">Date: </span>
+          <span className="text-muted-foreground">{String(metadata.date)}</span>
+        </div>
+      )}
+      {Boolean(metadata.version) && (
+        <div>
+          <span className="font-semibold text-foreground">Version: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.version)}
+          </span>
+        </div>
+      )}
+      {Boolean(metadata.status) && (
+        <div>
+          <span className="font-semibold text-foreground">Status: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.status)}
+          </span>
+        </div>
+      )}
+    </div>
+  </div>
+);

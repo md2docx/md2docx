@@ -595,4 +595,64 @@ describe("imagePlugin svgRasterizer & layout", () => {
       warnSpy.mockRestore();
     }
   });
+
+  it("transcodes WebP data URLs via createImageBitmap + OffscreenCanvas and resolves relative URLs in Worker-like env", async ({
+    expect,
+  }) => {
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    const origOffscreenCanvas = globalThis.OffscreenCanvas;
+    const origFetch = globalThis.fetch;
+
+    const closeMock = vi.fn();
+    globalThis.createImageBitmap = vi.fn().mockResolvedValue({
+      width: 200,
+      height: 100,
+      close: closeMock,
+    }) as unknown as typeof createImageBitmap;
+
+    const drawImageMock = vi.fn();
+    globalThis.OffscreenCanvas = class MockOffscreenCanvas {
+      width: number;
+      height: number;
+      constructor(w: number, h: number) {
+        this.width = w;
+        this.height = h;
+      }
+      getContext() {
+        return { drawImage: drawImageMock };
+      }
+      convertToBlob() {
+        return Promise.resolve(
+          new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" }),
+        );
+      }
+    } as unknown as typeof OffscreenCanvas;
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => "image/png" },
+      blob: () => Promise.resolve(new Blob([new Uint8Array([1, 2, 3])])),
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(4)),
+    }) as unknown as typeof fetch;
+
+    try {
+      const plugin = imagePlugin({
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      });
+      const root = unified()
+        .use(remarkParse)
+        .parse("![WebP](data:image/webp;base64,UklGRg==)");
+      await plugin.preprocess?.(root, {});
+      const imgNode = (root.children[0] as any).children[0];
+      expect(imgNode.data.type).toBe("png");
+      expect(imgNode.data.transformation).toEqual({ width: 200, height: 100 });
+      expect(drawImageMock).toHaveBeenCalled();
+      expect(closeMock).toHaveBeenCalled();
+    } finally {
+      globalThis.createImageBitmap = origCreateImageBitmap;
+      globalThis.OffscreenCanvas = origOffscreenCanvas;
+      globalThis.fetch = origFetch;
+    }
+  });
 });

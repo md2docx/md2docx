@@ -485,6 +485,7 @@ const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
   }
 };
 
+/** Creates the block-level MDAST-to-DOCX node processor for a section. */
 const createBlockProcessor = (
   definitions: Definitions,
   footnoteDefinitions: FootnoteDefinitions,

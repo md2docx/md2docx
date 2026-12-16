@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/code-shiki"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/code-shiki/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -76,13 +77,18 @@
     }
   ],
   "keywords": [
-    "@m2d/code-shiki",
-    "shiki",
-    "syntax-highlighting",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
     "docx",
-    "markdown-to-docx",
-    "mdast-to-docx"
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
+    "shiki",
+    "syntax-highlighting",
+    "code-block",
+    "openxml"
   ]
 }

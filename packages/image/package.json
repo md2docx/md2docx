@@ -47,14 +47,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/image"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/image/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -103,46 +104,19 @@
     }
   ],
   "keywords": [
-    "images",
-    "image-plugin",
-    "image-resolver",
-    "image-embedding",
-    "base64",
-    "remote-image",
-    "docx-image",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
-    "markdown-to-docx",
-    "mdast-to-docx",
+    "docx",
     "md2docx",
     "mdast2docx",
-    "plugin",
-    "converter",
-    "remark",
-    "unified",
-    "docx",
-    "ms-word",
-    "document-generator",
-    "document-generation",
-    "text-processing",
-    "typescript",
-    "open-source",
-    "customizable",
-    "modern",
-    "seamless-integration",
-    "cutting-edge",
-    "compatibility",
-    "progressive",
-    "web-development",
-    "frontend",
-    "automation",
-    "export",
-    "google-sheets",
-    "generative-ai",
-    "rich-text",
-    "hyperlinks",
-    "footnotes",
     "m2d",
-    "mayank1513"
+    "typescript",
+    "image",
+    "images",
+    "svg",
+    "base64",
+    "plugin"
   ]
 }

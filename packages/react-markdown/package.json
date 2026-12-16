@@ -146,14 +146,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/react-markdown"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -196,36 +197,19 @@
     "description": "SSR-Friendly React Markdown"
   },
   "keywords": [
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "react",
     "react-markdown",
-    "mdx-renderer",
-    "markdown",
-    "jsx",
-    "ssr",
-    "mdast",
-    "mdast2docx",
-    "hast",
-    "remark",
+    "mdx",
     "rehype",
-    "unified",
-    "docx",
-    "custom-components",
-    "lightweight",
-    "renderer",
-    "react 18",
-    "react 19",
-    "next.js",
-    "next.js 14",
-    "next.js 15",
-    "react server components",
-    "frontend development",
-    "web development",
-    "ui components",
-    "customizable",
-    "modern",
-    "progressive",
-    "cutting-edge",
-    "compatibility",
-    "seamless integration"
+    "remark"
   ]
 }

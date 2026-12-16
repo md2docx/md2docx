@@ -67,14 +67,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/core"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/core/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -119,38 +120,19 @@
     }
   ],
   "keywords": [
-    "@m2d/core",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
-    "generative-ai",
-    "docx-for-generative-ai",
     "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "markdown-to-docx",
     "mdast-to-docx",
-    "remark",
-    "unified",
-    "text-processing",
-    "document-generator",
-    "typescript",
-    "open-source",
-    "export",
-    "document-generation",
-    "customizable",
-    "renderer",
-    "plugin-system",
-    "footnotes",
-    "tables",
-    "lists",
-    "images",
-    "headings",
-    "rich-text",
-    "automation",
-    "seamless-integration",
-    "cutting-edge",
-    "frontend",
-    "modern",
-    "compatibility",
-    "mayank1513",
-    "turboforge"
+    "openxml",
+    "converter",
+    "plugin"
   ]
 }

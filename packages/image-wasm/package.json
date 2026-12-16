@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/image-wasm"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/image-wasm/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
@@ -78,20 +79,19 @@
     }
   ],
   "keywords": [
-    "@m2d/image-wasm",
-    "resvg",
-    "resvg-wasm",
-    "wasm",
-    "webassembly",
-    "svg",
-    "image",
-    "mermaid",
-    "edge-runtime",
-    "cloudflare-workers",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
     "docx",
     "md2docx",
-    "mdast2docx"
+    "mdast2docx",
+    "m2d",
+    "typescript",
+    "image",
+    "svg",
+    "wasm",
+    "resvg-wasm",
+    "edge-runtime"
   ]
 }

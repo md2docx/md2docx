@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/cli"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/cli/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "bin": {
     "cli": "./dist/cli.mjs",
@@ -91,11 +92,18 @@
     }
   ],
   "keywords": [
-    "@m2d/cli",
-    "@m2d/md2docx-node",
-    "md2docx-node",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "cli",
+    "node",
     "markdown-to-docx",
-    "turboforge"
+    "converter"
   ]
 }

@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/list"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/list/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -75,26 +76,19 @@
     }
   ],
   "keywords": [
+    "unified",
     "mdast",
+    "unist",
     "markdown",
     "docx",
-    "markdown-to-docx",
-    "mdast-to-docx",
-    "ordered-list",
-    "unordered-list",
-    "nested-lists",
-    "bullet-points",
-    "numbered-lists",
-    "document-generation",
-    "text-processing",
-    "open-source",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
     "typescript",
-    "converter",
-    "automation",
-    "unified",
-    "remark",
-    "web-development",
-    "export",
-    "rich-text"
+    "list",
+    "lists",
+    "ordered-list",
+    "bullet-list",
+    "plugin"
   ]
 }

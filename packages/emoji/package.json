@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/emoji"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/emoji/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
@@ -76,33 +77,18 @@
     }
   ],
   "keywords": [
-    "@m2d/emoji",
-    "emoji",
-    "emoji-plugin",
-    "emoji-support",
-    "shortcode",
-    "unicode",
-    "text-processing",
-    "markdown-to-docx",
-    "mdast-to-docx",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
+    "docx",
     "md2docx",
     "mdast2docx",
-    "plugin",
-    "converter",
-    "docx",
-    "ms-word",
-    "document-generator",
-    "document-generation",
-    "remark",
-    "unified",
-    "typescript",
-    "open-source",
-    "customizable",
-    "rich-text",
     "m2d",
-    "mayank1513",
-    "turboforge"
+    "typescript",
+    "emoji",
+    "shortcode",
+    "unicode",
+    "plugin"
   ]
 }

@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/remark-section"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/remark-section/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
@@ -81,17 +82,19 @@
     }
   ],
   "keywords": [
-    "@m2d/remark-section",
-    "remark-layout",
-    "remark-section",
-    "remark-plugin",
-    "docx",
-    "markdown-to-docx",
+    "unified",
     "mdast",
+    "unist",
+    "markdown",
+    "docx",
     "md2docx",
     "mdast2docx",
     "m2d",
-    "mayank1513",
-    "turboforge"
+    "typescript",
+    "remark",
+    "remark-plugin",
+    "section",
+    "page-layout",
+    "openxml"
   ]
 }

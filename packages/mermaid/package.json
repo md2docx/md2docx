@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/mermaid"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/mermaid/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -78,27 +79,19 @@
     }
   ],
   "keywords": [
-    "mermaid",
-    "mindmap",
-    "markdown",
+    "unified",
     "mdast",
-    "mdast-to-docx",
-    "markdown-to-docx",
+    "unist",
+    "markdown",
+    "docx",
     "md2docx",
     "mdast2docx",
-    "docx",
-    "docx-generator",
-    "document-generation",
-    "document-conversion",
-    "svg-diagram",
-    "code-block",
-    "diagram-plugin",
-    "remark-plugin",
-    "unified-plugin",
-    "typescript",
-    "plugin",
-    "open-source",
     "m2d",
-    "mayank1513"
+    "typescript",
+    "mermaid",
+    "diagram",
+    "svg",
+    "mindmap",
+    "plugin"
   ]
 }

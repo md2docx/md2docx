@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/remark-docx"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/remark-docx/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -83,46 +84,19 @@
     }
   ],
   "keywords": [
-    "remark-docx",
-    "remark-plugin",
-    "markdown-to-docx",
-    "mdast-to-docx",
-    "docx-formatting",
-    "text-processing",
-    "mdast-extensions",
-    "unist-custom-nodes",
-    "nodes",
-    "images",
-    "hyperlinks",
-    "footnotes",
-    "converter",
-    "plugin",
-    "markdown",
+    "unified",
     "mdast",
     "unist",
-    "remark",
-    "unified",
+    "markdown",
     "docx",
-    "ms-word",
-    "document-generator",
-    "document-generation",
-    "typescript",
-    "open-source",
-    "customizable",
-    "seamless-integration",
-    "modern",
-    "web-development",
-    "frontend",
-    "automation",
-    "google-sheets",
-    "generative-ai",
-    "rich-text",
-    "cutting-edge",
-    "compatibility",
-    "progressive",
     "md2docx",
     "mdast2docx",
     "m2d",
-    "mayank1513"
+    "typescript",
+    "remark",
+    "remark-plugin",
+    "markdown-to-docx",
+    "mdast-to-docx",
+    "converter"
   ]
 }

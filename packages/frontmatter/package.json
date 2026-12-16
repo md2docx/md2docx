@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/frontmatter"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/frontmatter/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -73,18 +74,19 @@
     }
   ],
   "keywords": [
-    "@m2d/frontmatter",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "frontmatter",
     "yaml",
     "toml",
     "metadata",
-    "docx",
-    "markdown-to-docx",
-    "mdast-to-docx",
-    "md2docx",
-    "mdast2docx",
-    "m2d",
-    "mayank1513",
-    "turboforge"
+    "plugin"
   ]
 }

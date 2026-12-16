@@ -47,14 +47,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/html"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/html/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -95,45 +96,19 @@
     }
   ],
   "keywords": [
-    "html",
-    "html-in-markdown",
-    "html-to-mdast",
-    "extended-mdast",
+    "unified",
     "mdast",
-    "plugin",
+    "unist",
     "markdown",
-    "markdown-to-docx",
-    "mdast-to-docx",
+    "docx",
     "md2docx",
     "mdast2docx",
-    "converter",
-    "remark",
-    "unified",
-    "docx",
-    "ms-word",
-    "document-generator",
-    "document-generation",
-    "parser",
-    "text-processing",
-    "rich-text",
-    "export",
-    "images",
-    "hyperlinks",
-    "footnotes",
-    "typescript",
-    "open-source",
-    "customizable",
-    "modern",
-    "seamless-integration",
-    "cutting-edge",
-    "compatibility",
-    "progressive",
-    "web-development",
-    "frontend",
-    "automation",
-    "google-sheets",
-    "generative-ai",
     "m2d",
-    "mayank1513"
+    "typescript",
+    "html",
+    "html-to-mdast",
+    "rehype",
+    "parser",
+    "plugin"
   ]
 }

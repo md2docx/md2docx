@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/chartjs-node"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/chartjs-node/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
@@ -78,20 +79,19 @@
     }
   ],
   "keywords": [
-    "@m2d/chartjs-node",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "chartjs",
     "chart.js",
     "charts",
-    "data-visualization",
     "node",
-    "napi-rs-canvas",
-    "toml",
-    "json",
-    "markdown",
-    "mdast",
-    "md2docx",
-    "mdast2docx",
-    "docx",
-    "turboforge"
+    "napi-rs-canvas"
   ]
 }

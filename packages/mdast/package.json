@@ -47,14 +47,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/mdast"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/mdast/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -91,30 +92,20 @@
     }
   ],
   "keywords": [
+    "unified",
     "mdast",
-    "mdast extensions",
-    "custom nodes",
-    "unist custom nodes",
     "unist",
     "markdown",
-    "markdown-to-docx",
-    "customizable",
-    "docx formatting",
-    "text-processing",
-    "typescript",
-    "remark",
-    "unified",
-    "open-source",
-    "web-development",
-    "automation",
     "docx",
-    "document generator",
-    "ms-word",
-    "rich text",
-    "footnotes",
-    "hyperlinks",
-    "images",
-    "mdast2docx"
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
+    "mdast-util",
+    "unist-util",
+    "ast",
+    "custom-nodes",
+    "openxml"
   ],
   "dependencies": {
     "@types/mdast": "^4.0.4"

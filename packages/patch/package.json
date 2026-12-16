@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/patch"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/patch/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
@@ -80,18 +81,18 @@
     }
   ],
   "keywords": [
-    "@m2d/patch",
-    "docx-patcher",
-    "patchDocument",
-    "docx-template",
-    "template-patching",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
     "docx",
-    "markdown-to-docx",
-    "mdast-to-docx",
     "md2docx",
     "mdast2docx",
     "m2d",
-    "mayank1513",
-    "turboforge"
+    "typescript",
+    "docx-patcher",
+    "docx-template",
+    "template-patching",
+    "openxml"
   ]
 }

@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/html-node"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/html-node/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -77,17 +78,19 @@
     }
   ],
   "keywords": [
-    "@m2d/html-node",
-    "@md2docx/html-node",
-    "@mdast2docx/html-node",
-    "html",
-    "html-in-markdown",
-    "html-to-mdast",
+    "unified",
     "mdast",
-    "linkedom",
-    "server-side",
-    "markdown-to-docx",
+    "unist",
+    "markdown",
+    "docx",
     "md2docx",
-    "turboforge"
+    "mdast2docx",
+    "m2d",
+    "typescript",
+    "html",
+    "html-to-mdast",
+    "linkedom",
+    "node",
+    "plugin"
   ]
 }

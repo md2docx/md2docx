@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/md2docx"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/md2docx/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -81,35 +82,19 @@
     }
   ],
   "keywords": [
-    "md2docx",
-    "markdown to docx",
-    "markdown to word",
-    "markdown docx converter",
-    "convert markdown to word",
-    "md to docx",
-    "docx generator",
-    "document generator",
-    "docx export",
-    "markdown export",
-    "mdast2docx",
-    "mdast to docx",
-    "markdown",
-    "mdast",
-    "docx",
-    "ms-word",
     "unified",
-    "remark",
-    "rehype",
-    "plugin",
-    "converter",
-    "html to docx",
-    "math to docx",
-    "table to docx",
-    "image to docx",
-    "mermaid to docx",
-    "rich-text",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
     "typescript",
-    "open-source",
-    "mayank1513"
+    "markdown-to-docx",
+    "mdast-to-docx",
+    "remark",
+    "converter",
+    "openxml"
   ]
 }

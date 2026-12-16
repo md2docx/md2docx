@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/table"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/table/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -76,42 +77,19 @@
     }
   ],
   "keywords": [
-    "table-plugin",
-    "tables",
-    "mdast-tables",
-    "markdown-tables",
-    "docx-tables",
-    "markdown-to-docx",
-    "mdast-to-docx",
-    "mdast",
-    "markdown",
-    "plugin",
-    "converter",
-    "docx",
-    "ms-word",
-    "export",
-    "document-generator",
-    "document-generation",
-    "text-processing",
-    "remark",
     "unified",
-    "typescript",
-    "open-source",
-    "customizable",
-    "seamless-integration",
-    "modern",
-    "web-development",
-    "automation",
-    "google-sheets",
-    "rich-text",
-    "compatibility",
-    "progressive",
-    "cutting-edge",
-    "frontend",
-    "generative-ai",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
     "md2docx",
     "mdast2docx",
     "m2d",
-    "mayank1513"
+    "typescript",
+    "table",
+    "tables",
+    "gfm-table",
+    "openxml",
+    "plugin"
   ]
 }

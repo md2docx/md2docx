@@ -27,14 +27,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2docx/md2docx",
+    "url": "https://github.com/md2docx/md2docx.git",
     "directory": "packages/math"
   },
   "bugs": "https://github.com/md2docx/md2docx/issues",
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/math/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup",
@@ -78,27 +79,19 @@
     }
   ],
   "keywords": [
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "docx",
+    "md2docx",
+    "mdast2docx",
+    "m2d",
+    "typescript",
     "math",
     "latex",
-    "math expressions",
-    "math plugin",
-    "markdown-to-docx",
-    "mdast2docx",
-    "markdown",
-    "mdast",
-    "docx",
-    "ms-word",
-    "text-processing",
-    "export",
-    "document generator",
-    "typescript",
-    "remark",
-    "unified",
-    "open-source",
-    "seamless integration",
-    "automation",
-    "web-development",
-    "rich text",
-    "mayank1513"
+    "omml",
+    "katex",
+    "plugin"
   ]
 }

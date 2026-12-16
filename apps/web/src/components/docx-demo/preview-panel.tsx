@@ -406,7 +406,7 @@ const FrontmatterCoverCard = ({
     <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
       {String(metadata.title || "Untitled Document")}
     </h1>
-    {(metadata.subtitle || metadata.description) && (
+    {Boolean(metadata.subtitle || metadata.description) && (
       <p className="text-sm italic text-muted-foreground mb-4">
         {String(metadata.subtitle || metadata.description)}
       </p>

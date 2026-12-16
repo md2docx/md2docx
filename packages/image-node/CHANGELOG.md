@@ -1,5 +1,14 @@
 # @m2d/image-node
 
+## 2.1.4
+
+### Patch Changes
+
+- [#39](https://github.com/md2docx/md2docx/pull/39) [`b0c682d`](https://github.com/md2docx/md2docx/commit/b0c682d790c391805cb861cf3df6316db9b9d1ab) Thanks [@mayank1513](https://github.com/mayank1513)! - Pass pre-rendered Chart.js PNG bytes directly from `@m2d/chartjs` to `@m2d/image` and `@m2d/image-node` via `node.data.imageBuffer` (`Uint8Array`), eliminating base64 `data:` URL encoding and decoding overhead.
+- Updated dependencies [[`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`cb68a74`](https://github.com/md2docx/md2docx/commit/cb68a74ef0b1fa410be136f20e6aa568c86dacd2), [`bcfec2b`](https://github.com/md2docx/md2docx/commit/bcfec2b16810340c67d7891533e8d232735003aa), [`942d60c`](https://github.com/md2docx/md2docx/commit/942d60c72dcc05aa7bfa8ac86b6fbc42a515f1d5), [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be), [`b0c682d`](https://github.com/md2docx/md2docx/commit/b0c682d790c391805cb861cf3df6316db9b9d1ab)]:
+  - @m2d/core@2.4.0
+  - @m2d/image@2.1.4
+
 ## 2.1.3
 
 ### Patch Changes

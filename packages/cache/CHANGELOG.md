@@ -1,5 +1,11 @@
 # @m2d/cache
 
+## 2.0.1
+
+### Patch Changes
+
+- [#41](https://github.com/md2docx/md2docx/pull/41) [`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a) Thanks [@mayank1513](https://github.com/mayank1513)! - Reuse a single shared IndexedDB connection promise, throttle `last-accessed` metadata writes on cache hits, default `parallel` to `false` to skip redundant generator execution, and evict rejected promises from in-memory caches.
+
 ## 2.0.0
 
 ### Major Changes

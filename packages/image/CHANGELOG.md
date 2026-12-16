@@ -1,5 +1,29 @@
 # @m2d/image
 
+## 2.1.4
+
+### Patch Changes
+
+- [#39](https://github.com/md2docx/md2docx/pull/39) [`cb68a74`](https://github.com/md2docx/md2docx/commit/cb68a74ef0b1fa410be136f20e6aa568c86dacd2) Thanks [@mayank1513](https://github.com/mayank1513)! - - Fix `@m2d/frontmatter` `extractFrontmatterNode` and `frontmatterPlugin` to locate and inject `coverPage` and `infoBox` nodes when frontmatter is nested inside a leading `section` node from `@m2d/remark-section`.
+  - Lower `@m2d/image` default `maxW` from `6.3` to `6.2` inches to avoid A4 portrait overflow and run `expandInLandscape` unconditionally for landscape sections.
+
+- [#41](https://github.com/md2docx/md2docx/pull/41) [`bcfec2b`](https://github.com/md2docx/md2docx/commit/bcfec2b16810340c67d7891533e8d232735003aa) Thanks [@mayank1513](https://github.com/mayank1513)! - Validate fetchable URL schemes in `imagePlugin` and `wasmImagePlugin`, normalize `imageBuffer` via `toArrayBuffer()`, reject missing image URLs without buffers, and respect explicit `layout: false`.
+
+- [#41](https://github.com/md2docx/md2docx/pull/41) [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be) Thanks [@mayank1513](https://github.com/mayank1513)! - Audit and upgrade `@m2d/*` packages with ergonomics inspired by `inokawa/remark-docx`:
+  
+  - Add `@m2d/code-to-image` generic `codeToImagePlugin` with fallthrough on `null`/`undefined`.
+  - Add `@m2d/mermaid-pele` isomorphic zero-DOM Mermaid plugin (33 diagram types) and default `@m2d/remark-docx` and `@m2d/remark-docx-node` to it.
+  - Standardize default `outputType` to `"uint8array"` across `@m2d/core`, `mdast2docx`, `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/patch`, and `@m2d/md2docx`.
+  - Add `thematicBreak` modes (`"hr" | "pageBreak" | "sectionBreak"`), `<!-- pagebreak -->`, `rtl`/`direction`/`columns`, native `toc`, `github-slugger` bookmarks, and `onWarn` / `VFile` (`file.extname`, `file.dirname`, `file.messages`) integration.
+  - Extend `@m2d/remark-section` with HTML comment directives (`<!-- section: ... -->`).
+  - Add `visitAst` and `parseCodeFenceMeta` in `@m2d/mdast`, and align `maxWidth`, `maxHeight`, `fallbackMode`, `layout`, and fence metadata overrides across `@m2d/mermaid`, `@m2d/mermaid-pele`, and `@m2d/mermaid-node`.
+  - Fix `autoRotate` section breaks (`NEXT_PAGE`), nested blockquote table rendering, nested HTML table bottom borders (`@m2d/table` + `@m2d/html` `px` border scaling), and per-node `fallbackMode` in `@m2d/image`.
+
+- [#39](https://github.com/md2docx/md2docx/pull/39) [`b0c682d`](https://github.com/md2docx/md2docx/commit/b0c682d790c391805cb861cf3df6316db9b9d1ab) Thanks [@mayank1513](https://github.com/mayank1513)! - Pass pre-rendered Chart.js PNG bytes directly from `@m2d/chartjs` to `@m2d/image` and `@m2d/image-node` via `node.data.imageBuffer` (`Uint8Array`), eliminating base64 `data:` URL encoding and decoding overhead.
+- Updated dependencies [[`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`942d60c`](https://github.com/md2docx/md2docx/commit/942d60c72dcc05aa7bfa8ac86b6fbc42a515f1d5), [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be)]:
+  - @m2d/cache@2.0.1
+  - @m2d/core@2.4.0
+
 ## 2.1.3
 
 ### Patch Changes

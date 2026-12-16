@@ -61,6 +61,7 @@ const initialResultsState = (): Record<string, BenchmarkCaseResult> => {
  */
 export const BenchmarksDemo = () => {
   const [graphicsImageCount, setGraphicsImageCount] = useState<number>(12);
+  const [iterations, setIterations] = useState<1 | 3 | 5>(3);
   const suites = useMemo(
     () => getBenchmarkSuites({ graphicsImageCount }),
     [graphicsImageCount],
@@ -124,7 +125,7 @@ export const BenchmarksDemo = () => {
             error: undefined,
           },
         }));
-        const res = await executeBenchmarkCase(benchCase);
+        const res = await executeBenchmarkCase(benchCase, iterations);
         setResults((prev) => ({ ...prev, [benchCase.id]: res }));
       }
     } finally {
@@ -211,6 +212,27 @@ export const BenchmarksDemo = () => {
               </Button>
 
               <CachePill refreshTrigger={completedCases} />
+
+              <fieldset
+                className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
+                aria-label="Benchmark sampling mode"
+              >
+                {([1, 3, 5] as const).map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    disabled={runningSuite !== null}
+                    onClick={() => setIterations(count)}
+                    className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                      iterations === count
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {count === 1 ? "1× Quick" : `${count}× Median`}
+                  </button>
+                ))}
+              </fieldset>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

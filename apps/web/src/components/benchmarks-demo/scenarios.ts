@@ -41,7 +41,10 @@ export type BenchmarkSuiteId =
 
 let cachedSampleMdPromise: Promise<string> | null = null;
 
-/** Fetches `sample.md` once from `/api/sample` so benchmark `run()` timing excludes network latency. */
+/**
+ * Fetches `sample.md` once from `/api/sample` and replaces external image URLs
+ * with deterministic inline SVG data URIs so benchmark timing excludes network/CDN/404 jitter.
+ */
 const loadSampleMarkdown = (): Promise<string> => {
   if (!cachedSampleMdPromise) {
     cachedSampleMdPromise = fetch("/api/sample")
@@ -50,7 +53,19 @@ const loadSampleMarkdown = (): Promise<string> => {
         if (!data?.markdown) {
           throw new Error("Failed to load sample.md from /api/sample");
         }
-        return data.markdown;
+        return data.markdown
+          .replace(
+            "https://upload.wikimedia.org/wikipedia/commons/4/48/Markdown-mark.svg",
+            buildSvgDataUri(101, 208, 128),
+          )
+          .replace(
+            "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+            buildSvgDataUri(102, 128, 128),
+          )
+          .replace(
+            "https://example.com/non-existent-broken-image-404.png",
+            buildSvgDataUri(103, 160, 96),
+          );
       });
   }
   return cachedSampleMdPromise;
@@ -159,6 +174,8 @@ export interface BenchmarkCaseDef {
   description: string;
   fidelityNote: string;
   docsUrl: string;
+  /** Cold-init / cache-state cases must run once rather than looping for median. */
+  singleShot?: boolean;
   prepare?: () => Promise<void>;
   run: () => Promise<{ blob: Blob; note?: string }>;
 }
@@ -369,6 +386,7 @@ const parseAst = (markdown: string): Root => {
 
 let coreWarmedUp = false;
 let workerWarmedUp = false;
+let mermaidWarmedUp = false;
 
 /**
  * Warms up core Unified + docx/JSZip JIT paths once per session so the first
@@ -400,6 +418,29 @@ const ensureWorkerWarmup = async (): Promise<void> => {
   workerWarmedUp = true;
   await toDocx(parseAst(`![w](${buildSvgDataUri(1, 32, 32)})`), {
     plugins: [
+      imagePlugin({
+        useWorker: true,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      }),
+    ],
+    outputType: "blob",
+  });
+};
+
+/**
+ * Pre-loads the dynamic `mermaid` bundle and its diagram-type chunks once per session
+ * so graphics & Mermaid benchmarks measure rendering time rather than CDN chunk fetches.
+ */
+const ensureMermaidWarmup = async (): Promise<void> => {
+  if (mermaidWarmedUp) return;
+  mermaidWarmedUp = true;
+  await toDocx(parseAst(buildMermaidBenchMd(0)), {
+    plugins: [
+      mermaidPlugin({
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      }),
       imagePlugin({
         useWorker: true,
         cache: {},
@@ -683,6 +724,7 @@ export const getBenchmarkSuites = (
         suiteId: "code",
         name: "Shiki TextMate (Cold Init)",
         pkg: "@m2d/code-shiki",
+        singleShot: true,
         description:
           "First-time TextMate WASM + grammar load followed by compilation.",
         fidelityNote:
@@ -748,6 +790,7 @@ export const getBenchmarkSuites = (
         fidelityNote:
           "Full browser CSS, <foreignObject>, and system font fidelity; blocks UI on large batches.",
         docsUrl: "/docs/image/v1/overview",
+        prepare: ensureMermaidWarmup,
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
             mermaidPlugin(),
@@ -764,6 +807,10 @@ export const getBenchmarkSuites = (
         fidelityNote:
           "Browser SVG/font fidelity with non-blocking Worker execution & 4096px OOM protection.",
         docsUrl: "/docs/image/v1/overview",
+        prepare: async () => {
+          await ensureWorkerWarmup();
+          await ensureMermaidWarmup();
+        },
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
             mermaidPlugin(),
@@ -776,10 +823,12 @@ export const getBenchmarkSuites = (
         suiteId: "graphics",
         name: "Resvg WASM (Cold / First Run)",
         pkg: "@m2d/image-wasm",
+        singleShot: true,
         description: `Rasterizes ${imageCount} SVGs with @resvg/resvg-wasm including initial WASM fetch/compile if uncached.`,
         fidelityNote:
           "Pixel-identical cross-OS Rust SVG rendering; requires fontBuffers for <text> and htmlLabels: false for Mermaid.",
         docsUrl: "/docs/image/v1/custom-resolvers-and-caching",
+        prepare: ensureMermaidWarmup,
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
             mermaidPlugin({
@@ -799,6 +848,7 @@ export const getBenchmarkSuites = (
         fidelityNote:
           "Deterministic vector fidelity with freed WASM memory; runs synchronously unless wrapped in a Worker.",
         docsUrl: "/docs/image/v1/custom-resolvers-and-caching",
+        prepare: ensureMermaidWarmup,
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
             mermaidPlugin({
@@ -819,7 +869,10 @@ export const getBenchmarkSuites = (
         fidelityNote:
           "Pure JS zero-DOM renderer (runs in browser, Workers & Node); uses fresh cache, unique nonce, and pre-warmed Worker.",
         docsUrl: "/docs/mermaid/v1/overview",
-        prepare: ensureWorkerWarmup,
+        prepare: async () => {
+          await ensureWorkerWarmup();
+          await ensureMermaidWarmup();
+        },
         run: async () => ({
           blob: await runMermaidBench("pele"),
           note: "pele zero-DOM (client-side, cache-busted)",
@@ -835,7 +888,10 @@ export const getBenchmarkSuites = (
         fidelityNote:
           "Full browser Mermaid CSS/HTML-label fidelity; uses fresh cache, unique nonce, and pre-warmed Worker.",
         docsUrl: "/docs/mermaid/v1/overview",
-        prepare: ensureWorkerWarmup,
+        prepare: async () => {
+          await ensureWorkerWarmup();
+          await ensureMermaidWarmup();
+        },
         run: async () => ({
           blob: await runMermaidBench("mermaid"),
           note: "Official mermaid (client-side, cache-busted)",
@@ -929,6 +985,7 @@ export const getBenchmarkSuites = (
         suiteId: "cache-worker",
         name: "Cold Compile (No Cache)",
         pkg: "@m2d/cache",
+        singleShot: true,
         description:
           "Clears all RAM & IndexedDB caches first, then compiles Mermaid + SVG + tables from scratch.",
         fidelityNote: "Baseline uncached wall time & rasterization cost.",
@@ -1003,6 +1060,7 @@ export const getBenchmarkSuites = (
         suiteId: "cache-worker",
         name: "Warm IDB Read (Cold RAM)",
         pkg: "@m2d/cache",
+        singleShot: true,
         description:
           "Clears RAM after warming IndexedDB so hits must be read from IndexedDB.",
         fidelityNote:
@@ -1313,16 +1371,25 @@ const nextFrame = () =>
     }
   });
 
-/**
- * Executes a single benchmark case while capturing wall time, long-task main-thread blocking,
- * heap memory delta (when exposed by Chrome), and generated DOCX blob size.
- */
-export async function executeBenchmarkCase(
+interface SingleSample {
+  wallTimeMs: number;
+  blockingTimeMs: number | null;
+  longTaskCount: number | null;
+  outputSizeKb: number;
+  heapDeltaMb: number | null;
+  blob: Blob;
+  note?: string;
+}
+
+/** Measures a single execution of `benchCase.run()` with LongTask and heap telemetry. */
+async function measureSingleRun(
   benchCase: BenchmarkCaseDef,
-): Promise<BenchmarkCaseResult> {
+): Promise<SingleSample> {
   let blockingTimeMs: number | null = null;
   let longTaskCount: number | null = null;
   let observer: PerformanceObserver | null = null;
+
+  await nextFrame();
 
   if (
     typeof PerformanceObserver !== "undefined" &&
@@ -1346,20 +1413,13 @@ export async function executeBenchmarkCase(
     }
   }
 
-  let start = performance.now();
+  const perfMem = (
+    performance as unknown as { memory?: { usedJSHeapSize?: number } }
+  ).memory;
+  const heapBefore = perfMem?.usedJSHeapSize ?? null;
+  const start = performance.now();
 
   try {
-    if (benchCase.prepare) {
-      await benchCase.prepare();
-    }
-
-    await nextFrame();
-    const perfMem = (
-      performance as unknown as { memory?: { usedJSHeapSize?: number } }
-    ).memory;
-    const heapBefore = perfMem?.usedJSHeapSize ?? null;
-    start = performance.now();
-
     const { blob, note } = await benchCase.run();
     const wallTimeMs = Math.round(performance.now() - start);
     await nextFrame();
@@ -1372,12 +1432,6 @@ export async function executeBenchmarkCase(
         : null;
 
     return {
-      id: benchCase.id,
-      suiteId: benchCase.suiteId,
-      name: benchCase.name,
-      pkg: benchCase.pkg,
-      description: benchCase.description,
-      status: "passed",
       wallTimeMs,
       blockingTimeMs:
         blockingTimeMs !== null ? Math.round(blockingTimeMs) : null,
@@ -1389,6 +1443,63 @@ export async function executeBenchmarkCase(
     };
   } catch (err) {
     observer?.disconnect();
+    throw err;
+  }
+}
+
+/**
+ * Executes a benchmark case (optionally `iterations` times with 1 warmup and median selection),
+ * while capturing wall time, long-task main-thread blocking, heap delta, and DOCX blob size.
+ */
+export async function executeBenchmarkCase(
+  benchCase: BenchmarkCaseDef,
+  iterations = 1,
+): Promise<BenchmarkCaseResult> {
+  const effectiveIterations =
+    benchCase.singleShot || iterations <= 1 ? 1 : iterations;
+  const start = performance.now();
+
+  try {
+    if (benchCase.prepare) {
+      await benchCase.prepare();
+    }
+
+    if (effectiveIterations === 1) {
+      const sample = await measureSingleRun(benchCase);
+      return {
+        id: benchCase.id,
+        suiteId: benchCase.suiteId,
+        name: benchCase.name,
+        pkg: benchCase.pkg,
+        description: benchCase.description,
+        status: "passed",
+        ...sample,
+      };
+    }
+
+    // 1 untimed warmup pass so JIT/Worker paths stabilize before measuring median
+    await benchCase.run();
+
+    const samples: SingleSample[] = [];
+    for (let i = 0; i < effectiveIterations; i++) {
+      samples.push(await measureSingleRun(benchCase));
+    }
+    samples.sort((a, b) => a.wallTimeMs - b.wallTimeMs);
+    const median = samples[Math.floor(samples.length / 2)];
+
+    return {
+      id: benchCase.id,
+      suiteId: benchCase.suiteId,
+      name: benchCase.name,
+      pkg: benchCase.pkg,
+      description: benchCase.description,
+      status: "passed",
+      ...median,
+      note: median.note
+        ? `${median.note} (median of ${effectiveIterations} runs)`
+        : `Median of ${effectiveIterations} runs`,
+    };
+  } catch (err) {
     return {
       id: benchCase.id,
       suiteId: benchCase.suiteId,

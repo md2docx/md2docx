@@ -156,35 +156,43 @@ export const ComparisonMatrix = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-xl border border-border/60 bg-card p-4">
-              <div className="text-2xl font-extrabold text-primary">2.04×</div>
+              <div className="text-2xl font-extrabold text-primary">3.6×</div>
               <div className="text-sm font-semibold text-foreground mt-0.5">
-                Faster Full-Doc Compile
+                Richer Full-Doc Fidelity
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                650 ms (md2docx Worker) vs 1,326 ms (remark-docx full plugins) —
-                while also rendering Chart.js, CSS HTML tables &amp; AutoLayout.
+                1,836 KB vs 506 KB output on{" "}
+                <code className="text-[11px] font-mono">sample.md</code> —
+                renders Chart.js, CSS HTML tables, AutoLayout &amp; section
+                breaks.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-card p-4">
-              <div className="text-2xl font-extrabold text-primary">4.14×</div>
+              <div className="text-2xl font-extrabold text-primary">3.0×</div>
               <div className="text-sm font-semibold text-foreground mt-0.5">
                 Less Main-Thread Blocking
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                139 ms Total Blocking Time vs 576 ms with{" "}
+                118 ms Total Blocking Time (
+                <code className="text-[11px] font-mono">@m2d/md2docx</code>) vs
+                352 ms with{" "}
                 <code className="text-[11px] font-mono">remark-docx</code> full
                 plugins.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-card p-4">
-              <div className="text-2xl font-extrabold text-primary">19.7×</div>
+              <div className="text-2xl font-extrabold text-primary">3.2×</div>
               <div className="text-sm font-semibold text-foreground mt-0.5">
-                Faster Warm Exports
+                Faster Cached Re-Exports
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                611 ms cold compile drops to 31 ms with{" "}
-                <code className="text-[11px] font-mono">@m2d/cache</code> (RAM +
-                IndexedDB).
+                179 ms (
+                <code className="text-[11px] font-mono">@m2d/remark-docx</code>)
+                vs 571 ms (
+                <code className="text-[11px] font-mono">remark-docx</code>) on
+                repeat <code className="text-[11px] font-mono">sample.md</code>{" "}
+                runs via{" "}
+                <code className="text-[11px] font-mono">@m2d/cache</code>.
               </p>
             </div>
           </div>

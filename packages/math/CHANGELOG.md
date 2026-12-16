@@ -1,5 +1,13 @@
 # @m2d/math
 
+## 2.0.5
+
+### Patch Changes
+
+- [#41](https://github.com/md2docx/md2docx/pull/41) [`3fe2c32`](https://github.com/md2docx/md2docx/commit/3fe2c3285943833409326258dc0a1732e99b59fe) Thanks [@mayank1513](https://github.com/mayank1513)! - Emit empty `url` with `imageBuffer` in `@m2d/chartjs` and `@m2d/code-to-image`, keep `autoRotate`/`autoResize` opt-in in `@m2d/code`, center display math paragraphs in `@m2d/math`, and use `mermaidPelePlugin` by default in `@m2d/md2docx` `patchDocx`.
+- Updated dependencies [[`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`942d60c`](https://github.com/md2docx/md2docx/commit/942d60c72dcc05aa7bfa8ac86b6fbc42a515f1d5), [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be)]:
+  - @m2d/core@2.4.0
+
 ## 2.0.4
 
 ### Patch Changes

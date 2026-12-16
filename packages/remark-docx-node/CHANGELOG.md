@@ -1,5 +1,36 @@
 # @m2d/remark-docx-node
 
+## 2.1.0
+
+### Minor Changes
+
+- [#39](https://github.com/md2docx/md2docx/pull/39) [`39d720d`](https://github.com/md2docx/md2docx/commit/39d720dc4df6533e1fd79aa84b938204e4924abd) Thanks [@mayank1513](https://github.com/mayank1513)! - Add `@m2d/chartjs` and `@m2d/chartjs-node` plugins for rendering JSON/TOML Chart.js visualizations with adaptive auto-layout and wire them across `mdast2docx`, `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/cli`, `@m2d/md2docx`, and the web demo.
+
+- [#41](https://github.com/md2docx/md2docx/pull/41) [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be) Thanks [@mayank1513](https://github.com/mayank1513)! - Audit and upgrade `@m2d/*` packages with ergonomics inspired by `inokawa/remark-docx`:
+  
+  - Add `@m2d/code-to-image` generic `codeToImagePlugin` with fallthrough on `null`/`undefined`.
+  - Add `@m2d/mermaid-pele` isomorphic zero-DOM Mermaid plugin (33 diagram types) and default `@m2d/remark-docx` and `@m2d/remark-docx-node` to it.
+  - Standardize default `outputType` to `"uint8array"` across `@m2d/core`, `mdast2docx`, `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/patch`, and `@m2d/md2docx`.
+  - Add `thematicBreak` modes (`"hr" | "pageBreak" | "sectionBreak"`), `<!-- pagebreak -->`, `rtl`/`direction`/`columns`, native `toc`, `github-slugger` bookmarks, and `onWarn` / `VFile` (`file.extname`, `file.dirname`, `file.messages`) integration.
+  - Extend `@m2d/remark-section` with HTML comment directives (`<!-- section: ... -->`).
+  - Add `visitAst` and `parseCodeFenceMeta` in `@m2d/mdast`, and align `maxWidth`, `maxHeight`, `fallbackMode`, `layout`, and fence metadata overrides across `@m2d/mermaid`, `@m2d/mermaid-pele`, and `@m2d/mermaid-node`.
+  - Fix `autoRotate` section breaks (`NEXT_PAGE`), nested blockquote table rendering, nested HTML table bottom borders (`@m2d/table` + `@m2d/html` `px` border scaling), and per-node `fallbackMode` in `@m2d/image`.
+
+### Patch Changes
+
+- Updated dependencies [[`39d720d`](https://github.com/md2docx/md2docx/commit/39d720dc4df6533e1fd79aa84b938204e4924abd), [`6039c8b`](https://github.com/md2docx/md2docx/commit/6039c8bd67f2eed7af03dc9a3c9ff7f5d3914a1c), [`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`cb68a74`](https://github.com/md2docx/md2docx/commit/cb68a74ef0b1fa410be136f20e6aa568c86dacd2), [`b3d8a98`](https://github.com/md2docx/md2docx/commit/b3d8a98f661afbaa930ce860c7c9a64e713e1576), [`942d60c`](https://github.com/md2docx/md2docx/commit/942d60c72dcc05aa7bfa8ac86b6fbc42a515f1d5), [`3fe2c32`](https://github.com/md2docx/md2docx/commit/3fe2c3285943833409326258dc0a1732e99b59fe), [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be), [`b0c682d`](https://github.com/md2docx/md2docx/commit/b0c682d790c391805cb861cf3df6316db9b9d1ab)]:
+  - @m2d/chartjs-node@0.1.0
+  - @m2d/code@2.1.4
+  - @m2d/core@2.4.0
+  - @m2d/frontmatter@2.0.5
+  - @m2d/mermaid-pele@0.1.0
+  - @m2d/math@2.0.5
+  - @m2d/table@2.0.5
+  - @m2d/image-node@2.1.4
+  - @m2d/emoji@2.0.5
+  - @m2d/html-node@2.0.5
+  - @m2d/list@2.0.5
+
 ## 2.0.5
 
 ### Patch Changes

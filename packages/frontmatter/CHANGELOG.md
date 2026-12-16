@@ -1,5 +1,14 @@
 # @m2d/frontmatter
 
+## 2.0.5
+
+### Patch Changes
+
+- [#39](https://github.com/md2docx/md2docx/pull/39) [`cb68a74`](https://github.com/md2docx/md2docx/commit/cb68a74ef0b1fa410be136f20e6aa568c86dacd2) Thanks [@mayank1513](https://github.com/mayank1513)! - - Fix `@m2d/frontmatter` `extractFrontmatterNode` and `frontmatterPlugin` to locate and inject `coverPage` and `infoBox` nodes when frontmatter is nested inside a leading `section` node from `@m2d/remark-section`.
+  - Lower `@m2d/image` default `maxW` from `6.3` to `6.2` inches to avoid A4 portrait overflow and run `expandInLandscape` unconditionally for landscape sections.
+- Updated dependencies [[`90e8a9f`](https://github.com/md2docx/md2docx/commit/90e8a9f0cf9169d7563b21d47ebbbd0f1a7d263a), [`942d60c`](https://github.com/md2docx/md2docx/commit/942d60c72dcc05aa7bfa8ac86b6fbc42a515f1d5), [`c701e6b`](https://github.com/md2docx/md2docx/commit/c701e6b3e2331759fe14b24fe1e0f777ed2817be)]:
+  - @m2d/core@2.4.0
+
 ## 2.0.4
 
 ### Patch Changes

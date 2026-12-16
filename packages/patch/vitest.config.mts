@@ -5,8 +5,14 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@m2d/core/section": path.resolve(__dirname, "../core/src/section.ts"),
-      "@m2d/core/utils": path.resolve(__dirname, "../core/src/utils.ts"),
+      "@m2d/core/section": path.resolve(
+        import.meta.dirname,
+        "../core/src/section.ts",
+      ),
+      "@m2d/core/utils": path.resolve(
+        import.meta.dirname,
+        "../core/src/utils.ts",
+      ),
       "@m2d/core": path.resolve(import.meta.dirname, "../core/src/index.ts"),
       "@m2d/list": path.resolve(import.meta.dirname, "../list/src/index.ts"),
       "@m2d/table": path.resolve(import.meta.dirname, "../table/src/index.ts"),

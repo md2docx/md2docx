@@ -24,12 +24,13 @@ import type {
   IRunOptions,
   Paragraph,
   Table,
+  TableOfContents,
   TextRun,
 } from "docx";
 
 export { convertInchesToTwip, convertMillimetersToTwip } from "docx";
 
-import { PageOrientation } from "docx";
+import { PageOrientation, SectionType } from "docx";
 
 /** Type representing definition mappings */
 export type Definitions = Record<string, string>;
@@ -93,6 +94,20 @@ export interface HeaderFooterAstOptions {
 export type HeaderAst = Root | HeaderFooterAstOptions | false;
 export type FooterAst = Root | HeaderFooterAstOptions | false;
 
+export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak";
+export type TextDirectionMode = "ltr" | "rtl" | "vertical";
+
+export interface TocOptions {
+  /** Optional title rendered above the Table of Contents. */
+  title?: string;
+  /** Maximum heading depth included in the Table of Contents. @default 3 */
+  depth?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Whether TOC entries link to headings. @default true */
+  hyperlink?: boolean;
+}
+
+export type WarnHandler = (message: string, node?: RootContent) => void;
+
 /**
  * Default configuration for converting MDAST to DOCX, including title handling.
  */
@@ -108,6 +123,30 @@ export interface IDefaultMdastToDocxSectionProps
    * Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
    */
   trimInnerSpaces: boolean;
+
+  /**
+   * How Markdown `thematicBreak` (`---`) is rendered.
+   * - `"hr"`: Horizontal rule paragraph (default)
+   * - `"pageBreak"`: Page break paragraph
+   * - `"sectionBreak"`: Splits into a new Word section
+   * @default "hr"
+   */
+  thematicBreak?: ThematicBreakMode;
+
+  /**
+   * Text direction for the section (`"ltr"`, `"rtl"`, or `"vertical"`).
+   */
+  direction?: TextDirectionMode;
+
+  /**
+   * Shorthand to enable right-to-left (`bidirectional: true`) on paragraphs and runs.
+   */
+  rtl?: boolean;
+
+  /**
+   * Number of page columns in the section.
+   */
+  columns?: number;
 
   /**
    * Configures paragraph and run styling options specifically for footnote content rendering
@@ -201,8 +240,12 @@ export interface ToDocxOptions {
   sectionProps?: ISectionProps;
   /** Default adaptive layout / auto-scaling configuration shared across plugins. */
   autoLayout?: AutoLayoutConfig;
-  /** Desired output format (`"blob"`, `"buffer"`, `"base64"`, etc.). @default "blob" */
+  /** Desired output format (`"uint8array"`, `"blob"`, `"buffer"`, `"base64"`, etc.). @default "uint8array" */
   outputType?: DOCX.OutputType;
+  /** Insert a native Word Table of Contents at the beginning of the document. */
+  toc?: boolean | TocOptions;
+  /** Optional non-fatal warning callback (used by VFile integrations). */
+  onWarn?: WarnHandler;
 }
 
 export const DEFAULT_DOCX_PROPS: IDocxProps = {
@@ -210,7 +253,7 @@ export const DEFAULT_DOCX_PROPS: IDocxProps = {
     default: {
       document: {
         paragraph: {
-          spacing: { before: 175, line: 300 },
+          spacing: { before: 120, after: 120, line: 300 },
           alignment: "thaiDistribute",
         },
         run: { size: 24 },
@@ -309,7 +352,7 @@ export type BlockNodeChildrenProcessor = (
 ) => (Paragraph | Table)[];
 
 export interface DocxSection {
-  children: (Paragraph | Table)[];
+  children: (Paragraph | Table | TableOfContents)[];
   headers?: {
     readonly default?: DOCX.Header;
     readonly first?: DOCX.Header;
@@ -422,8 +465,10 @@ export const DOCX_METADATA_MAP: Record<string, StringMetadataKey> = {
 
 const warnedSet = new Set<string>();
 
+let warnHandler: WarnHandler | undefined;
+
 /**
- * Emits a warning to console.warn only once per unique key.
+ * Emits a warning to console.warn (or the active `onWarn` handler) only once per unique key.
  *
  * @param key - Unique identifier for deduplication (e.g. `inline:${type}`)
  * @param message - The warning message
@@ -436,7 +481,22 @@ export const warnOnce = (
 ): void => {
   if (warnedSet.has(key)) return;
   warnedSet.add(key);
+  if (warnHandler) {
+    const maybeNode = args.find(
+      (a): a is RootContent =>
+        Boolean(a) && typeof a === "object" && "type" in (a as object),
+    );
+    warnHandler(message, maybeNode);
+    return;
+  }
   console.warn(`[m2d] ${message}`, ...args);
+};
+
+/**
+ * Registers or clears a custom warning handler for `warnOnce`.
+ */
+warnOnce.setHandler = (handler?: WarnHandler): void => {
+  warnHandler = handler;
 };
 
 /**
@@ -500,6 +560,8 @@ export type AutoLayoutConfig<TNode extends RootContent = RootContent> =
  * Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
  */
 export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
+  /** Optional base preset (`"fit" | "rotate" | "full" | false`) merged beneath explicit overrides. */
+  preset?: AutoLayoutPreset;
   /** Master toggle (default: `false` to prevent unexpected page breaks). */
   enabled?: boolean;
   /** Scale font sizes down (default `minScale: 0.75`) when content overflows before rotating. */
@@ -532,8 +594,8 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
 export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
   config?: AutoLayoutConfig<TNode>,
 ): AutoLayoutOptions<TNode> | undefined => {
-  if (config === undefined || config === false) return undefined;
-  if (config === true || config === "fit") {
+  if (config === false) return undefined;
+  if (config === undefined || config === true || config === "fit") {
     return {
       enabled: true,
       autoScaleFont: true,
@@ -563,6 +625,15 @@ export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
       mergeAdjacent: true,
     };
   }
+  if (
+    typeof config === "object" &&
+    config !== null &&
+    config.preset !== undefined
+  ) {
+    if (config.preset === false) return undefined;
+    const base = normalizeAutoLayoutOptions<TNode>(config.preset);
+    return base ? { ...base, ...config } : config;
+  }
   return config;
 };
 
@@ -576,6 +647,7 @@ export interface AutoLayoutResolution {
   sectionProps?: ISectionProps;
 }
 
+/** Returns `val` when it is a finite number, otherwise `fallback` twips. */
 const toMarginTwips = (val: unknown, fallback: number): number =>
   typeof val === "number" && Number.isFinite(val) ? val : fallback;
 
@@ -668,6 +740,9 @@ export const resolveAutoLayout = <TNode extends RootContent>(
       targetH = Math.max(targetH, A3_PAGE_HEIGHT_TWIPS);
     }
 
+    const orientationChanged =
+      Boolean(orientation) && orientation !== page?.size?.orientation;
+
     suggestedProps = {
       ...(effective.headerAst !== undefined
         ? { headerAst: effective.headerAst }
@@ -677,6 +752,10 @@ export const resolveAutoLayout = <TNode extends RootContent>(
         : {}),
       properties: {
         ...currentSectionProps.properties,
+        ...(orientationChanged &&
+        currentSectionProps.properties?.type === SectionType.CONTINUOUS
+          ? { type: SectionType.NEXT_PAGE }
+          : {}),
         page: {
           ...page,
           size: {

@@ -1,0 +1,81 @@
+{
+  "name": "@m2d/mermaid-pele",
+  "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
+  "private": false,
+  "version": "0.0.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Isomorphic zero-DOM Mermaid diagram plugin for @m2d/core powered by pele (33 diagram types, works in Browser, Workers, and Node.js).",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/md2docx/md2docx",
+    "directory": "packages/mermaid-pele"
+  },
+  "bugs": "https://github.com/md2docx/md2docx/issues",
+  "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/mermaid-pele/README.md",
+  "sideEffects": false,
+  "files": [
+    "dist/**"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch"
+  },
+  "dependencies": {
+    "@m2d/cache": "workspace:*",
+    "@m2d/core": "workspace:*",
+    "@m2d/mdast": "workspace:*",
+    "pele": "^1.13.0"
+  },
+  "peerDependencies": {
+    "docx": "^9.15.3"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "latest",
+    "docx": "^9.16.2",
+    "remark-parse": "^11.0.0",
+    "tsup": "latest",
+    "typescript": "latest",
+    "unified": "^11.0.5"
+  },
+  "forge": {
+    "aliases": [],
+    "icon": "GitGraph",
+    "description": "Zero-DOM Pele Mermaid Plugin"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/md2docx"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/mayank1513"
+    }
+  ],
+  "keywords": [
+    "@m2d/mermaid-pele",
+    "turboforge"
+  ]
+}

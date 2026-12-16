@@ -245,4 +245,32 @@ describe("createPersistentCache", () => {
     clearInMemoryCache(customCache);
     expect(Object.keys(customCache)).toHaveLength(0);
   });
+
+  it("reuses in-memory cache in 'both' mode and evicts rejected promises", async ({
+    expect,
+  }) => {
+    let callCount = 0;
+    const mockFn = vi.fn((_key: string) => {
+      callCount++;
+      if (callCount === 1) {
+        return Promise.reject(new Error("transient error"));
+      }
+      return Promise.resolve(`ok-${callCount}`);
+    });
+
+    const cache: Record<string, Promise<string>> = {};
+    const cachedFn = createPersistentCache(mockFn, "both-test", {
+      cacheMode: "both",
+      cache,
+    });
+
+    await expect(cachedFn("key")).rejects.toThrow("transient error");
+    expect(Object.keys(cache)).toHaveLength(0);
+
+    const firstOk = await cachedFn("key");
+    const secondOk = await cachedFn("key");
+    expect(firstOk).toBe("ok-2");
+    expect(secondOk).toBe("ok-2");
+    expect(mockFn).toHaveBeenCalledTimes(2);
+  });
 });

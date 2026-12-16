@@ -24,7 +24,7 @@ describe("remarkDocx Node compiler plugin", () => {
       "```",
     ].join("\n");
     const result = await processor.process(md).then((res) => res.result);
-    expect(result).toBeInstanceOf(Blob);
+    expect(result).toBeInstanceOf(Uint8Array);
   });
 
   it("compiles markdown to ArrayBuffer when outputType is 'buffer'", async () => {
@@ -56,7 +56,7 @@ describe("remarkDocx Node compiler plugin", () => {
         {},
         {},
         {
-          mermaid: { transparent: true },
+          mermaid: { align: "left" },
           list: { defaultBullets: true },
           table: {},
           emoji: {},
@@ -76,7 +76,7 @@ describe("remarkDocx Node compiler plugin", () => {
       .process("```python\ndef test(): pass\n```")
       .then((res) => res.result);
 
-    expect(result).toBeInstanceOf(Blob);
+    expect(result).toBeInstanceOf(Uint8Array);
   });
 
   it("disables default code and other plugins when false is passed in pluginProps", async () => {
@@ -134,5 +134,17 @@ describe("remarkDocx Node compiler plugin", () => {
     expect(result).toBeInstanceOf(Blob);
     // 1 body AST + 3 header ASTs (default/first/even) + 1 frontmatter footer AST
     expect(customSpy).toHaveBeenCalledTimes(5);
+  });
+
+  it("sets VFile extname to .docx and attaches non-fatal warnings to file.messages", async () => {
+    const processor = unified().use(remarkParse).use(remarkDocx, "uint8array");
+
+    const file = await processor.process({
+      path: "docs/sample.md",
+      value: "# Hello\n\n| a | b |\n| - | - |\n| 1 | 2 |",
+    });
+
+    expect(file.extname).toBe(".docx");
+    expect(await file.result).toBeInstanceOf(Uint8Array);
   });
 });

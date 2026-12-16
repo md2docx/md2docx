@@ -3,16 +3,23 @@ import {
   createPersistentCache,
   simpleCleanup,
 } from "@m2d/cache";
-import type {
-  IPlugin,
-  Parent,
-  PhrasingContent,
-  Root,
-  RootContent,
-  SVG,
-} from "@m2d/core";
-import { createConcurrencyLimiter } from "@m2d/core/utils";
-import mermaid, { type MermaidConfig, type RenderResult } from "mermaid";
+import type { IPlugin, Root, SVG } from "@m2d/core";
+import {
+  type AutoLayoutConfig,
+  createConcurrencyLimiter,
+} from "@m2d/core/utils";
+import { parseCodeFenceMeta, visitAst } from "@m2d/mdast";
+import type { MermaidConfig, RenderResult } from "mermaid";
+
+let mermaidPromise: Promise<typeof import("mermaid")["default"]> | undefined;
+
+/** Lazily imports `mermaid` on first render so module evaluation is Worker-safe. */
+const getMermaid = () => {
+  if (!mermaidPromise) {
+    mermaidPromise = import("mermaid").then((mod) => mod.default);
+  }
+  return mermaidPromise;
+};
 
 export interface IMermaidPluginOptions {
   /**
@@ -64,6 +71,26 @@ export interface IMermaidPluginOptions {
    * @default "center"
    */
   align?: "center" | "left" | "right";
+
+  /**
+   * Maximum rendered width (in pixels) forwarded to `@m2d/image` / `@m2d/image-node`.
+   */
+  maxWidth?: number;
+
+  /**
+   * Maximum rendered height (in pixels) forwarded to `@m2d/image` / `@m2d/image-node`.
+   */
+  maxHeight?: number;
+
+  /**
+   * Fallback mode on render failure (`"code" | "warn" | "silent"`), forwarded via `svgNode.data`.
+   */
+  fallbackMode?: "code" | "warn" | "silent";
+
+  /**
+   * Per-plugin adaptive layout / auto-rotation configuration forwarded to `@m2d/image`.
+   */
+  layout?: AutoLayoutConfig<SVG>;
 }
 
 /** Namespace used for persistent cache cleanup */
@@ -165,65 +192,15 @@ export const defaultMermaidFixer = (value: string, _error?: Error): string => {
   );
 };
 
-const parseMermaidMetaDimensions = (
-  meta?: string | null,
-): { width?: number; height?: number } => {
-  if (!meta) return {};
-  const trimmed = meta.trim();
-  if (!trimmed) return {};
-  const parseVal = (raw: string): number | undefined => {
-    const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
-    if (!m) return undefined;
-    const num = Number.parseFloat(m[1]);
-    return m[2]?.toLowerCase() === "in"
-      ? Math.round(num * 96)
-      : Math.round(num);
-  };
-  if (trimmed.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmed) as {
-        width?: number | string;
-        height?: number | string;
-      };
-      const parsedWidth =
-        typeof parsed.width === "number"
-          ? parsed.width
-          : typeof parsed.width === "string"
-            ? parseVal(parsed.width)
-            : undefined;
-      const parsedHeight =
-        typeof parsed.height === "number"
-          ? parsed.height
-          : typeof parsed.height === "string"
-            ? parseVal(parsed.height)
-            : undefined;
-      return {
-        ...(parsedWidth ? { width: parsedWidth } : {}),
-        ...(parsedHeight ? { height: parsedHeight } : {}),
-      };
-    } catch {
-      // Fall through to key=value parsing
-    }
-  }
-  const widthMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(trimmed);
-  const heightMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(trimmed);
-  const width = widthMatch ? parseVal(widthMatch[1]) : undefined;
-  const height = heightMatch ? parseVal(heightMatch[1]) : undefined;
-  return { ...(width ? { width } : {}), ...(height ? { height } : {}) };
-};
-
-/**
- * Attempts to render Mermaid diagram into SVG, falling back to custom or built-in auto-fixers on failure.
- *
- * @param value - Mermaid diagram definition string.
- * @param options - Plugin options including custom fixer and autoFix flag.
- * @returns RenderResult or undefined on failure.
- */
+/** Renders a Mermaid diagram lazily loading `mermaid` with syntax auto-healing fallback. */
 const renderMermaidDiagram = async (
   value: string,
   options?: IMermaidPluginOptions,
+  config?: MermaidConfig,
 ): Promise<RenderResult | undefined> => {
   const mId = `m${crypto.randomUUID()}`; // Must not start with a number
+  const mermaid = await getMermaid();
+  if (config) mermaid.initialize(config);
 
   try {
     return await mermaid.render(mId, value);
@@ -284,7 +261,7 @@ const renderMermaidDiagram = async (
 export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   options,
 ) => {
-  // Merge user config with defaults and initialize Mermaid
+  // Merge user config with defaults (applied lazily inside renderMermaidDiagram)
   const finalConfig: MermaidConfig = {
     ...defaultMermaidConfig,
     ...options?.mermaidConfig,
@@ -297,7 +274,6 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
       ...options?.mermaidConfig?.gantt,
     },
   };
-  mermaid.initialize(finalConfig);
 
   const cacheConfig = {
     cache: options?.cache ?? undefined,
@@ -308,8 +284,8 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   const maxAgeMinutes = options?.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
 
-  const mermaidProcessor = (value: string, _config?: MermaidConfig) =>
-    renderMermaidDiagram(value, options);
+  const mermaidProcessor = (value: string, config?: MermaidConfig) =>
+    renderMermaidDiagram(value, options, config ?? finalConfig);
 
   const cachedRenderer = createPersistentCache(mermaidProcessor, NAMESPACE, {
     ...cacheConfig,
@@ -317,40 +293,67 @@ export const mermaidPlugin: (options?: IMermaidPluginOptions) => IPlugin = (
   });
   const limit = createConcurrencyLimiter(options?.concurrency ?? 4);
 
-  const preprocess = (node: Root | RootContent | PhrasingContent) => {
-    // Recursively walk the AST
-    (node as Parent).children?.forEach(preprocess);
+  /** Converts Mermaid/mindmap code blocks in the AST to resolved SVG nodes. */
+  const preprocess = (root: Root) => {
+    visitAst(
+      root as unknown as { type: string; children?: unknown[] },
+      (rawNode: { type: string; children?: unknown[] }) => {
+        const node = rawNode as unknown as Root["children"][number];
+        if (
+          node.type === "code" &&
+          /(mindmap|mermaid|mmd)/.test(node.lang ?? "")
+        ) {
+          let value = node.value;
 
-    // Replace supported code blocks with async SVG nodes
-    if (node.type === "code" && /(mindmap|mermaid|mmd)/.test(node.lang ?? "")) {
-      let value = node.value;
+          // Add missing "mindmap" prefix if needed
+          if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
+            value = `mindmap\n${value}`;
+          }
 
-      // Add missing "mindmap" prefix if needed
-      if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
-        value = `mindmap\n${value}`;
-      }
+          // Normalize whitespace unless the diagram type is known to be sensitive
+          if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
+            value = value
+              .split("\n")
+              .map((line) => line.trim())
+              .join("\n");
+          }
 
-      // Normalize whitespace unless the diagram type is known to be sensitive
-      if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
-        value = value
-          .split("\n")
-          .map((line) => line.trim())
-          .join("\n");
-      }
+          const meta = parseCodeFenceMeta(node.meta);
+          const { align: metaAlign, theme: _metaTheme, ...metaData } = meta;
+          const effectiveTheme = _metaTheme ?? options?.mermaidConfig?.theme;
+          const svgNode: SVG = {
+            type: "svg",
+            value: limit(() => cachedRenderer(value, finalConfig)),
+            data: {
+              ...node.data,
+              ...(options?.maxWidth !== undefined
+                ? { maxWidth: options.maxWidth }
+                : {}),
+              ...(options?.maxHeight !== undefined
+                ? { maxHeight: options.maxHeight }
+                : {}),
+              ...(options?.fallbackMode
+                ? { fallbackMode: options.fallbackMode }
+                : {}),
+              ...(options?.layout !== undefined
+                ? { layout: options.layout }
+                : {}),
+              ...(effectiveTheme ? { theme: effectiveTheme } : {}),
+              ...metaData,
+              mermaid: value,
+            },
+          };
 
-      const metaDims = parseMermaidMetaDimensions(node.meta);
-      const svgNode: SVG = {
-        type: "svg",
-        value: limit(() => cachedRenderer(value, finalConfig)),
-        data: { ...node.data, ...metaDims, mermaid: value }, // Preserve original source & optional size hints
-      };
-
-      Object.assign(node, {
-        type: "paragraph",
-        children: [svgNode],
-        data: { alignment: options?.align ?? "center" }, // Align diagram
-      });
-    }
+          Object.assign(node, {
+            type: "paragraph",
+            children: [svgNode],
+            data: { alignment: metaAlign ?? options?.align ?? "center" },
+          });
+          return false;
+        }
+        return undefined;
+      },
+    );
   };
 
   return {

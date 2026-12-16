@@ -243,9 +243,7 @@ export const prepareChartInput = (
   applyTickFormatPresets(mergedOptions);
 
   const { isDense, isUltraDense } = analyzeChartDensity(raw, mergedOptions);
-  const layoutCfg = normalizeAutoLayoutOptions(
-    pluginOptions.autoLayout ?? "fit",
-  );
+  const layoutCfg = normalizeAutoLayoutOptions(pluginOptions.layout ?? "fit");
 
   if (
     isDense &&

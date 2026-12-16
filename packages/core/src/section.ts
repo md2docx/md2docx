@@ -9,18 +9,22 @@ import {
   InternalHyperlink,
   type IParagraphOptions,
   type IPropertiesOptions,
+  PageBreak,
   PageNumber,
   Paragraph,
   ShadingType,
   Tab,
   Table,
   TableCell,
+  TableOfContents,
   TableRow,
   TabStopPosition,
   TabStopType,
+  TextDirection,
   TextRun,
   WidthType,
 } from "docx";
+import GithubSlugger from "github-slugger";
 import type { Blockquote, Root, RootContent } from "mdast";
 import type {
   BlockNodeChildrenProcessor,
@@ -37,6 +41,7 @@ import type {
   IPlugin,
   ISectionProps,
   MutableRunOptions,
+  TocOptions,
   ToDocxOptions,
 } from "./utils";
 import {
@@ -91,6 +96,7 @@ export const createInlineProcessor = (
   plugins: IPlugin[],
   trimInnerSpaces: boolean,
   isHeaderFooter = false,
+  headingSlugs?: Set<string>,
 ) => {
   const normalizeText = (text: string) =>
     trimInnerSpaces ? text.replace(/ +/g, " ") : text;
@@ -176,7 +182,7 @@ export const createInlineProcessor = (
               ...processInlineNodeChildren(node, newRunProps),
             ];
           case "link":
-          case "linkReference":
+          case "linkReference": {
             if (!url) {
               return [
                 ...docxNodes,
@@ -184,11 +190,21 @@ export const createInlineProcessor = (
               ];
             }
             newRunProps.underline = {};
+            const anchor = url.startsWith("#")
+              ? (() => {
+                  const fragment = url.slice(1);
+                  return fragment === "" ||
+                    (fragment.toLowerCase() === "top" &&
+                      !headingSlugs?.has("top"))
+                    ? "_top"
+                    : fragment;
+                })()
+              : "";
             return [
               ...docxNodes,
               url.startsWith("#")
                 ? new InternalHyperlink({
-                    anchor: url.slice(1),
+                    anchor,
                     children: processInlineNodeChildren(node, newRunProps),
                   })
                 : new ExternalHyperlink({
@@ -196,6 +212,7 @@ export const createInlineProcessor = (
                     children: processInlineNodeChildren(node, newRunProps),
                   }),
             ];
+          }
           case "footnoteReference":
             return [
               ...docxNodes,
@@ -246,20 +263,6 @@ const applyYamlMetadata = (value: string, docxProps?: IDocxProps): void => {
       docxProps[prop] = rawValue;
     }
   }
-};
-
-/**
- * Trims leading and trailing ASCII hyphens (`-`) in linear time without regex backtracking.
- *
- * @param str - Input string to trim.
- * @returns Substring with leading and trailing `-` characters removed.
- */
-const trimHyphens = (str: string): string => {
-  let start = 0;
-  let end = str.length;
-  while (start < end && str.charCodeAt(start) === 45) start++;
-  while (end > start && str.charCodeAt(end - 1) === 45) end--;
-  return str.slice(start, end);
 };
 
 /**
@@ -440,6 +443,49 @@ const resolveHeaderFooterParaOptions = (
 /**
  * Creates a block-level MDAST children processor for a section.
  */
+/** Builds native Word `TableOfContents` nodes (with optional heading). */
+const buildTocNodes = (
+  toc: true | TocOptions,
+  tocIsRtl = false,
+): (Paragraph | TableOfContents)[] => {
+  const tocOpts = toc === true ? {} : toc;
+  const tocTitle = tocOpts.title;
+  const tocDepth = tocOpts.depth ?? 3;
+  const tocHyperlink = tocOpts.hyperlink ?? true;
+  return [
+    ...(tocTitle
+      ? [
+          new Paragraph({
+            style: "TOCHeading",
+            heading: "Heading1",
+            ...(tocIsRtl ? { bidirectional: true } : {}),
+            children: [new TextRun(tocTitle)],
+          }),
+        ]
+      : []),
+    new TableOfContents(tocTitle ?? "Table of Contents", {
+      headingStyleRange: `1-${tocDepth}`,
+      hyperlink: tocHyperlink,
+    }),
+  ];
+};
+
+// @promptshield-ignore next 4
+/** Parses `<!-- toc -->` or `<!-- toc: {...} -->` HTML comment directives. */
+const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
+  const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(
+    rawHtml.trim(),
+  );
+  if (!match) return null;
+  if (!match[1]) return true;
+  try {
+    return JSON.parse(match[1]) as TocOptions;
+  } catch {
+    return true;
+  }
+};
+
+/** Creates the block-level MDAST-to-DOCX node processor for a section. */
 const createBlockProcessor = (
   definitions: Definitions,
   footnoteDefinitions: FootnoteDefinitions,
@@ -447,7 +493,8 @@ const createBlockProcessor = (
   trimInnerSpaces: boolean,
   useTitle: boolean,
   docxProps?: IDocxProps,
-  bookmarkCounts = new Map<string, number>(),
+  slugger = new GithubSlugger(),
+  headingSlugs = new Set<string>(),
   headerFooterKind: "header" | "footer" | false = false,
   sectionProps?: ISectionProps,
 ): BlockNodeChildrenProcessor => {
@@ -457,7 +504,10 @@ const createBlockProcessor = (
     plugins,
     trimInnerSpaces,
     Boolean(headerFooterKind),
+    headingSlugs,
   );
+  const isRtl = Boolean(sectionProps?.rtl || sectionProps?.direction === "rtl");
+  const thematicBreakMode = sectionProps?.thematicBreak ?? "hr";
   const { paraOptions: hfParaOptions, textOffset: hfTextOffset } =
     resolveHeaderFooterParaOptions(headerFooterKind, sectionProps);
 
@@ -538,6 +588,9 @@ const createBlockProcessor = (
               ...hfParaOptions,
               ...autoTabStops,
               ...newParaProps,
+              ...(isRtl && newParaProps.bidirectional === undefined
+                ? { bidirectional: true }
+                : {}),
               children: [
                 ...checkbox,
                 // @ts-expect-error -- passing all data
@@ -547,22 +600,15 @@ const createBlockProcessor = (
           ];
         }
         case "heading": {
-          const baseSlug =
-            trimHyphens(
-              getTextContent(node)
-                .trim()
-                .toLowerCase()
-                .replace(/[. ]+/g, "-")
-                .replace(/[^a-z0-9_-]/g, ""),
-            ) || "section";
-          const seenCount = bookmarkCounts.get(baseSlug) ?? 0;
-          bookmarkCounts.set(baseSlug, seenCount + 1);
-          const bookmarkId =
-            seenCount === 0 ? baseSlug : `${baseSlug}-${seenCount}`;
+          const bookmarkId = slugger.slug(getTextContent(node)) || "section";
+          headingSlugs.add(bookmarkId);
           return [
             new Paragraph({
               ...newParaProps,
               ...docxNodes,
+              ...(isRtl && newParaProps.bidirectional === undefined
+                ? { bidirectional: true }
+                : {}),
               // @ts-expect-error - TypeScript does not infer depth to always be between 1 and 6, but it is ensured by MDAST specs
               heading: useTitle
                 ? node.depth === 1
@@ -731,7 +777,15 @@ const createBlockProcessor = (
                       },
                       children:
                         innerChildren.length > 0
-                          ? innerChildren
+                          ? innerChildren[innerChildren.length - 1] instanceof
+                            Table
+                            ? [
+                                ...innerChildren,
+                                new Paragraph({
+                                  spacing: { before: 0, after: 0, line: 20 },
+                                }),
+                              ]
+                            : innerChildren
                           : [new Paragraph({})],
                     }),
                   ],
@@ -772,6 +826,15 @@ const createBlockProcessor = (
           ];
         }
         case "thematicBreak":
+          if (thematicBreakMode === "pageBreak") {
+            return [
+              ...docxNodes,
+              new Paragraph({
+                ...(node.data as IParagraphOptions),
+                children: [new PageBreak()],
+              }),
+            ];
+          }
           return [
             ...docxNodes,
             new Paragraph({
@@ -791,6 +854,23 @@ const createBlockProcessor = (
             ...processBlockNodeChildren(node, newParaProps),
           ];
         case "":
+          return docxNodes;
+        case "html":
+          if (docxNodes.length === 0 && typeof node.value === "string") {
+            const trimmedHtml = node.value.trim();
+            if (/^<!--\s*page-?break\s*-->$/i.test(trimmedHtml)) {
+              return [new Paragraph({ children: [new PageBreak()] })];
+            }
+            const tocDirective = parseTocDirective(trimmedHtml);
+            if (tocDirective) {
+              return buildTocNodes(tocDirective, isRtl) as (
+                | Paragraph
+                | Table
+              )[];
+            }
+          }
+          if (docxNodes.length > 0) return docxNodes;
+          warnOnce("block:html", "May be an unsupported node type: html", node);
           return docxNodes;
         case "yaml":
           if (typeof (node as { value?: unknown }).value === "string") {
@@ -880,7 +960,8 @@ interface CompileSectionContentOptions {
   sectionProps?: ISectionProps;
   docxProps?: IDocxProps;
   plugins?: IPlugin[];
-  bookmarkCounts?: Map<string, number>;
+  slugger?: GithubSlugger;
+  headingSlugs?: Set<string>;
   headerFooterKind?: "header" | "footer" | false;
 }
 
@@ -891,6 +972,26 @@ interface CompileSectionContentOptions {
  * @param options - Compilation context (`definitions`, `footnoteDefinitions`, `sectionProps`, `docxProps`, `plugins`)
  * @returns A compiled DOCX section object
  */
+/**
+ * Inserts a zero-height spacer paragraph between consecutive `Table` nodes so
+ * Microsoft Word does not merge adjacent tables (e.g. a data table followed
+ * by a `@m2d/code` 1x1 code-block table) into a single table.
+ */
+const separateAdjacentTables = (
+  nodes: (Paragraph | Table | TableOfContents)[],
+): (Paragraph | Table | TableOfContents)[] => {
+  const separated: (Paragraph | Table | TableOfContents)[] = [];
+  for (const node of nodes) {
+    const prev = separated[separated.length - 1];
+    if (prev instanceof Table && node instanceof Table) {
+      separated.push(new Paragraph({ spacing: { before: 0, after: 0 } }));
+    }
+    separated.push(node);
+  }
+  return separated;
+};
+
+/** Compiles a single section's MDAST children, headers, footers, and page properties into a DOCX section. */
 const compileSectionContent = async (
   children: RootContent[],
   {
@@ -899,15 +1000,27 @@ const compileSectionContent = async (
     sectionProps: rawSectionProps,
     docxProps,
     plugins = [],
-    bookmarkCounts,
+    slugger,
+    headingSlugs,
     headerFooterKind = false,
   }: CompileSectionContentOptions,
 ): Promise<DocxSection> => {
-  const { useTitle, trimInnerSpaces, headerAst, footerAst, ...sectionProps } = {
+  const {
+    useTitle,
+    trimInnerSpaces,
+    headerAst,
+    footerAst,
+    thematicBreak: _thematicBreak,
+    direction,
+    rtl,
+    columns,
+    ...sectionProps
+  } = {
     ...DEFAULT_SECTION_PROPS,
     ...rawSectionProps,
   } as IDefaultMdastToDocxSectionProps;
 
+  const isRtl = Boolean(rtl || direction === "rtl");
   const processBlockNodeChildren = createBlockProcessor(
     definitions,
     footnoteDefinitions,
@@ -915,7 +1028,8 @@ const compileSectionContent = async (
     trimInnerSpaces,
     useTitle,
     docxProps,
-    bookmarkCounts,
+    slugger,
+    headingSlugs,
     headerFooterKind,
     rawSectionProps,
   );
@@ -941,14 +1055,40 @@ const compileSectionContent = async (
 
   const headers = { ...sectionProps.headers, ...generatedHeaders };
   const footers = { ...sectionProps.footers, ...generatedFooters };
+  const properties =
+    direction === "vertical" || (columns !== undefined && columns > 0)
+      ? {
+          ...sectionProps.properties,
+          ...(columns !== undefined &&
+          columns > 0 &&
+          !sectionProps.properties?.column
+            ? { column: { count: columns } }
+            : {}),
+          ...(direction === "vertical"
+            ? {
+                page: {
+                  ...sectionProps.properties?.page,
+                  textDirection:
+                    sectionProps.properties?.page?.textDirection ??
+                    TextDirection.TOP_TO_BOTTOM_RIGHT_TO_LEFT,
+                },
+              }
+            : {}),
+        }
+      : sectionProps.properties;
+
+  const initialParaProps = {
+    ...(isRtl ? { bidirectional: true, rightToLeft: true } : {}),
+    ...rawSectionProps?.footnoteProps,
+  };
 
   return {
     ...sectionProps,
+    ...(properties ? { properties } : {}),
     ...(Object.keys(headers).length ? { headers } : {}),
     ...(Object.keys(footers).length ? { footers } : {}),
-    children: processBlockNodeChildren(
-      { type: "root", children },
-      rawSectionProps?.footnoteProps || {},
+    children: separateAdjacentTables(
+      processBlockNodeChildren({ type: "root", children }, initialParaProps),
     ),
   };
 };
@@ -973,6 +1113,8 @@ export const toSections = async (
     docxProps = {},
     sectionProps = DEFAULT_SECTION_PROPS,
     autoLayout,
+    toc,
+    onWarn,
   } = options;
   const activePlugins = plugins.filter((p): p is IPlugin => Boolean(p));
   const finalDocxProps: IDocxProps = {
@@ -981,78 +1123,118 @@ export const toSections = async (
   };
   const { definitions, footnoteDefinitions } = getDefinitions(root.children);
   warnOnce.reset();
-
-  for (const plugin of activePlugins) {
-    await plugin?.preprocess?.(root, definitions, finalDocxProps, autoLayout);
+  if (onWarn) {
+    warnOnce.setHandler(onWarn);
   }
 
-  const baseCompileOptions = {
-    definitions,
-    docxProps: finalDocxProps,
-    plugins: activePlugins,
-    bookmarkCounts: new Map<string, number>(),
-  };
-  const sectionCompileOptions: CompileSectionContentOptions = {
-    ...baseCompileOptions,
-    footnoteDefinitions,
-    sectionProps,
-  };
+  try {
+    for (const plugin of activePlugins) {
+      await plugin?.preprocess?.(root, definitions, finalDocxProps, autoLayout);
+    }
 
-  const footnoteOffset = Object.keys(footnotes).length;
-  await Promise.all(
-    Object.values(footnoteDefinitions).map(async (footnote, index) => {
-      const footnoteId = footnoteOffset + index + 1;
-      footnote.id = footnoteId;
-      footnotes[footnoteId] = (await compileSectionContent(
-        footnote.children as RootContent[],
-        {
-          ...baseCompileOptions,
-          sectionProps: { footnoteProps: sectionProps.footnoteProps },
-        },
-      )) as { children: Paragraph[] };
-    }),
-  );
+    const baseCompileOptions = {
+      definitions,
+      docxProps: finalDocxProps,
+      plugins: activePlugins,
+      slugger: new GithubSlugger(),
+      headingSlugs: new Set<string>(),
+    };
+    const sectionCompileOptions: CompileSectionContentOptions = {
+      ...baseCompileOptions,
+      footnoteDefinitions,
+      sectionProps,
+    };
 
-  const sectionPromises: Promise<DocxSection>[] = [];
-  let looseNodes: RootContent[] = [];
-
-  const flushLoose = () => {
-    if (looseNodes.length === 0) return;
-    sectionPromises.push(
-      compileSectionContent(looseNodes, sectionCompileOptions),
+    const footnoteOffset = Object.keys(footnotes).length;
+    await Promise.all(
+      Object.values(footnoteDefinitions).map(async (footnote, index) => {
+        const footnoteId = footnoteOffset + index + 1;
+        footnote.id = footnoteId;
+        footnotes[footnoteId] = (await compileSectionContent(
+          footnote.children as RootContent[],
+          {
+            ...baseCompileOptions,
+            sectionProps: { footnoteProps: sectionProps.footnoteProps },
+          },
+        )) as { children: Paragraph[] };
+      }),
     );
-    looseNodes = [];
-  };
 
-  for (const child of root.children) {
-    if (child.type === "section") {
-      flushLoose();
-      sectionPromises.push(
-        compileSectionContent(child.children ?? [], {
+    const sectionPromises: Promise<DocxSection>[] = [];
+    let looseNodes: RootContent[] = [];
+
+    /** Splits nodes on thematic breaks when `thematicBreak: "sectionBreak"` and queues section compilations. */
+    const pushNodesWithSectionBreaks = (
+      nodes: RootContent[],
+      secOpts: CompileSectionContentOptions,
+    ) => {
+      if (secOpts.sectionProps?.thematicBreak !== "sectionBreak") {
+        sectionPromises.push(compileSectionContent(nodes, secOpts));
+        return;
+      }
+      let chunk: RootContent[] = [];
+      for (const n of nodes) {
+        if (n.type === "thematicBreak") {
+          sectionPromises.push(compileSectionContent(chunk, secOpts));
+          chunk = [];
+        } else {
+          chunk.push(n);
+        }
+      }
+      sectionPromises.push(compileSectionContent(chunk, secOpts));
+    };
+
+    /** Flushes accumulated top-level non-section nodes into section compilation. */
+    const flushLoose = () => {
+      if (looseNodes.length === 0) return;
+      pushNodesWithSectionBreaks(looseNodes, sectionCompileOptions);
+      looseNodes = [];
+    };
+
+    for (const child of root.children) {
+      if (child.type === "section") {
+        flushLoose();
+        pushNodesWithSectionBreaks(child.children ?? [], {
           ...sectionCompileOptions,
           sectionProps: { ...sectionProps, ...(child.data as ISectionProps) },
-        }),
+        });
+      } else {
+        looseNodes.push(child);
+      }
+    }
+
+    flushLoose();
+
+    if (sectionPromises.length === 0) {
+      sectionPromises.push(compileSectionContent([], sectionCompileOptions));
+    }
+
+    const sections = await Promise.all(sectionPromises);
+
+    if (toc) {
+      const firstSection = sections[0];
+      const hasContent = firstSection.children.length > 0;
+      const isRtlFirst = Boolean(
+        sectionProps.rtl || sectionProps.direction === "rtl",
       );
-    } else {
-      looseNodes.push(child);
+      firstSection.children.unshift(
+        ...buildTocNodes(toc, isRtlFirst),
+        ...(hasContent ? [new Paragraph({ children: [new PageBreak()] })] : []),
+      );
+    }
+
+    for (const plugin of activePlugins) {
+      await plugin?.postprocess?.(sections);
+    }
+
+    return {
+      ...finalDocxProps,
+      footnotes,
+      sections: sections as unknown as IPropertiesOptions["sections"],
+    };
+  } finally {
+    if (onWarn) {
+      warnOnce.setHandler();
     }
   }
-
-  flushLoose();
-
-  if (sectionPromises.length === 0) {
-    sectionPromises.push(compileSectionContent([], sectionCompileOptions));
-  }
-
-  const sections = await Promise.all(sectionPromises);
-
-  for (const plugin of activePlugins) {
-    await plugin?.postprocess?.(sections);
-  }
-
-  return {
-    ...finalDocxProps,
-    footnotes,
-    sections,
-  };
 };

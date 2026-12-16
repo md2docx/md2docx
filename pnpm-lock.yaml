@@ -362,6 +362,12 @@ importers:
       '@m2d/md2docx':
         specifier: workspace:*
         version: link:../../packages/md2docx
+      '@m2d/mermaid':
+        specifier: workspace:*
+        version: link:../../packages/mermaid
+      '@m2d/mermaid-pele':
+        specifier: workspace:*
+        version: link:../../packages/mermaid-pele
       '@m2d/patch':
         specifier: workspace:*
         version: link:../../packages/patch
@@ -473,6 +479,9 @@ importers:
       rehype-katex:
         specifier: ^7.0.1
         version: 7.0.1
+      remark-docx:
+        specifier: ^0.5.12
+        version: 0.5.12
       remark-frontmatter:
         specifier: ^5.0.0
         version: 5.0.0(supports-color@7.2.0)
@@ -624,6 +633,9 @@ importers:
       '@m2d/frontmatter':
         specifier: workspace:*
         version: link:../frontmatter
+      '@m2d/mermaid-pele':
+        specifier: workspace:*
+        version: link:../mermaid-pele
       '@m2d/patch':
         specifier: workspace:*
         version: link:../patch
@@ -749,6 +761,31 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/code-to-image:
+    dependencies:
+      '@m2d/cache':
+        specifier: workspace:*
+        version: link:../cache
+      '@m2d/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
+      '@types/node':
+        specifier: latest
+        version: 26.6.12
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
+      tsup:
+        specifier: latest
+        version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   packages/core:
     dependencies:
       '@m2d/cache':
@@ -757,6 +794,9 @@ importers:
       '@m2d/mdast':
         specifier: workspace:*
         version: link:../mdast
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
     devDependencies:
       '@types/mdast':
         specifier: ^4.0.4
@@ -1195,9 +1235,9 @@ importers:
       '@m2d/math':
         specifier: workspace:*
         version: link:../math
-      '@m2d/mermaid':
+      '@m2d/mermaid-pele':
         specifier: workspace:*
-        version: link:../mermaid
+        version: link:../mermaid-pele
       '@m2d/patch':
         specifier: workspace:*
         version: link:../patch
@@ -1217,6 +1257,9 @@ importers:
       '@m2d/image-node':
         specifier: workspace:*
         version: link:../image-node
+      '@m2d/mermaid':
+        specifier: workspace:*
+        version: link:../mermaid
       '@m2d/mermaid-node':
         specifier: workspace:*
         version: link:../mermaid-node
@@ -1256,6 +1299,9 @@ importers:
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
+      '@m2d/mdast':
+        specifier: workspace:*
+        version: link:../mdast
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -1287,6 +1333,9 @@ importers:
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
+      '@m2d/mdast':
+        specifier: workspace:*
+        version: link:../mdast
       beautiful-mermaid:
         specifier: ^1.1.3
         version: 1.1.3
@@ -1300,6 +1349,43 @@ importers:
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1(supports-color@7.2.0)
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0(supports-color@7.2.0)
+      tsup:
+        specifier: latest
+        version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
+
+  packages/mermaid-pele:
+    dependencies:
+      '@m2d/cache':
+        specifier: workspace:*
+        version: link:../cache
+      '@m2d/core':
+        specifier: workspace:*
+        version: link:../core
+      '@m2d/mdast':
+        specifier: workspace:*
+        version: link:../mdast
+      pele:
+        specifier: ^1.13.0
+        version: 1.13.0
+    devDependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
+      '@types/node':
+        specifier: latest
+        version: 26.6.12
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
       remark-parse:
         specifier: ^11.0.0
         version: 11.0.0(supports-color@7.2.0)
@@ -1437,9 +1523,9 @@ importers:
       '@m2d/math':
         specifier: workspace:*
         version: link:../math
-      '@m2d/mermaid':
+      '@m2d/mermaid-pele':
         specifier: workspace:*
-        version: link:../mermaid
+        version: link:../mermaid-pele
       '@m2d/table':
         specifier: workspace:*
         version: link:../table
@@ -1498,9 +1584,9 @@ importers:
       '@m2d/math':
         specifier: workspace:*
         version: link:../math
-      '@m2d/mermaid-node':
+      '@m2d/mermaid-pele':
         specifier: workspace:*
-        version: link:../mermaid-node
+        version: link:../mermaid-pele
       '@m2d/table':
         specifier: workspace:*
         version: link:../table
@@ -5083,6 +5169,11 @@ packages:
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
 
+  image-size@2.3.0:
+    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   immediate@3.0.6:
     resolution: {integrity: sha512-XXOFtyqDjNDAQxVfYxuF7g9Il/IbWmmlQg2MYKOH8ExIT1qg6xc4zyS3HaEEATgs1btfzxq15ciUiY7gjSXRGQ==}
 
@@ -5487,6 +5578,9 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
+  mdast-util-definitions@6.0.0:
+    resolution: {integrity: sha512-scTllyX6pnYNZH/AIp/0ePz6s4cZtARxImwoPJ7kS42n+MnVsI4XbnG6d4ibehRIldYMWM2LD7ImQblVhUejVQ==}
+
   mdast-util-find-and-replace@3.0.5:
     resolution: {integrity: sha512-of3wZLEBWpK8mSYy8wmKnwyxfUKjhCkXxGLz45DVBqfcahTP37LscCK+0oAZh+ReZ5OunPDkB2zdGMIxrojLhw==}
 
@@ -5884,6 +5978,10 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
+  pele@1.13.0:
+    resolution: {integrity: sha512-Ie8UKY9x00MsuR3jO6AzUwzK2Z6MIV3Tf4EDdITiuk8Uaz8K7g0R082WqsqNaSU8DdgkrRvZThzhit83mi/uiw==}
+    engines: {node: '>=20'}
+
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -6100,6 +6198,9 @@ packages:
 
   rehype-recma@1.0.0:
     resolution: {integrity: sha512-lqA4rGUf1JmacCNWWZx0Wv1dHqMwxzsDWYMTowuplHF3xH0N/MmrZ/G3BDZnzAkRmxDadujCjaKM2hqYdCBOGw==}
+
+  remark-docx@0.5.12:
+    resolution: {integrity: sha512-0WpCALYS+myVebpKDlb8uem8xihSLWad13Qeg0VjvPR6+e8UinsOUo/2MGQDn6CmYwDLsAWpFyIBEmKVakxzWw==}
 
   remark-frontmatter@5.0.0:
     resolution: {integrity: sha512-XTFYvNASMe5iPN0719nPrdItC9aU0ssC4v14mH1BCi1u0n1gAocqcujWUrByftZTbLhRtiKRyjYTSIOcr69UVQ==}
@@ -9961,6 +10062,8 @@ snapshots:
 
   ieee754@1.2.1: {}
 
+  image-size@2.3.0: {}
+
   immediate@3.0.6: {}
 
   import-fresh@3.3.1:
@@ -10306,6 +10409,12 @@ snapshots:
   marked@16.4.2: {}
 
   marked@17.0.6: {}
+
+  mdast-util-definitions@6.0.0:
+    dependencies:
+      '@types/mdast': 4.0.4
+      '@types/unist': 3.0.3
+      unist-util-visit: 5.2.0
 
   mdast-util-find-and-replace@3.0.5:
     dependencies:
@@ -11058,6 +11167,8 @@ snapshots:
 
   pathe@2.0.3: {}
 
+  pele@1.13.0: {}
+
   picocolors@1.1.1: {}
 
   picomatch@2.3.2: {}
@@ -11343,6 +11454,17 @@ snapshots:
       hast-util-to-estree: 3.1.4(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
+
+  remark-docx@0.5.12:
+    dependencies:
+      docx: 9.16.2
+      github-slugger: 2.0.0
+      image-size: 2.3.0
+      mdast-util-definitions: 6.0.0
+      mdast-util-to-string: 4.0.0
+      pele: 1.13.0
+      shiki: 4.6.1
+      unist-util-visit: 5.2.0
 
   remark-frontmatter@5.0.0(supports-color@7.2.0):
     dependencies:

@@ -152,3 +152,69 @@ gantt
     );
   });
 });
+
+describe("mermaidPlugin error recovery & metadata", () => {
+  it("handles debug logging, fixMermaid recovery, autoFix=false, and svgNode metadata forwarding", async ({
+    expect,
+  }) => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const mermaidMod = (await import("mermaid")).default;
+    const renderSpy = vi
+      .spyOn(mermaidMod, "render")
+      .mockImplementation(async (_id, text) => {
+        if (text.includes("invalid_diagram_type")) {
+          throw new Error("Unknown diagram type");
+        }
+        return { svg: "<svg><g/></svg>", diagramType: "flowchart" } as any;
+      });
+    try {
+      // 1. fixMermaid recovery with debug=true + metadata forwarding
+      const brokenMd = "```mermaid\ninvalid_diagram_type\n  A --> B\n```";
+      const ast1 = unified().use(remarkParse).parse(brokenMd);
+      const fixSpy = vi.fn(() => "graph TD\n  A[Fixed] --> B[Done]");
+      const plugin1 = mermaidPlugin({
+        debug: true,
+        align: "left",
+        maxWidth: 600,
+        maxHeight: 400,
+        fallbackMode: "warn",
+        layout: "fit",
+        mermaidConfig: { theme: "forest" },
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+        fixMermaid: fixSpy,
+      });
+      await plugin1.preprocess?.(ast1 as any, {});
+      const para1 = ast1.children[0] as any;
+      expect(para1.data.alignment).toBe("left");
+      const svgNode1 = para1.children[0];
+      expect(svgNode1.data).toMatchObject({
+        maxWidth: 600,
+        maxHeight: 400,
+        fallbackMode: "warn",
+        layout: "fit",
+        theme: "forest",
+      });
+      const res1 = await svgNode1.value;
+      expect(res1?.svg).toContain("<svg");
+      expect(fixSpy).toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalled();
+
+      // 2. fixMermaid throws + autoFix: false returns undefined
+      const ast2 = unified().use(remarkParse).parse(brokenMd);
+      const plugin2 = mermaidPlugin({
+        debug: true,
+        autoFix: false,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+        fixMermaid: () => "invalid_diagram_type\n  still --> broken",
+      });
+      await plugin2.preprocess?.(ast2 as any, {});
+      const res2 = await (ast2.children[0] as any).children[0].value;
+      expect(res2).toBeUndefined();
+    } finally {
+      renderSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
+  }, 30000);
+});

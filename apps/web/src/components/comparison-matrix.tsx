@@ -1,54 +1,55 @@
-import { Check } from "lucide-react";
+import { ArrowRight, Check, Gauge } from "lucide-react";
+import Link from "next/link";
 
 const matrix = [
   {
     feature: "Runs 100% in Browser",
     md2docx: "Yes (0ms network, full privacy)",
+    remarkDocx: "Yes (single package)",
     pandoc: "No (native binary required)",
     docxJs: "Yes (client-side only)",
-    htmlDocx: "Yes (limited DOM)",
   },
   {
-    feature: "Markdown / MDAST First",
-    md2docx: "Native AST parsing & transforms",
-    pandoc: "Yes (internal AST)",
-    docxJs: "Manual imperative code only",
-    htmlDocx: "HTML parsing only",
-  },
-  {
-    feature: "Zero Binary Dependencies",
-    md2docx: "Pure TypeScript / JavaScript",
-    pandoc: "Requires Haskell/C++ binary",
-    docxJs: "Pure JavaScript",
-    htmlDocx: "Pure JavaScript",
+    feature: "Architecture & Tree-Shaking",
+    md2docx: "Modular @m2d/* plugins + umbrella",
+    remarkDocx: "Single monolithic remark plugin",
+    pandoc: "Monolithic CLI binary",
+    docxJs: "Manual imperative API",
   },
   {
     feature: "LaTeX Equations to OMML",
     md2docx: "Native Word Math elements",
+    remarkDocx: "Native Word Math elements",
     pandoc: "Requires LaTeX engine",
     docxJs: "Manual MathRuns required",
-    htmlDocx: "Not supported",
   },
   {
-    feature: "Mermaid to Embedded Vector",
-    md2docx: "Automatic SVG + self-healing",
+    feature: "Mermaid & Diagrams",
+    md2docx: "pele / beautiful-mermaid + LLM auto-heal + codeToImage",
+    remarkDocx: "pele + codeToImagePlugin",
     pandoc: "Requires external filter / CLI",
     docxJs: "Manual image buffers",
-    htmlDocx: "Not supported",
   },
   {
-    feature: "Extensible Plugin Pipeline",
-    md2docx: "Standard Unified / Remark plugins",
-    pandoc: "Lua filters",
-    docxJs: "Imperative function wrappers",
-    htmlDocx: "None",
+    feature: "HTML/CSS & React AST",
+    md2docx: "@m2d/html(-node) CSS + @m2d/react-markdown",
+    remarkDocx: "Basic inline HTML via docx/html",
+    pandoc: "HTML reader",
+    docxJs: "None",
+  },
+  {
+    feature: "Persistent Caching & AutoLayout",
+    md2docx: "@m2d/cache + wide-table auto-rotate/scale",
+    remarkDocx: "None built-in",
+    pandoc: "None",
+    docxJs: "None",
   },
   {
     feature: "Serverless & Edge Ready",
     md2docx: "Lightweight (~35-40kB core)",
+    remarkDocx: "Lightweight (~269 KiB pele + core)",
     pandoc: "Heavy container footprint",
     docxJs: "Lightweight",
-    htmlDocx: "Limited support",
   },
 ];
 
@@ -64,8 +65,16 @@ export const ComparisonMatrix = () => {
             How Md2Docx Compares
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            See how Md2Docx stacks up against traditional CLI binaries,
-            imperative libraries, and HTML wrappers.
+            See how Md2Docx stacks up against Unified ecosystem peers like{" "}
+            <a
+              href="https://github.com/inokawa/remark-docx"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-medium"
+            >
+              inokawa/remark-docx
+            </a>
+            , traditional CLI binaries, and imperative libraries.
           </p>
         </div>
 
@@ -77,16 +86,16 @@ export const ComparisonMatrix = () => {
                   Feature / Capability
                 </th>
                 <th className="py-4 px-6 font-bold text-primary text-sm bg-primary/5">
-                  Md2Docx
+                  Md2Docx (@m2d/*)
+                </th>
+                <th className="py-4 px-6 font-medium text-muted-foreground text-sm">
+                  inokawa/remark-docx
                 </th>
                 <th className="py-4 px-6 font-medium text-muted-foreground text-sm">
                   Pandoc
                 </th>
                 <th className="py-4 px-6 font-medium text-muted-foreground text-sm">
                   docx.js alone
-                </th>
-                <th className="py-4 px-6 font-medium text-muted-foreground text-sm">
-                  html-docx-js
                 </th>
               </tr>
             </thead>
@@ -104,18 +113,81 @@ export const ComparisonMatrix = () => {
                     <span>{row.md2docx}</span>
                   </td>
                   <td className="py-4 px-6 text-muted-foreground">
+                    {row.remarkDocx}
+                  </td>
+                  <td className="py-4 px-6 text-muted-foreground">
                     {row.pandoc}
                   </td>
                   <td className="py-4 px-6 text-muted-foreground">
                     {row.docxJs}
                   </td>
-                  <td className="py-4 px-6 text-muted-foreground">
-                    {row.htmlDocx}
-                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Verified In-Browser Benchmark Highlights */}
+        <div className="mt-10 rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary mb-1">
+                <Gauge className="w-3.5 h-3.5" />
+                <span>Verified In-Browser Benchmarks</span>
+              </div>
+              <h3 className="text-xl font-bold text-foreground">
+                Full-Fidelity Compilation Without Blocking the UI
+              </h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Measured on the full{" "}
+                <code className="text-xs font-mono">sample.md</code> showcase
+                against <code className="text-xs font-mono">remark-docx</code>{" "}
+                with all plugins enabled (Mermaid, Shiki, ToC, Images).
+              </p>
+            </div>
+            <Link
+              href="/benchmarks"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0 w-fit"
+            >
+              <span>Run Live Benchmarks</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-border/60 bg-card p-4">
+              <div className="text-2xl font-extrabold text-primary">2.04×</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">
+                Faster Full-Doc Compile
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                650 ms (md2docx Worker) vs 1,326 ms (remark-docx full plugins) —
+                while also rendering Chart.js, CSS HTML tables &amp; AutoLayout.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-card p-4">
+              <div className="text-2xl font-extrabold text-primary">4.14×</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">
+                Less Main-Thread Blocking
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                139 ms Total Blocking Time vs 576 ms with{" "}
+                <code className="text-[11px] font-mono">remark-docx</code> full
+                plugins.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-card p-4">
+              <div className="text-2xl font-extrabold text-primary">19.7×</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">
+                Faster Warm Exports
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                611 ms cold compile drops to 31 ms with{" "}
+                <code className="text-[11px] font-mono">@m2d/cache</code> (RAM +
+                IndexedDB).
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

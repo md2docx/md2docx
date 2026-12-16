@@ -2,6 +2,7 @@ import type { EmptyNode, IPlugin } from "@m2d/core";
 // skipcq: JS-C1003
 import type * as latex from "@unified-latex/unified-latex-types";
 import {
+  AlignmentType,
   createMathAccentCharacter,
   createMathBase,
   Math as DOCXMath,
@@ -894,6 +895,8 @@ export const mathPlugin: (options?: IMathPluginOptions) => IPlugin<{
         return paragraphs.map(
           (runs) =>
             new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: 180, after: 180, line: 240, lineRule: "auto" },
               children: [new DOCXMath({ children: runs })],
             }),
         );

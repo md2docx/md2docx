@@ -13,7 +13,6 @@ import {
   DEFAULT_DOCX_HEADER_AST_JSON,
   DEFAULT_DOCX_HEADER_MD,
 } from "./header-footer";
-import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-defaults";
 import type {
   CodeEngine,
   DemoPluginOptions,
@@ -42,27 +41,22 @@ export interface GitHubAuthState {
 const getApiBase = (): string =>
   (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
-/** Resolves effective auto-layout config from demo options and active preset. */
-const resolveDemoAutoLayout = (
-  pluginOptions: DemoPluginOptions,
-  selectedPreset: PresetId,
-) => {
-  if (pluginOptions.autoLayout.preset === "off") return false as const;
-  if (pluginOptions.autoLayout.preset !== "auto") {
+/** Resolves effective `@m2d/core` auto-layout config from demo options without overriding library defaults. */
+const resolveDemoAutoLayout = (pluginOptions: DemoPluginOptions) => {
+  const { preset, keepWithPrevious, mergeAdjacent } =
+    pluginOptions.autoLayout ?? {};
+  const shared = {
+    ...(keepWithPrevious !== undefined ? { keepWithPrevious } : {}),
+    ...(mergeAdjacent !== undefined ? { mergeAdjacent } : {}),
+  };
+  if (preset === "off") return false as const;
+  if (preset) {
     return {
-      preset: pluginOptions.autoLayout.preset,
-      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+      preset,
+      ...shared,
     };
   }
-  if (selectedPreset === "auto-layout" || selectedPreset === "full") {
-    return {
-      preset: "fit" as const,
-      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
-    };
-  }
-  return undefined;
+  return Object.keys(shared).length > 0 ? shared : undefined;
 };
 
 export const useDocxDemo = () => {
@@ -89,11 +83,9 @@ export const useDocxDemo = () => {
     DEFAULT_DOCX_FOOTER_AST_JSON,
   );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
-  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
-    DEFAULT_DEMO_PLUGIN_OPTIONS,
-  );
-  const resetPluginOptions = () =>
-    setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>({});
+  /** Resets all playground plugin options back to defaults. */
+  const resetPluginOptions = () => setPluginOptions({});
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({
     authenticated: false,
@@ -164,7 +156,6 @@ export const useDocxDemo = () => {
     setAuthToken(null);
     setAuthState({ authenticated: false, isSponsor: false });
   };
-  const [cacheVersion, setCacheVersion] = useState(0);
 
   /** Captured MDAST reference from @m2d/react-markdown preview */
   const previewAstRef = useRef<NonNullable<AstRef["current"]>>([]);
@@ -227,7 +218,6 @@ export const useDocxDemo = () => {
 
   const handleClearCache = () => {
     setCacheCleared(true);
-    setCacheVersion((v) => v + 1);
     setTimeout(() => setCacheCleared(false), 2000);
   };
 
@@ -267,89 +257,110 @@ export const useDocxDemo = () => {
     }
   }, [selectedPreset, fullSampleText]);
 
-  // Live DOCX Blob for instant side-by-side preview
-  const [liveBlob, setLiveBlob] = useState<Blob | null>(null);
+  // Live DOCX Blob for on-demand Word (.docx) preview (no eager pre-rendering)
+  const previewConfigKey = useMemo(
+    () =>
+      JSON.stringify({
+        markdown,
+        selectedTarget,
+        enabledPlugins,
+        coverPage,
+        infoBox,
+        codeEngine,
+        imageEngine,
+        selectedPreset,
+        enableIdbCache,
+        headerFooterMode,
+        headerMarkdown,
+        footerMarkdown,
+        headerAstJson,
+        footerAstJson,
+        pluginOptions,
+      }),
+    [
+      markdown,
+      selectedTarget,
+      enabledPlugins,
+      coverPage,
+      infoBox,
+      codeEngine,
+      imageEngine,
+      selectedPreset,
+      enableIdbCache,
+      headerFooterMode,
+      headerMarkdown,
+      footerMarkdown,
+      headerAstJson,
+      footerAstJson,
+      pluginOptions,
+    ],
+  );
+  const [liveBlobState, setLiveBlobState] = useState<{
+    key: string;
+    blob: Blob | null;
+    error: string | null;
+    renderTimeMs: number | null;
+  } | null>(null);
   const [liveBlobLoading, setLiveBlobLoading] = useState(false);
-  const [liveBlobError, setLiveBlobError] = useState<string | null>(null);
-  const [liveBlobRenderTimeMs, setLiveBlobRenderTimeMs] = useState<
-    number | null
-  >(null);
 
-  // Debounced auto-generation of liveBlob on changes
-  useEffect(() => {
-    void cacheVersion;
-    let isMounted = true;
-    const timer = setTimeout(async () => {
-      if (!markdown.trim()) {
-        setLiveBlob(null);
-        return;
-      }
-      setLiveBlobLoading(true);
-      setLiveBlobError(null);
-      const start = performance.now();
-      try {
-        const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
-        const blob = await generateDocxBlob({
-          markdown,
-          target: selectedTarget,
-          enabledPlugins,
-          coverPage,
-          infoBox,
-          codeEngine,
-          imageEngine,
-          autoLayout,
-          enableIdbCache,
-          headerFooterMode,
-          headerMarkdown,
-          footerMarkdown,
-          headerAstJson,
-          footerAstJson,
-          pluginOptions,
-          title:
-            selectedPreset === "full"
-              ? "Markdown Syntax Showcase"
-              : "md2docx Live Preview",
-        });
-        if (isMounted) {
-          setLiveBlob(blob);
-          setLiveBlobRenderTimeMs(Math.round(performance.now() - start));
-        }
-      } catch (err) {
-        if (isMounted) {
-          console.error("Live DOCX generation failed:", err);
-          setLiveBlobError(
-            err instanceof Error ? err.message : "Live DOCX generation error",
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setLiveBlobLoading(false);
-        }
-      }
-    }, 350);
+  const isCurrentPreview = liveBlobState?.key === previewConfigKey;
+  const liveBlob = isCurrentPreview ? liveBlobState.blob : null;
+  const liveBlobError = isCurrentPreview ? liveBlobState.error : null;
+  const liveBlobRenderTimeMs = isCurrentPreview
+    ? liveBlobState.renderTimeMs
+    : null;
 
-    return () => {
-      isMounted = false;
-      clearTimeout(timer);
-    };
-  }, [
-    markdown,
-    selectedTarget,
-    enabledPlugins,
-    coverPage,
-    infoBox,
-    codeEngine,
-    imageEngine,
-    selectedPreset,
-    enableIdbCache,
-    headerFooterMode,
-    headerMarkdown,
-    footerMarkdown,
-    headerAstJson,
-    footerAstJson,
-    pluginOptions,
-    cacheVersion,
-  ]);
+  /** Generates the live DOCX preview Blob on demand when requested from the Word preview tab. */
+  const handleGenerateDocxPreview = async () => {
+    if (!markdown.trim()) {
+      setLiveBlobState(null);
+      return;
+    }
+    const targetKey = previewConfigKey;
+    setLiveBlobLoading(true);
+    const start = performance.now();
+    try {
+      const autoLayout = resolveDemoAutoLayout(pluginOptions);
+      const blob = await generateDocxBlob({
+        markdown,
+        target: selectedTarget,
+        enabledPlugins,
+        coverPage,
+        infoBox,
+        codeEngine,
+        imageEngine,
+        autoLayout,
+        enableIdbCache,
+        headerFooterMode,
+        headerMarkdown,
+        footerMarkdown,
+        headerAstJson,
+        footerAstJson,
+        pluginOptions,
+        title:
+          selectedPreset === "full"
+            ? "Markdown Syntax Showcase"
+            : "md2docx Live Preview",
+      });
+      setLiveBlobState({
+        key: targetKey,
+        blob,
+        error: null,
+        renderTimeMs: Math.round(performance.now() - start),
+      });
+    } catch (err) {
+      console.error("Live DOCX generation failed:", err);
+      setLiveBlobState({
+        key: targetKey,
+        blob: null,
+        error:
+          err instanceof Error ? err.message : "Live DOCX generation error",
+        renderTimeMs: null,
+      });
+    } finally {
+      setLiveBlobLoading(false);
+    }
+  };
 
   /** Client-Side Generation using the selected Target */
   const handleClientGenerate = async () => {
@@ -365,7 +376,7 @@ export const useDocxDemo = () => {
         creator: `${selectedTarget} Browser Engine`,
       };
 
-      const autoLayout = resolveDemoAutoLayout(pluginOptions, selectedPreset);
+      const autoLayout = resolveDemoAutoLayout(pluginOptions);
       const docxBlob = await generateDocxBlob({
         markdown,
         target: selectedTarget,
@@ -388,6 +399,13 @@ export const useDocxDemo = () => {
 
       const renderTimeMs = Math.round(performance.now() - start);
       const sizeKb = Number((docxBlob.size / 1024).toFixed(1));
+
+      setLiveBlobState({
+        key: previewConfigKey,
+        blob: docxBlob,
+        error: null,
+        renderTimeMs,
+      });
 
       downloadBlob(
         docxBlob,
@@ -575,6 +593,7 @@ export const useDocxDemo = () => {
     liveBlobLoading,
     liveBlobError,
     liveBlobRenderTimeMs,
+    handleGenerateDocxPreview,
     authState,
     handleGitHubLogin,
     handleGitHubLogout,

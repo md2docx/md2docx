@@ -200,7 +200,7 @@ describe("toDocx integration with listPlugin", () => {
 
     const docxBlob = await toDocx(mdast, { plugins: [listPlugin()] });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles ordered lists, unordered lists, and deeply nested lists", async () => {
@@ -225,7 +225,7 @@ describe("toDocx integration with listPlugin", () => {
     const mdast = unified().use(remarkParse).use(remarkGfm).parse(md);
     const docxBlob = await toDocx(mdast, { plugins: [listPlugin()] });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("handles lists with defaultBullets option", async () => {
@@ -238,6 +238,6 @@ describe("toDocx integration with listPlugin", () => {
       plugins: [listPlugin({ defaultBullets: true })],
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 });

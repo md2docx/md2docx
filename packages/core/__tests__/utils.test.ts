@@ -1,13 +1,14 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: required for testing */
 import { PageOrientation } from "docx";
 import type { Paragraph, Root } from "mdast";
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 import {
   applyAutoLayout,
   createConcurrencyLimiter,
   getSectionPrintableWidth,
   mergeOptions,
   resolveAutoLayout,
+  warnOnce,
 } from "../src/utils";
 
 describe.concurrent("mergeOptions", () => {
@@ -338,5 +339,33 @@ describe.concurrent("createConcurrencyLimiter", () => {
 
     const ok = await limit(async () => "recovered");
     expect(ok).toBe("recovered");
+  });
+});
+
+describe("warnOnce", () => {
+  it("routes warnings through custom handler with node context and restores default", ({
+    expect,
+  }) => {
+    const received: Array<{ msg: string; nodeType?: string }> = [];
+    warnOnce.setHandler((msg, node) => {
+      received.push({ msg, nodeType: node?.type });
+    });
+
+    const node: Paragraph = { type: "paragraph", children: [] };
+    warnOnce("test-handler-key-1", "Custom warning", node);
+    warnOnce("test-handler-key-1", "Duplicate suppressed", node);
+
+    expect(received).toEqual([
+      { msg: "Custom warning", nodeType: "paragraph" },
+    ]);
+
+    warnOnce.setHandler();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      warnOnce("test-handler-key-2", "Console fallback");
+      expect(warnSpy).toHaveBeenCalledWith("[m2d] Console fallback");
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

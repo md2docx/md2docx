@@ -168,10 +168,11 @@ describe("wasmImagePlugin", () => {
     const plugin = wasmImagePlugin({
       resvg: wideResvg,
       maxW: 5,
+      layout: false,
       cacheConfig: { cacheMode: "memory" },
     });
 
-    await plugin.preprocess?.(mdast as any, {});
+    await plugin.preprocess?.(mdast as any, {}, undefined, false);
 
     const svgImgNode = (mdast.children[0] as any).children[0];
     expect(svgImgNode.data.naturalTransformation).toEqual({
@@ -245,7 +246,7 @@ describe("wasmImagePlugin", () => {
       errorMode: "warn",
       cacheConfig: { cacheMode: "memory" },
     });
-    await plugin.preprocess?.(mdast as any, {});
+    await plugin.preprocess?.(mdast as any, {}, undefined, false);
 
     const b64Img = (mdast.children[0] as any).children[0];
     expect(b64Img.data.type).toBe("png");
@@ -283,7 +284,7 @@ describe("wasmImagePlugin", () => {
         errorMode: "warn",
         cacheConfig: { cacheMode: "memory" },
       });
-      await plugin.preprocess?.(mdast as any, {});
+      await plugin.preprocess?.(mdast as any, {}, undefined, false);
 
       const okImg = (mdast.children[0] as any).children[0];
       expect(okImg.data.type).toBe("png");
@@ -392,7 +393,7 @@ describe("wasmImagePlugin", () => {
         errorMode: "warn",
         cacheConfig: { cacheMode: "memory" },
       });
-      await plugin.preprocess?.(mdast as any, {});
+      await plugin.preprocess?.(mdast as any, {}, undefined, false);
 
       const remoteSvgImg = (mdast.children[0] as any).children[0];
       expect(remoteSvgImg.data.type).toBe("png");

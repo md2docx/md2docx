@@ -229,7 +229,11 @@ export const handleImageErrorFallback = (
     (existingData as { mermaid?: string } | undefined)?.mermaid ||
       (node as SVG).data?.mermaid,
   );
+  const nodeFallbackMode =
+    (existingData as { fallbackMode?: MermaidFallbackMode } | undefined)
+      ?.fallbackMode ?? (node as SVG).data?.fallbackMode;
   const mermaidFallback =
+    nodeFallbackMode ??
     options?.mermaidFallback ??
     (options?.errorMode === "silent" ? "silent" : "code");
   const svgFallback = options?.svgFallback ?? "warn";
@@ -309,6 +313,14 @@ export const handleImageErrorFallback = (
       grandparent.children.splice(idx, 1);
     }
   }
+};
+
+/** Returns `true` when `url` uses an HTTP(S)/Blob scheme or a relative path safe for `fetch()`. */
+export const isFetchableUrl = (url: string): boolean => {
+  const schemeMatch = /^([a-zA-Z][a-zA-Z\d+.-]*):/.exec(url.trim());
+  if (!schemeMatch) return true;
+  const scheme = schemeMatch[1].toLowerCase();
+  return scheme === "http" || scheme === "https" || scheme === "blob";
 };
 
 /**

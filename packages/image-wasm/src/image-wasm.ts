@@ -12,6 +12,7 @@ import type { IImageOptions } from "docx";
 import {
   decodeBase64DataUrl,
   fitImageDimensions,
+  isFetchableUrl,
   parseRasterDimensions,
 } from "./raster-utils";
 
@@ -121,6 +122,7 @@ export const createWasmSvgRasterizer = (
   };
 };
 
+/** Maps an image MIME subtype to a DOCX-supported raster image type. */
 const toDocxType = (
   mimeType: string,
 ): "png" | "jpg" | "gif" | "bmp" | undefined => {
@@ -136,6 +138,7 @@ const toDocxType = (
   return undefined;
 };
 
+/** Extracts and decodes an inline non-base64 `data:image/svg+xml` URL into raw SVG markup. */
 const extractInlineSvgDataUrl = (src: string): string | undefined => {
   const commaIdx = src.indexOf(",");
   if (commaIdx === -1) return undefined;
@@ -247,6 +250,9 @@ export const wasmImagePlugin: (options?: IImageWasmPluginOptions) => IPlugin = (
             }
           }
         } else {
+          if (!isFetchableUrl(src)) {
+            throw new Error(`Unsupported image URL scheme: ${src}`);
+          }
           const response = await fetch(src);
           if (!response.ok) {
             throw new Error(`HTTP ${response.status} fetching image: ${src}`);

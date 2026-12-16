@@ -75,56 +75,54 @@ export interface FrontmatterLayoutOptions {
   infoBox: boolean;
 }
 
-export type AutoLayoutPresetChoice =
-  | "auto"
-  | "off"
-  | "fit"
-  | "landscape"
-  | "scale";
+/**
+ * Auto-layout preset choices matching `@m2d/core` (`AutoLayoutPreset` plus `"off"` to disable).
+ */
+export type AutoLayoutPresetChoice = "off" | "rotate" | "fit" | "full";
 
 export interface DemoPluginOptions {
-  autoLayout: {
-    preset: AutoLayoutPresetChoice;
-    keepWithPrevious: boolean;
-    mergeAdjacent: boolean;
+  autoLayout?: {
+    preset?: AutoLayoutPresetChoice;
+    keepWithPrevious?: boolean;
+    mergeAdjacent?: boolean;
   };
-  section: {
-    useTitle: boolean;
-    orientation: "portrait" | "landscape";
+  section?: {
+    useTitle?: boolean;
+    orientation?: "portrait" | "landscape";
   };
-  code: {
-    theme: string;
-    lineNumbers: boolean;
-    languageBadge: boolean;
-    gutterStart: number;
-    fontSize: number;
-    tabSize: number;
-    diffHighlight: boolean;
-    highlightInline: boolean;
-    blockType: "table" | "paragraph";
+  code?: {
+    theme?: string;
+    lineNumbers?: boolean;
+    languageBadge?: boolean;
+    gutterStart?: number;
+    fontSize?: number;
+    tabSize?: number;
+    diffHighlight?: boolean;
+    highlightInline?: boolean;
+    blockType?: "table" | "paragraph";
   };
-  table: {
-    headerFill: string;
-    striped: boolean;
-    stripeFill: string;
+  table?: {
+    headerFill?: string;
+    striped?: boolean;
+    stripeFill?: string;
   };
-  image: {
-    scale: number;
-    maxW: number;
-    fallbackImageType: "png" | "jpg";
-    quality: number;
-    errorMode: "warn" | "silent" | "throw" | "placeholder";
+  image?: {
+    scale?: number;
+    maxW?: number;
+    fallbackImageType?: "png" | "jpg";
+    quality?: number;
+    errorMode?: "warn" | "silent" | "throw" | "placeholder";
   };
-  mermaid: {
-    align: "center" | "left" | "right";
-    transparent: boolean;
+  mermaid?: {
+    align?: "center" | "left" | "right";
+    transparent?: boolean;
   };
-  chartjs: {
-    align: "center" | "left" | "right";
-    dpi: number;
-    denseRotate: boolean;
-    denseResize: boolean;
-    backgroundColor: string;
+  chartjs?: {
+    align?: "center" | "left" | "right";
+    dpi?: number;
+    denseRotate?: boolean;
+    denseResize?: boolean;
+    backgroundColor?: string;
   };
 }
 

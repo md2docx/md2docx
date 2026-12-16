@@ -83,13 +83,15 @@ export const OptionSelect = <T extends string>({
   hint,
   value,
   options,
+  defaultLabel,
   onChange,
 }: {
   label: string;
   hint?: string;
-  value: T;
+  value?: T;
   options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
+  defaultLabel?: string;
+  onChange: (value: T | undefined) => void;
 }) => (
   <label className="flex flex-col gap-1">
     <span className="text-muted-foreground font-medium">
@@ -97,10 +99,13 @@ export const OptionSelect = <T extends string>({
       {hint ? <OptionHint text={hint} /> : null}
     </span>
     <select
-      value={value}
-      onChange={(e) => onChange(e.target.value as T)}
+      value={value ?? ""}
+      onChange={(event) =>
+        onChange(event.target.value ? (event.target.value as T) : undefined)
+      }
       className="bg-background border border-border rounded-md px-2 py-1 text-xs"
     >
+      {defaultLabel ? <option value="">{defaultLabel}</option> : null}
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
           {opt.label}
@@ -114,21 +119,24 @@ export const OptionSelect = <T extends string>({
 export const OptionTextInput = ({
   label,
   value,
+  placeholder,
   disabled,
   onChange,
 }: {
   label: string;
-  value: string;
+  value?: string;
+  placeholder?: string;
   disabled?: boolean;
-  onChange: (value: string) => void;
+  onChange: (value: string | undefined) => void;
 }) => (
   <label className="flex flex-col gap-1">
     <span className="text-muted-foreground font-medium">{label}</span>
     <input
       type="text"
-      value={value}
+      value={value ?? ""}
+      placeholder={placeholder}
       disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value || undefined)}
       className="bg-background border border-border rounded-md px-2 py-1 text-xs font-mono disabled:opacity-50"
     />
   </label>
@@ -142,17 +150,17 @@ export const OptionNumberInput = ({
   min,
   max,
   step,
-  fallback,
+  placeholder,
   onChange,
 }: {
   label: string;
   hint?: string;
-  value: number;
+  value?: number;
   min?: number;
   max?: number;
   step?: number;
-  fallback: number;
-  onChange: (value: number) => void;
+  placeholder?: string;
+  onChange: (value?: number | undefined) => void;
 }) => (
   <label className="flex flex-col gap-1">
     <span className="text-muted-foreground font-medium">
@@ -164,8 +172,17 @@ export const OptionNumberInput = ({
       min={min}
       max={max}
       step={step}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value) || fallback)}
+      value={value ?? ""}
+      placeholder={placeholder}
+      onChange={(event) => {
+        const raw = event.target.value.trim();
+        if (!raw) {
+          onChange();
+          return;
+        }
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed)) onChange(parsed);
+      }}
       className="bg-background border border-border rounded-md px-2 py-1 text-xs"
     />
   </label>

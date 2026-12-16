@@ -157,9 +157,12 @@ const parseCssBorders = (borderString: string | null): CssBorders => {
     const key =
       property === "border" ? "border" : property.replace("border-", "");
 
-    // Assign parsed values to the correct property
+    // Assign parsed values to the correct property (1px = 0.75pt = 6 eighths of a point in OpenXML w:sz)
+    const px = width ? Number.parseFloat(width) : Number.NaN;
     borders[key as keyof CssBorders] = {
-      ...(width ? { width: parseInt(width, 10) } : {}),
+      ...(Number.isFinite(px) && px > 0
+        ? { width: Math.max(1, Math.round(px * 6)) }
+        : {}),
       ...(style ? { style } : {}),
       ...(color ? { color } : {}),
     };
@@ -958,6 +961,12 @@ const preprocess = (
         continue;
       }
       (node as Literal).value = remaining;
+    }
+
+    // Preserve HTML comments (e.g. <!-- toc -->, <!-- pagebreak -->) untouched for core/section directives
+    if (node.type === "html" && /^<!--[\s\S]*-->$/.test(value.trim())) {
+      (htmlNodeStack[0]?.children ?? children).push(node);
+      continue;
     }
 
     // match only inline non-self-closing html nodes.

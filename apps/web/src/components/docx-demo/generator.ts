@@ -1,19 +1,18 @@
 import { frontmatterPlugin } from "@m2d/frontmatter";
 import { wasmImagePlugin } from "@m2d/image-wasm";
 import { md2docx } from "@m2d/md2docx";
+import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import { type Mdast2DocxPluginProps, remarkDocx } from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
-import { toDocx } from "mdast2docx";
+import { type IPlugin, toDocx } from "mdast2docx";
 import {
   chartjsPlugin,
-  clearInMemoryCache,
   emojiPlugin,
   htmlPlugin,
   imagePlugin,
   listPlugin,
   mathPlugin,
-  mermaidPlugin,
   tablePlugin,
 } from "mdast2docx/plugins";
 import remarkFrontmatter from "remark-frontmatter";
@@ -97,6 +96,14 @@ const getDocxWorker = (): Worker | null => {
           pending.reject(new Error(err.message || "DOCX Web Worker failed"));
         }
       };
+      docxWorker.onmessageerror = () => {
+        for (const [id, pending] of pendingWorkerRequests.entries()) {
+          pendingWorkerRequests.delete(id);
+          pending.reject(
+            new Error("DOCX Web Worker message serialization error"),
+          );
+        }
+      };
     } catch {
       workerDisabled = true;
       return null;
@@ -115,7 +122,22 @@ const runInDocxWorker = (
   }
   const id = nextWorkerReqId++;
   return new Promise<ArrayBuffer>((resolve, reject) => {
-    pendingWorkerRequests.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      if (pendingWorkerRequests.delete(id)) {
+        workerDisabled = true;
+        reject(new Error("DOCX Web Worker timed out"));
+      }
+    }, 10000);
+    pendingWorkerRequests.set(id, {
+      resolve: (buf) => {
+        clearTimeout(timer);
+        resolve(buf);
+      },
+      reject: (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    });
     worker.postMessage({ ...req, id } satisfies DocxWorkerRequest, transfer);
   });
 };
@@ -134,41 +156,13 @@ const collectDefinitions = (
   return defs;
 };
 
-const collectImageBuffers = (
-  node: Parent | Root,
-  buffers: Set<ArrayBuffer> = new Set(),
-): Transferable[] => {
-  for (const child of node.children ?? []) {
-    if (child.type === "image" || (child.type as string) === "svg") {
-      const data = (child as { data?: { data?: unknown } }).data?.data;
-      if (data instanceof ArrayBuffer) {
-        buffers.add(data);
-      } else if (
-        ArrayBuffer.isView(data) &&
-        data.buffer instanceof ArrayBuffer
-      ) {
-        buffers.add(data.buffer);
-      }
-    }
-    if ("children" in child && Array.isArray(child.children)) {
-      collectImageBuffers(child as Parent, buffers);
-    }
-  }
-  return Array.from(buffers);
-};
-
 /** Builds normalized Mermaid plugin options. */
 const buildMermaidConfig = (
   pluginOptions?: DemoPluginOptions,
   imageEngine?: ImageEngine,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.mermaid
-    ? {
-        align: pluginOptions.mermaid.align,
-        transparent: pluginOptions.mermaid.transparent,
-      }
-    : {}),
+  ...pluginOptions?.mermaid,
   ...(imageEngine === "wasm"
     ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
     : {}),
@@ -181,16 +175,8 @@ const buildChartJsConfig = (
   autoLayout?: DemoAutoLayoutOptions,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.chartjs
-    ? {
-        align: pluginOptions.chartjs.align,
-        dpi: pluginOptions.chartjs.dpi,
-        denseRotate: pluginOptions.chartjs.denseRotate,
-        denseResize: pluginOptions.chartjs.denseResize,
-        backgroundColor: pluginOptions.chartjs.backgroundColor,
-      }
-    : {}),
-  ...(autoLayout ? { autoLayout } : {}),
+  ...pluginOptions?.chartjs,
+  ...(autoLayout ? { layout: autoLayout } : {}),
   ...cacheModeOverride,
 });
 
@@ -199,15 +185,7 @@ const buildTableConfig = (
   pluginOptions?: DemoPluginOptions,
   autoLayout?: DemoAutoLayoutOptions,
 ) => ({
-  ...(pluginOptions?.table
-    ? {
-        headerFill: pluginOptions.table.headerFill,
-        striped: pluginOptions.table.striped,
-        ...(pluginOptions.table.striped
-          ? { stripeFill: pluginOptions.table.stripeFill }
-          : {}),
-      }
-    : {}),
+  ...pluginOptions?.table,
   ...(autoLayout ? { layout: autoLayout } : {}),
 });
 
@@ -217,15 +195,7 @@ const buildImageConfig = (
   autoLayout?: DemoAutoLayoutOptions,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.image
-    ? {
-        scale: pluginOptions.image.scale,
-        maxW: pluginOptions.image.maxW,
-        fallbackImageType: pluginOptions.image.fallbackImageType,
-        quality: pluginOptions.image.quality,
-        errorMode: pluginOptions.image.errorMode,
-      }
-    : {}),
+  ...pluginOptions?.image,
   ...(autoLayout ? { layout: autoLayout } : {}),
   ...cacheModeOverride,
 });
@@ -268,7 +238,7 @@ export const getActiveClientPlugins = async (
   }
   if (enabledPlugins?.mermaid !== false) {
     list.push(
-      mermaidPlugin(
+      mermaidPelePlugin(
         buildMermaidConfig(
           options?.pluginOptions,
           options?.imageEngine,
@@ -358,13 +328,11 @@ export const generateDocxBlob = async ({
   });
   const sectionProps = {
     ...baseSectionProps,
-    ...(pluginOptions
-      ? {
-          useTitle: pluginOptions.section.useTitle,
-          page: {
-            orientation: pluginOptions.section.orientation,
-          },
-        }
+    ...(pluginOptions?.section?.useTitle !== undefined
+      ? { useTitle: pluginOptions.section.useTitle }
+      : {}),
+    ...(pluginOptions?.section?.orientation !== undefined
+      ? { page: { orientation: pluginOptions.section.orientation } }
       : {}),
   };
   const hasCustomOpts = Boolean(
@@ -375,246 +343,240 @@ export const generateDocxBlob = async ({
       ? { cacheConfig: { cacheMode: "memory" as const } }
       : {};
 
-  try {
-    if (
-      useWorker &&
-      !hasCustomOpts &&
-      typeof Worker !== "undefined" &&
-      !workerDisabled
-    ) {
-      try {
-        const needsDomPreprocess =
-          enabledPlugins?.html !== false ||
-          enabledPlugins?.mermaid !== false ||
-          enabledPlugins?.chartjs !== false ||
-          (enabledPlugins?.image !== false && imageEngine !== "wasm");
+  if (
+    useWorker &&
+    !hasCustomOpts &&
+    typeof Worker !== "undefined" &&
+    !workerDisabled
+  ) {
+    try {
+      const needsDomPreprocess =
+        enabledPlugins?.html !== false ||
+        enabledPlugins?.mermaid !== false ||
+        enabledPlugins?.chartjs !== false ||
+        (enabledPlugins?.image !== false && imageEngine !== "wasm");
 
-        if (!needsDomPreprocess) {
-          const buffer = await runInDocxWorker({
-            mode: "markdown",
-            markdown,
-            docxProps,
-            enabledPlugins,
-            coverPage,
-            infoBox,
-            codeEngine,
-            imageEngine,
-            autoLayout,
-            enableIdbCache,
-            headerFooterMode,
-            headerMarkdown,
-            footerMarkdown,
-            headerAstJson,
-            footerAstJson,
-          });
-          return new Blob([buffer], { type: DOCX_MIME });
-        }
-
-        // Run only DOM-dependent preprocessing (HTML, Mermaid, Canvas image rasterization) on the main thread,
-        // then transfer the resolved AST + image ArrayBuffers to the Worker for compilation & ZIP packing.
-        const processor = unified()
-          .use(remarkParse)
-          .use(remarkGfm)
-          .use(remarkMath)
-          .use(remarkFrontmatter)
-          .use(remarkSection);
-        const ast = processor.runSync(processor.parse(markdown)) as Root;
-        const definitions = collectDefinitions(ast);
-
-        const domPlugins = [];
-        if (enabledPlugins?.html !== false) domPlugins.push(htmlPlugin());
-        if (enabledPlugins?.mermaid !== false) {
-          domPlugins.push(
-            mermaidPlugin({
-              ...(imageEngine === "wasm"
-                ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
-                : {}),
-              ...cacheModeOverride,
-            }),
-          );
-        }
-        if (enabledPlugins?.chartjs !== false) {
-          domPlugins.push(
-            chartjsPlugin({
-              ...(autoLayout ? { autoLayout } : {}),
-              ...cacheModeOverride,
-            }),
-          );
-        }
-        if (enabledPlugins?.image !== false) {
-          domPlugins.push(
-            imageEngine === "wasm"
-              ? wasmImagePlugin({
-                  ...(autoLayout ? { layout: autoLayout } : {}),
-                  ...cacheModeOverride,
-                })
-              : imagePlugin({
-                  useWorker: imageEngine !== "main",
-                  ...(autoLayout ? { layout: autoLayout } : {}),
-                  ...cacheModeOverride,
-                }),
-          );
-        }
-
-        for (const plugin of domPlugins) {
-          // biome-ignore lint/suspicious/noExplicitAny: plugin preprocess compatibility
-          await (plugin as any).preprocess?.(
-            ast,
-            definitions,
-            docxProps,
-            autoLayout,
-          );
-        }
-
-        const transfer = collectImageBuffers(ast);
-        const buffer = await runInDocxWorker(
-          {
-            mode: "ast",
-            ast,
-            docxProps,
-            enabledPlugins,
-            coverPage,
-            infoBox,
-            codeEngine,
-            imageEngine,
-            autoLayout,
-            enableIdbCache,
-            headerFooterMode,
-            headerMarkdown,
-            footerMarkdown,
-            headerAstJson,
-            footerAstJson,
-          },
-          transfer,
-        );
-        return new Blob([buffer], { type: DOCX_MIME });
-      } catch {
-        // Fall back to main-thread compilation if Worker execution fails
-      }
-    }
-
-    if (target === "md2docx" || target === "remark-docx") {
-      const pluginProps: Mdast2DocxPluginProps = {};
-      if (enabledPlugins?.frontmatter === false) {
-        pluginProps.frontmatter = false;
-      } else {
-        pluginProps.frontmatter = { coverPage, infoBox };
-      }
-
-      // Handle code engine:
-      // If code is disabled, pass false in pluginProps.
-      // If non-default engine (lowlight or shiki), disable built-in code and pass the engine via pluginProps.plugins
-      if (enabledPlugins?.code === false) {
-        pluginProps.code = false;
-      } else if (codeEngine !== "code") {
-        pluginProps.code = false;
-        const activeCodePlugin = await resolveCodePlugin(
-          codeEngine,
-          pluginOptions?.code,
-        );
-        pluginProps.plugins = [activeCodePlugin];
-      } else if (pluginOptions?.code) {
-        pluginProps.code = pluginOptions.code;
-      }
-
-      if (enabledPlugins?.mermaid === false) {
-        pluginProps.mermaid = false;
-      } else {
-        pluginProps.mermaid = buildMermaidConfig(
-          pluginOptions,
-          imageEngine,
-          cacheModeOverride,
-        );
-      }
-      if (enabledPlugins?.chartjs === false) {
-        pluginProps.chartjs = false;
-      } else {
-        pluginProps.chartjs = buildChartJsConfig(
-          pluginOptions,
-          autoLayout,
-          cacheModeOverride,
-        );
-      }
-      const imgConfig = buildImageConfig(
-        pluginOptions,
-        autoLayout,
-        cacheModeOverride,
-      );
-      if (enabledPlugins?.image === false) {
-        pluginProps.image = false;
-      } else if (imageEngine === "wasm") {
-        pluginProps.image = false;
-        pluginProps.plugins = [
-          ...(pluginProps.plugins ?? []),
-          wasmImagePlugin(imgConfig),
-        ];
-      } else {
-        pluginProps.image = {
-          useWorker: imageEngine !== "main",
-          ...imgConfig,
-        };
-      }
-      if (enabledPlugins?.html === false) pluginProps.html = false;
-      if (enabledPlugins?.table === false) {
-        pluginProps.table = false;
-      } else if (pluginOptions?.table || autoLayout) {
-        pluginProps.table = buildTableConfig(pluginOptions, autoLayout);
-      }
-      if (enabledPlugins?.list === false) pluginProps.list = false;
-      if (enabledPlugins?.math === false) pluginProps.math = false;
-      if (enabledPlugins?.emoji === false) pluginProps.emoji = false;
-      if (autoLayout) pluginProps.autoLayout = autoLayout;
-
-      if (target === "md2docx") {
-        return (await md2docx(
+      if (!needsDomPreprocess) {
+        const buffer = await runInDocxWorker({
+          mode: "markdown",
           markdown,
           docxProps,
-          // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-          sectionProps as any,
-          "blob",
-          pluginProps,
-        )) as Blob;
+          enabledPlugins,
+          coverPage,
+          infoBox,
+          codeEngine,
+          imageEngine,
+          autoLayout,
+          enableIdbCache,
+          headerFooterMode,
+          headerMarkdown,
+          footerMarkdown,
+          headerAstJson,
+          footerAstJson,
+        });
+        return new Blob([buffer], { type: DOCX_MIME });
       }
 
+      // Run only DOM-dependent preprocessing (HTML, Mermaid, Canvas image rasterization) on the main thread,
+      // then transfer the resolved AST + image ArrayBuffers to the Worker for compilation & ZIP packing.
       const processor = unified()
         .use(remarkParse)
         .use(remarkGfm)
         .use(remarkMath)
         .use(remarkFrontmatter)
-        .use(remarkSection)
-        // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-        .use(remarkDocx, "blob", docxProps, sectionProps as any, pluginProps);
-      const res = await processor.process(markdown);
-      return (await res.result) as Blob;
+        .use(remarkSection);
+      const ast = processor.runSync(processor.parse(markdown)) as Root;
+      const definitions = collectDefinitions(ast);
+
+      const domPlugins = [];
+      if (enabledPlugins?.html !== false) domPlugins.push(htmlPlugin());
+      if (enabledPlugins?.mermaid !== false) {
+        domPlugins.push(
+          mermaidPelePlugin({
+            ...cacheModeOverride,
+          }),
+        );
+      }
+      if (enabledPlugins?.chartjs !== false) {
+        domPlugins.push(
+          chartjsPlugin({
+            ...(autoLayout ? { layout: autoLayout } : {}),
+            ...cacheModeOverride,
+          }),
+        );
+      }
+      if (enabledPlugins?.image !== false) {
+        domPlugins.push(
+          imageEngine === "wasm"
+            ? wasmImagePlugin({
+                ...(autoLayout ? { layout: autoLayout } : {}),
+                ...cacheModeOverride,
+              })
+            : imagePlugin({
+                useWorker: imageEngine !== "main",
+                ...(autoLayout ? { layout: autoLayout } : {}),
+                ...cacheModeOverride,
+              }),
+        );
+      }
+
+      for (const plugin of domPlugins) {
+        await (plugin as IPlugin).preprocess?.(
+          ast,
+          definitions,
+          docxProps,
+          autoLayout,
+        );
+      }
+
+      // Keep cached ArrayBuffers intact in main-thread memory by letting structured clone copy them
+      // instead of detaching them via Transferable ownership.
+      const buffer = await runInDocxWorker({
+        mode: "ast",
+        ast,
+        docxProps,
+        enabledPlugins,
+        coverPage,
+        infoBox,
+        codeEngine,
+        imageEngine,
+        autoLayout,
+        enableIdbCache,
+        headerFooterMode,
+        headerMarkdown,
+        footerMarkdown,
+        headerAstJson,
+        footerAstJson,
+      });
+      return new Blob([buffer], { type: DOCX_MIME });
+    } catch {
+      // Fall back to main-thread compilation if Worker execution fails
+    }
+  }
+
+  if (target === "md2docx" || target === "remark-docx") {
+    const pluginProps: Mdast2DocxPluginProps = {};
+    if (enabledPlugins?.frontmatter === false) {
+      pluginProps.frontmatter = false;
+    } else {
+      pluginProps.frontmatter = { coverPage, infoBox };
     }
 
-    // target === "mdast2docx"
-    const plugins = await getActiveClientPlugins(enabledPlugins, {
-      coverPage,
-      infoBox,
-      codeEngine,
-      imageEngine,
-      autoLayout,
-      enableIdbCache,
+    // Handle code engine:
+    // If code is disabled, pass false in pluginProps.
+    // If non-default engine (lowlight or shiki), disable built-in code and pass the engine via pluginProps.plugins
+    if (enabledPlugins?.code === false) {
+      pluginProps.code = false;
+    } else if (codeEngine !== "code") {
+      pluginProps.code = false;
+      const activeCodePlugin = await resolveCodePlugin(
+        codeEngine,
+        pluginOptions?.code,
+      );
+      pluginProps.plugins = [activeCodePlugin];
+    } else if (pluginOptions?.code) {
+      pluginProps.code = pluginOptions.code;
+    }
+
+    if (enabledPlugins?.mermaid === false) {
+      pluginProps.mermaid = false;
+    } else {
+      pluginProps.mermaid = buildMermaidConfig(
+        pluginOptions,
+        imageEngine,
+        cacheModeOverride,
+      );
+    }
+    if (enabledPlugins?.chartjs === false) {
+      pluginProps.chartjs = false;
+    } else {
+      pluginProps.chartjs = buildChartJsConfig(
+        pluginOptions,
+        autoLayout,
+        cacheModeOverride,
+      );
+    }
+    const imgConfig = buildImageConfig(
       pluginOptions,
-    });
+      autoLayout,
+      cacheModeOverride,
+    );
+    if (enabledPlugins?.image === false) {
+      pluginProps.image = false;
+    } else if (imageEngine === "wasm") {
+      pluginProps.image = false;
+      pluginProps.plugins = [
+        ...(pluginProps.plugins ?? []),
+        wasmImagePlugin(imgConfig),
+      ];
+    } else {
+      pluginProps.image = {
+        useWorker: imageEngine !== "main",
+        ...imgConfig,
+      };
+    }
+    if (enabledPlugins?.html === false) pluginProps.html = false;
+    if (enabledPlugins?.table === false) {
+      pluginProps.table = false;
+    } else if (pluginOptions?.table || autoLayout) {
+      pluginProps.table = buildTableConfig(pluginOptions, autoLayout);
+    }
+    if (enabledPlugins?.list === false) pluginProps.list = false;
+    if (enabledPlugins?.math === false) pluginProps.math = false;
+    if (enabledPlugins?.emoji === false) pluginProps.emoji = false;
+    if (autoLayout) pluginProps.autoLayout = autoLayout;
+
+    if (target === "md2docx") {
+      return (await md2docx(
+        markdown,
+        docxProps,
+        sectionProps as Parameters<typeof md2docx>[2],
+        "blob",
+        pluginProps,
+      )) as Blob;
+    }
+
     const processor = unified()
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkMath)
       .use(remarkFrontmatter)
-      .use(remarkSection);
-    const ast = processor.runSync(processor.parse(markdown)) as Root;
-    return (await toDocx(ast, {
-      docxProps,
-      // biome-ignore lint/suspicious/noExplicitAny: sectionProps header/footer compatibility
-      sectionProps: sectionProps as any,
-      // biome-ignore lint/suspicious/noExplicitAny: generic AST plugin compatibility
-      plugins: plugins as any,
-      autoLayout,
-      outputType: "blob",
-    })) as Blob;
-  } finally {
-    clearInMemoryCache();
+      .use(remarkSection)
+      .use(
+        remarkDocx,
+        "blob",
+        docxProps,
+        sectionProps as Parameters<typeof remarkDocx>[2],
+        pluginProps,
+      );
+    const res = await processor.process(markdown);
+    return (await res.result) as Blob;
   }
+
+  // target === "mdast2docx"
+  const plugins = await getActiveClientPlugins(enabledPlugins, {
+    coverPage,
+    infoBox,
+    codeEngine,
+    imageEngine,
+    autoLayout,
+    enableIdbCache,
+    pluginOptions,
+  });
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkMath)
+    .use(remarkFrontmatter)
+    .use(remarkSection);
+  const ast = processor.runSync(processor.parse(markdown)) as Root;
+  return (await toDocx(ast, {
+    docxProps,
+    sectionProps: sectionProps as NonNullable<
+      Parameters<typeof toDocx>[1]
+    >["sectionProps"],
+    plugins: plugins as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
+    autoLayout,
+    outputType: "blob",
+  })) as Blob;
 };

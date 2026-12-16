@@ -34,7 +34,7 @@ description: "Doc Description"
 
     const blob = await toDocx(ast as any, { plugins: [testPlugin] });
 
-    expect(blob).toBeInstanceOf(Blob);
+    expect(blob).toBeInstanceOf(Uint8Array);
     expect(capturedProps?.title).toBe("Automated Title");
     expect(capturedProps?.creator).toBe("Test Author");
     expect(capturedProps?.description).toBe("Doc Description");

@@ -155,6 +155,16 @@ export const BenchmarksDemo = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  /** Triggers a browser download for a benchmark-generated DOCX blob. */
+  const handleDownloadDocx = (caseId: string, blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${caseId}.docx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleDownloadReport = () => {
     const md = formatBenchmarkMarkdownReport(results, suites);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
@@ -563,10 +573,29 @@ export const BenchmarksDemo = () => {
                                 </Badge>
                               )}
                               {r.status === "passed" && (
-                                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1">
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  Pass
-                                </Badge>
+                                <div className="inline-flex items-center gap-1.5">
+                                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1">
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    Pass
+                                  </Badge>
+                                  {r.blob && (
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-6 px-2 text-xs gap-1 text-primary hover:text-primary"
+                                      onClick={() => {
+                                        if (r.blob) {
+                                          handleDownloadDocx(c.id, r.blob);
+                                        }
+                                      }}
+                                      title={`Download ${c.id}.docx`}
+                                    >
+                                      <Download className="w-3 h-3" />
+                                      .docx
+                                    </Button>
+                                  )}
+                                </div>
                               )}
                               {r.status === "error" && (
                                 <Badge variant="destructive" className="gap-1">
@@ -649,7 +678,199 @@ export const BenchmarksDemo = () => {
             </table>
           </div>
         </div>
+
+        {/* Live Dynamic Mermaid Backend Comparison */}
+        <MermaidComparisonCard
+          official={results["gfx-mermaid-official"]}
+          pele={results["gfx-mermaid-pele"]}
+          disabled={Boolean(runningSuite)}
+          onRunComparison={() => {
+            const graphicsSuite = suites.find((s) => s.id === "graphics");
+            const mermaidCases =
+              graphicsSuite?.cases.filter((c) =>
+                c.id.startsWith("gfx-mermaid-"),
+              ) ?? [];
+            if (mermaidCases.length > 0) {
+              runCases(mermaidCases, "graphics").catch(console.error);
+            }
+          }}
+          onDownloadDocx={handleDownloadDocx}
+        />
       </div>
     </section>
+  );
+};
+
+/** Renders the side-by-side live Mermaid benchmark table for `pele` vs official `mermaid`. */
+const MermaidComparisonCard = ({
+  official,
+  pele,
+  disabled,
+  onRunComparison,
+  onDownloadDocx,
+}: {
+  official?: BenchmarkCaseResult;
+  pele?: BenchmarkCaseResult;
+  disabled: boolean;
+  onRunComparison: () => void;
+  onDownloadDocx: (caseId: string, blob: Blob) => void;
+}) => {
+  const bothPassed = official?.status === "passed" && pele?.status === "passed";
+  const speedup =
+    bothPassed &&
+    typeof official.wallTimeMs === "number" &&
+    typeof pele.wallTimeMs === "number" &&
+    pele.wallTimeMs > 0
+      ? (official.wallTimeMs / pele.wallTimeMs).toFixed(1)
+      : null;
+
+  return (
+    <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="p-5 border-b border-border/60 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-foreground">
+            Client-Side Mermaid Benchmark (@m2d/mermaid): pele vs. Official
+            mermaid
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Populated dynamically from your browser&apos;s uncached, isolated
+            runs of Suite 3 (4 Mermaid diagrams per engine, pre-warmed Worker).
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={disabled}
+          onClick={onRunComparison}
+          className="gap-1.5 w-fit"
+        >
+          <Play className="w-3.5 h-3.5" />
+          Run Mermaid Comparison
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="text-xs uppercase text-muted-foreground bg-muted/30 border-b border-border/60">
+            <tr>
+              <th className="py-3 px-4 font-semibold">Metric</th>
+              <th className="py-3 px-4 font-semibold text-primary">
+                Zero-DOM (pele)
+              </th>
+              <th className="py-3 px-4 font-semibold">Official (mermaid)</th>
+              <th className="py-3 px-4 font-semibold">Live Delta</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            <tr className="hover:bg-muted/20">
+              <td className="py-3 px-4 font-medium text-foreground">
+                Wall Time (4 uncached diagrams)
+              </td>
+              <td className="py-3 px-4 font-mono text-primary font-semibold">
+                {pele?.wallTimeMs !== undefined ? `${pele.wallTimeMs} ms` : "—"}
+              </td>
+              <td className="py-3 px-4 font-mono text-muted-foreground">
+                {official?.wallTimeMs !== undefined
+                  ? `${official.wallTimeMs} ms`
+                  : "—"}
+              </td>
+              <td className="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400">
+                {speedup ? `${speedup}× faster` : "Run to measure"}
+              </td>
+            </tr>
+            <tr className="hover:bg-muted/20">
+              <td className="py-3 px-4 font-medium text-foreground">
+                Main-Thread Blocking (TBT)
+              </td>
+              <td className="py-3 px-4 font-mono text-primary font-semibold">
+                {pele?.blockingTimeMs !== null &&
+                pele?.blockingTimeMs !== undefined
+                  ? `${pele.blockingTimeMs} ms`
+                  : "—"}
+              </td>
+              <td className="py-3 px-4 font-mono text-muted-foreground">
+                {official?.blockingTimeMs !== null &&
+                official?.blockingTimeMs !== undefined
+                  ? `${official.blockingTimeMs} ms`
+                  : "—"}
+              </td>
+              <td className="py-3 px-4 text-muted-foreground text-xs">
+                {bothPassed ? "Measured via LongTask API" : "—"}
+              </td>
+            </tr>
+            <tr className="hover:bg-muted/20">
+              <td className="py-3 px-4 font-medium text-foreground">
+                Output DOCX Size
+              </td>
+              <td className="py-3 px-4 font-mono text-primary font-semibold">
+                {pele?.outputSizeKb !== undefined
+                  ? `${pele.outputSizeKb} KB`
+                  : "—"}
+              </td>
+              <td className="py-3 px-4 font-mono text-muted-foreground">
+                {official?.outputSizeKb !== undefined
+                  ? `${official.outputSizeKb} KB`
+                  : "—"}
+              </td>
+              <td className="py-3 px-4 text-muted-foreground text-xs">
+                {pele?.blob || official?.blob ? (
+                  <div className="inline-flex items-center gap-2">
+                    {pele?.blob && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-2 text-xs gap-1 text-primary"
+                        onClick={() => {
+                          if (pele.blob) {
+                            onDownloadDocx(pele.id, pele.blob);
+                          }
+                        }}
+                      >
+                        <Download className="w-3 h-3" />
+                        pele.docx
+                      </Button>
+                    )}
+                    {official?.blob && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-2 text-xs gap-1 text-primary"
+                        onClick={() => {
+                          if (official.blob) {
+                            onDownloadDocx(official.id, official.blob);
+                          }
+                        }}
+                      >
+                        <Download className="w-3 h-3" />
+                        official.docx
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  "—"
+                )}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="px-5 py-3 border-t border-border/60 bg-muted/10 text-xs text-muted-foreground">
+        Both runs use unique nonces and isolated in-memory caches so neither
+        backend benefits from prior runs. Zero-DOM{" "}
+        <code className="font-mono">pele</code> integration was inspired by{" "}
+        <a
+          href="https://github.com/inokawa/remark-docx"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline font-medium"
+        >
+          inokawa/remark-docx
+        </a>
+        .
+      </div>
+    </div>
   );
 };

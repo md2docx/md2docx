@@ -114,7 +114,7 @@ export const chartjsPlugin = (
     dpi: 96,
     align: "center",
     backgroundColor: "#ffffff",
-    autoLayout: "fit",
+    layout: "fit",
     fallbackMode: "code",
     ...pluginOptions,
   };
@@ -130,7 +130,6 @@ export const chartjsPlugin = (
   let cleanupDone = false;
 
   const chartMetaMap = new WeakMap<Image, IParsedChartInput>();
-  let chartCounter = 0;
 
   /** Renders a Chart.js spec via custom renderer or browser Canvas, checking memory Map cache first. */
   const rawRenderPng = async (
@@ -225,7 +224,7 @@ export const chartjsPlugin = (
 
             const imageNode: Image = {
               type: "image",
-              url: `chartjs://chart-${++chartCounter}.png`,
+              url: "",
               alt: extractChartAlt(parsed.config),
               data: {
                 ...(node.data as Record<string, unknown> | undefined),
@@ -275,7 +274,7 @@ export const chartjsPlugin = (
 
     const layoutOptions = mergeOptions<AutoLayoutOptions<RootContent>>(
       normalizeAutoLayoutOptions(
-        options.autoLayout as AutoLayoutConfig<RootContent>,
+        options.layout as AutoLayoutConfig<RootContent>,
       ),
       normalizeAutoLayoutOptions(autoLayout),
     );

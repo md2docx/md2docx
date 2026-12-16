@@ -25,7 +25,7 @@
 - 📊 **JSON & TOML Config Support**: Supports `chartjs`, `chart`, `chart.js`, `chartjs-json`, and `chartjs-toml` code fences.
 - 📐 **Dimension Hints & High-DPI Scaling**: Configure `width`, `height`, and `scale` globally, per-chart, or via fence meta (`width=900 height=500`).
 - 🔢 **Safe Tick Format Presets**: Supports declarative `"currency"`, `"percent"`, `"compact"`, and `"number"` tick callbacks without `eval`.
-- 🧭 **Adaptive Auto-Layout**: Automatically expands and rotates dense (`>= 12` categories or `>= 24` grouped bars) and ultra-wide charts to landscape (or A3 under `autoLayout: "full"`).
+- 🧭 **Adaptive Auto-Layout**: Automatically expands and rotates dense (`>= 12` categories or `>= 24` grouped bars) and ultra-wide charts to landscape (or A3 under `layout: "full"`).
 - 💾 **IndexedDB & Memory Caching**: Avoids re-rendering unchanged charts using `@m2d/cache`.
 - 🛡️ **Graceful Fallbacks**: Choose `"code"` (preserve monospace block), `"warn"` (emit warning paragraph), or `"silent"` (drop block) on invalid configs.
 
@@ -73,16 +73,16 @@ const blob = await toDocx(tree, {
 
 ## ⚙️ Options (`IChartJsPluginOptions`)
 
-| Option            | Type                           | Default     | Description                                                                 |
-| :---------------- | :----------------------------- | :---------- | :-------------------------------------------------------------------------- |
-| `width`           | `number`                       | `800`       | Default logical width in px (clamped `[100, 2400]`).                        |
-| `height`          | `number`                       | `450`       | Default logical height in px (clamped `[100, 2400]`).                       |
-| `scale`           | `number`                       | `2`         | Device pixel scale factor (clamped `[1, 4]`).                               |
-| `dpi`             | `number`                       | `96`        | DPI used to convert chart dimensions to twips for auto-layout.              |
+| Option            | Type                            | Default     | Description                                                                 |
+| :---------------- | :------------------------------ | :---------- | :-------------------------------------------------------------------------- |
+| `width`           | `number`                        | `800`       | Default logical width in px (clamped `[100, 2400]`).                        |
+| `height`          | `number`                        | `450`       | Default logical height in px (clamped `[100, 2400]`).                       |
+| `scale`           | `number`                        | `2`         | Device pixel scale factor (clamped `[1, 4]`).                               |
+| `dpi`             | `number`                        | `96`        | DPI used to convert chart dimensions to twips for auto-layout.              |
 | `align`           | `"center" \| "left" \| "right"` | `"center"`  | Horizontal alignment of the rendered chart paragraph.                       |
-| `backgroundColor` | `string`                       | `"#ffffff"` | Canvas background fill (`"transparent"` omits fill).                        |
-| `chartConfig`     | `Partial<ChartConfiguration>`  | —           | Default Chart.js config merged under each chart.                            |
-| `autoRotate`      | `boolean`                      | `true`      | Auto-rotate dense or ultra-wide charts to landscape.                        |
-| `autoLayout`      | `AutoLayoutConfig<Code>`       | `"fit"`     | Adaptive layout preset (`"rotate" \| "fit" \| "full" \| false`) or options. |
-| `fallbackMode`    | `"code" \| "warn" \| "silent"` | `"code"`    | Behavior when chart parsing or rendering fails.                             |
-| `concurrency`     | `number`                       | `4`         | Maximum concurrent chart renders.                                           |
+| `backgroundColor` | `string`                        | `"#ffffff"` | Canvas background fill (`"transparent"` omits fill).                        |
+| `chartConfig`     | `Partial<ChartConfiguration>`   | —           | Default Chart.js config merged under each chart.                            |
+| `autoRotate`      | `boolean`                       | `true`      | Auto-rotate dense or ultra-wide charts to landscape.                        |
+| `layout`          | `AutoLayoutConfig<Code>`        | `"fit"`     | Adaptive layout preset (`"rotate" \| "fit" \| "full" \| false`) or options. |
+| `fallbackMode`    | `"code" \| "warn" \| "silent"`  | `"code"`    | Behavior when chart parsing or rendering fails.                             |
+| `concurrency`     | `number`                        | `4`         | Maximum concurrent chart renders.                                           |

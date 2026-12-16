@@ -49,6 +49,16 @@ export interface SVGData extends MdastData {
    * Mermaid source code
    */
   mermaid?: string;
+  /** Optional max width override (in pixels) forwarded to image rasterizers. */
+  maxWidth?: number;
+  /** Optional max height override (in pixels) forwarded to image rasterizers. */
+  maxHeight?: number;
+  /** Optional fallback mode override (`"code" | "warn" | "silent"`) on render failure. */
+  fallbackMode?: "code" | "warn" | "silent";
+  /** Keep diagram unbreakable across page boundaries when supported. */
+  unbreakable?: boolean;
+  /** Optional per-node auto-layout configuration. */
+  layout?: unknown;
 }
 
 export interface SVG extends Node {

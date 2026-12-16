@@ -68,7 +68,7 @@ data = [10, 20, 35, 50]
     expect(para.type).toBe("paragraph");
     const img = para.children[0] as Image;
     expect(img.type).toBe("image");
-    expect(img.url.startsWith("chartjs://")).toBe(true);
+    expect(img.url).toBe("");
     const buf = (img.data as { imageBuffer?: Uint8Array })?.imageBuffer;
     expect(buf).toBeInstanceOf(Uint8Array);
     expect(buf?.[0]).toBe(0x89);

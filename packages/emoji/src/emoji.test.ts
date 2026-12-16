@@ -25,7 +25,7 @@ describe.concurrent("@m2d/emoji", () => {
     const docxBlob = await toDocx(mdast, { plugins: [emojiPlugin()] });
 
     expect(consoleSpy).not.toHaveBeenCalled();
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
     consoleSpy.mockRestore();
   });
 

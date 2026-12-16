@@ -17,7 +17,7 @@ import {
   imagePlugin,
   listPlugin,
   mathPlugin,
-  mermaidPlugin,
+  mermaidPelePlugin,
   tablePlugin,
 } from "mdast2docx/plugins";
 import remarkFrontmatter from "remark-frontmatter";
@@ -31,8 +31,9 @@ export type { MarkdownPatchEntry };
 /**
  * Options for `@m2d/md2docx`'s Markdown-aware {@link patchDocx}.
  */
-export interface Md2DocxPatchOptions<T extends PatchDocumentOutputType = "blob">
-  extends Omit<PatchDocxOptions<T>, "patches"> {
+export interface Md2DocxPatchOptions<
+  T extends PatchDocumentOutputType = "uint8array",
+> extends Omit<PatchDocxOptions<T>, "patches"> {
   /** Map of placeholder keys to Markdown strings, MDAST trees, or native `docx` patches. */
   readonly patches: Readonly<Record<string, MarkdownPatchEntry>>;
   /** Configurations for default browser plugins, or `false` to disable a plugin. */
@@ -48,9 +49,11 @@ const mdParser = unified()
   .use(remarkFrontmatter)
   .use(remarkSection);
 
+/** Parses a Markdown string into a Remark/MDAST `Root` with GFM, math, frontmatter, and section support. */
 const parseMarkdown = (md: string): Root =>
   mdParser.runSync(mdParser.parse(md)) as Root;
 
+/** Builds the default browser-compatible plugin list for `patchDocx`, respecting disabled (`false`) entries. */
 const buildDefaultBrowserPlugins = (
   pluginProps?: Mdast2DocxPluginProps,
 ): IPlugin[] => {
@@ -58,7 +61,7 @@ const buildDefaultBrowserPlugins = (
     [pluginProps?.frontmatter, frontmatterPlugin],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, htmlPlugin],
-    [pluginProps?.mermaid, mermaidPlugin],
+    [pluginProps?.mermaid, mermaidPelePlugin],
     [pluginProps?.chartjs, chartjsPlugin],
     [pluginProps?.list, listPlugin],
     [pluginProps?.math, mathPlugin],
@@ -76,8 +79,8 @@ const buildDefaultBrowserPlugins = (
  * Patches an existing `.docx` template using Markdown strings, MDAST trees, or native `docx` patches.
  * Automatically wires default `@m2d/*` browser plugins and optional frontmatter placeholder mapping.
  */
-export const patchDocx = async <T extends PatchDocumentOutputType = "blob">({
-  outputType = "blob" as T,
+export const patchDocx = <T extends PatchDocumentOutputType = "uint8array">({
+  outputType = "uint8array" as T,
   pluginProps,
   ...rest
 }: Md2DocxPatchOptions<T>): Promise<OutputByType[T]> =>

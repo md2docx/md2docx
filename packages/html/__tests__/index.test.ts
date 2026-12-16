@@ -18,7 +18,7 @@ describe.concurrent("toDocx", () => {
 
   it("should handle html", async ({ expect }) => {
     const docxBlob = await toDocx(mdast, { plugins: [htmlPlugin()] });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   /**
@@ -34,7 +34,7 @@ describe.concurrent("toDocx", () => {
     const htmlMd = '<div style="border: 5px solid red">Border content</div>';
     const ast = unified().use(remarkParse).parse(htmlMd);
     const docxBlob = await toDocx(ast, { plugins: [htmlPlugin()] });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should parse <style> blocks and apply styles to tables and headings", async ({
@@ -101,7 +101,7 @@ describe.concurrent("toDocx", () => {
 
     // Full docx generation
     const docxBlob = await toDocx(ast, { plugins: [plugin] });
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should parse CSS rules with parseCssRules utility", ({ expect }) => {
@@ -182,5 +182,21 @@ describe.concurrent("toDocx", () => {
     };
     await plugin.preprocess?.(ast, {});
     expect(ast.children[0].type).toBe("paragraph");
+  });
+
+  it("preserves HTML comments (e.g. <!-- toc -->) without swallowing following nodes", async ({
+    expect,
+  }) => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse("## Contents\n\n<!-- toc -->\n\n# Intro\n\nBody text") as Root;
+    const plugin = htmlPlugin();
+    await plugin.preprocess?.(ast, {});
+    expect(ast.children.map((node) => node.type)).toEqual([
+      "heading",
+      "html",
+      "heading",
+      "paragraph",
+    ]);
   });
 });

@@ -351,6 +351,33 @@ export const buildSectionProps = (
   );
   if (trimInnerSpaces !== undefined) props.trimInnerSpaces = trimInnerSpaces;
 
+  const rtl = resolveBooleanOption(rawConfig.rtl, "rtl", onError);
+  if (rtl !== undefined) props.rtl = rtl;
+
+  if (
+    rawConfig.direction === "ltr" ||
+    rawConfig.direction === "rtl" ||
+    rawConfig.direction === "vertical"
+  ) {
+    props.direction = rawConfig.direction;
+  }
+
+  if (
+    typeof rawConfig.columns === "number" &&
+    Number.isFinite(rawConfig.columns) &&
+    rawConfig.columns > 0
+  ) {
+    props.columns = Math.floor(rawConfig.columns);
+  }
+
+  if (
+    rawConfig.thematicBreak === "hr" ||
+    rawConfig.thematicBreak === "pageBreak" ||
+    rawConfig.thematicBreak === "sectionBreak"
+  ) {
+    props.thematicBreak = rawConfig.thematicBreak;
+  }
+
   const headerAst = resolveHeaderFooter(
     rawConfig.header,
     "header",
@@ -396,9 +423,37 @@ export const buildSectionProps = (
   };
 };
 
+/** Parses an HTML comment section directive (e.g. `<!-- section: landscape -->`) into section props. */
+const parseCommentSectionDirective = (
+  value: string,
+  allowedLangs: Set<string>,
+  customParser?: (raw: string) => Record<string, unknown>,
+  onError?: (error: Error, raw: string) => void,
+): Record<string, unknown> | null => {
+  const match = /^<!--\s*([a-z0-9_-]+)\s*:\s*([\s\S]*?)\s*-->$/i.exec(
+    value.trim(),
+  );
+  if (!match) return null;
+  const tag = match[1].toLowerCase();
+  if (!allowedLangs.has(tag)) return null;
+  const body = match[2].trim();
+  if (!body) return {};
+  const lower = body.toLowerCase();
+  if (lower === "landscape" || lower === "portrait") {
+    return { orientation: lower };
+  }
+  if (lower === "rtl" || lower === "ltr" || lower === "vertical") {
+    return { direction: lower };
+  }
+  if (lower === "reset") return { reset: true };
+  if (lower === "end") return { end: true };
+  return parseSectionConfig(body, customParser, onError);
+};
+
 /**
  * Unified/Remark plugin that splits a Markdown AST into discrete `type: "section"`
- * container nodes wherever a `~~~section` or `~~~layout` fenced block appears.
+ * container nodes wherever a `~~~section` / `~~~layout` fenced block or
+ * `<!-- section: ... -->` HTML comment directive appears.
  *
  * Supports simple YAML (via `@m2d/frontmatter`), JSON objects, or a custom `parser`.
  */
@@ -417,14 +472,20 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
     return (tree: Root) => {
       if (allowedLangs.size === 0) return tree;
 
-      const hasSectionFence = tree.children.some(
+      const hasSectionBoundary = tree.children.some(
         (node) =>
-          node.type === "code" &&
-          typeof node.lang === "string" &&
-          allowedLangs.has(node.lang.toLowerCase()),
+          (node.type === "code" &&
+            typeof node.lang === "string" &&
+            allowedLangs.has(node.lang.toLowerCase())) ||
+          (node.type === "html" &&
+            parseCommentSectionDirective(
+              node.value,
+              allowedLangs,
+              options?.parser,
+            ) !== null),
       );
 
-      if (!hasSectionFence) return tree;
+      if (!hasSectionBoundary) return tree;
 
       const sections: SectionNode[] = [];
       let currentChildren: SectionNode["children"] = [];
@@ -446,20 +507,36 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
       };
 
       for (const node of tree.children) {
-        if (
+        const isFenceBoundary =
           node.type === "code" &&
           typeof node.lang === "string" &&
-          allowedLangs.has(node.lang.toLowerCase())
-        ) {
+          allowedLangs.has(node.lang.toLowerCase());
+        const commentConfig =
+          !isFenceBoundary && node.type === "html"
+            ? parseCommentSectionDirective(
+                node.value,
+                allowedLangs,
+                options?.parser,
+                options?.onError,
+              )
+            : null;
+
+        if (isFenceBoundary || commentConfig !== null) {
           flushSection();
           const metaTokens = new Set(
-            (node.meta ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean),
+            (node.type === "code" ? (node.meta ?? "") : "")
+              .trim()
+              .toLowerCase()
+              .split(/\s+/)
+              .filter(Boolean),
           );
-          const rawConfig = parseSectionConfig(
-            node.value,
-            options?.parser,
-            options?.onError,
-          );
+          const rawConfig =
+            commentConfig ??
+            parseSectionConfig(
+              (node as { value: string }).value,
+              options?.parser,
+              options?.onError,
+            );
           const isReset =
             metaTokens.has("reset") ||
             resolveBooleanOption(rawConfig.reset, "reset", options?.onError) ===

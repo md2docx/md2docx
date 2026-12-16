@@ -50,6 +50,7 @@ interface PreviewPanelProps {
   docxLoading?: boolean;
   docxError?: string | null;
   docxRenderTimeMs?: number | null;
+  onGenerateDocx?: () => void;
   onChangeMarkdown: (md: string) => void;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
@@ -60,6 +61,7 @@ interface PreviewPanelProps {
   onChangeFooterAstJson?: (value: string) => void;
 }
 
+/** Renders the active playground tab: Markdown editor, React preview, DOCX canvas, Tiptap, metadata, or code snippet. */
 export const PreviewPanel = ({
   viewMode,
   markdown,
@@ -80,6 +82,7 @@ export const PreviewPanel = ({
   docxLoading = false,
   docxError = null,
   docxRenderTimeMs = null,
+  onGenerateDocx,
   onChangeMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
@@ -90,9 +93,18 @@ export const PreviewPanel = ({
   onChangeFooterAstJson,
 }: PreviewPanelProps) => {
   const [copiedCode, setCopiedCode] = useState(false);
+  const [hasVisitedTiptap, setHasVisitedTiptap] = useState(
+    viewMode === "tiptap",
+  );
   const [previewRenderTimeMs, setPreviewRenderTimeMs] = useState<number | null>(
     null,
   );
+
+  useEffect(() => {
+    if (viewMode === "tiptap") {
+      setHasVisitedTiptap(true);
+    }
+  }, [viewMode]);
 
   const handleCopyCode = async () => {
     try {
@@ -206,13 +218,13 @@ export const PreviewPanel = ({
   );
 
   useEffect(() => {
-    if (!markdownToRender) return;
+    if (viewMode !== "preview" || !markdownToRender) return;
     const t0 = performance.now();
     const animId = requestAnimationFrame(() => {
       setPreviewRenderTimeMs(Math.max(1, Math.round(performance.now() - t0)));
     });
     return () => cancelAnimationFrame(animId);
-  }, [markdownToRender]);
+  }, [viewMode, markdownToRender]);
 
   return (
     <div className="p-5">
@@ -228,8 +240,9 @@ export const PreviewPanel = ({
         />
       </div>
 
-      {/* 2. Live Document Preview via @m2d/react-markdown */}
-      <div className={viewMode === "preview" ? "block" : "hidden"}>
+      {/* 2. Live Document Preview via @m2d/react-markdown (only active on preview tab) */}
+      {viewMode === "preview" && (
+        // skipcq: JS-0415
         <div className="w-full min-h-[260px] max-h-[500px] overflow-y-auto p-5 rounded-xl border border-border bg-background text-foreground prose prose-sm dark:prose-invert max-w-none leading-relaxed">
           {/* Showcase Banner: @m2d/react-markdown & Live Render Time */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border/60 text-xs not-prose">
@@ -254,106 +267,12 @@ export const PreviewPanel = ({
           </div>
           {/* Cover Page Visual Card */}
           {enabledPlugins?.frontmatter && coverPage && frontmatterMetadata && (
-            <div className="mb-6 p-6 rounded-xl border border-primary/30 bg-card/60 shadow-md not-prose">
-              <div className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary w-fit font-bold mb-3">
-                Word Document Cover Page (Page 1)
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
-                {String(frontmatterMetadata.title || "Untitled Document")}
-              </h1>
-              {(frontmatterMetadata.subtitle ||
-                frontmatterMetadata.description) && (
-                <p className="text-sm italic text-muted-foreground mb-4">
-                  {String(
-                    frontmatterMetadata.subtitle ||
-                      frontmatterMetadata.description,
-                  )}
-                </p>
-              )}
-              <hr className="border-border my-4" />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
-                {Boolean(frontmatterMetadata.author) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Author:{" "}
-                    </span>
-                    {String(frontmatterMetadata.author)}
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.date) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Date:{" "}
-                    </span>
-                    {String(frontmatterMetadata.date)}
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.version) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Version:{" "}
-                    </span>
-                    {String(frontmatterMetadata.version)}
-                  </div>
-                )}
-              </div>
-              <div className="mt-5 pt-3 border-t border-dashed border-primary/30 text-center font-mono text-[11px] text-primary flex items-center justify-center gap-2">
-                <span>📄</span>
-                <span>--- Word Page Break • Page 2 Begins Below ---</span>
-              </div>
-            </div>
+            <FrontmatterCoverCard metadata={frontmatterMetadata} />
           )}
 
           {/* Info-Box Banner */}
           {enabledPlugins?.frontmatter && infoBox && frontmatterMetadata && (
-            <div className="mb-5 p-4 rounded-xl border-l-4 border-l-primary border-y border-r border-border bg-muted/40 not-prose shadow-xs">
-              <div className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-primary" />
-                <span>Document Overview</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                {Boolean(frontmatterMetadata.author) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Author:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.author)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.date) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Date:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.date)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.version) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Version:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.version)}
-                    </span>
-                  </div>
-                )}
-                {Boolean(frontmatterMetadata.status) && (
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Status:{" "}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {String(frontmatterMetadata.status)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
+            <FrontmatterInfoBox metadata={frontmatterMetadata} />
           )}
 
           <Md
@@ -366,7 +285,7 @@ export const PreviewPanel = ({
             {markdownToRender}
           </Md>
         </div>
-      </div>
+      )}
 
       {/* 2.5. Word (.docx) Live Paginated Canvas */}
       {viewMode === "docx" && (
@@ -376,17 +295,21 @@ export const PreviewPanel = ({
             loading={docxLoading}
             error={docxError}
             renderTimeMs={docxRenderTimeMs}
+            onGenerate={onGenerateDocx}
+            onRetry={onGenerateDocx}
           />
         </div>
       )}
 
-      {/* 3. WYSIWYG Rich Text Editor via Tiptap 3 */}
+      {/* 3. WYSIWYG Rich Text Editor via Tiptap 3 (lazy-mounted on first visit) */}
       <div className={viewMode === "tiptap" ? "block" : "hidden"}>
-        <TiptapRichEditor
-          value={markdown}
-          onChange={onChangeMarkdown}
-          isActive={viewMode === "tiptap"}
-        />
+        {hasVisitedTiptap && (
+          <TiptapRichEditor
+            value={markdown}
+            onChange={onChangeMarkdown}
+            isActive={viewMode === "tiptap"}
+          />
+        )}
       </div>
 
       {/* 4. Document Properties & Metadata Inspector */}
@@ -469,3 +392,95 @@ description: "Comprehensive system architecture overview and engineering roadmap
     </div>
   );
 };
+
+/** Renders the Word cover-page preview card from parsed YAML frontmatter metadata. */
+const FrontmatterCoverCard = ({
+  metadata,
+}: {
+  metadata: Record<string, unknown>;
+}) => (
+  <div className="mb-6 p-6 rounded-xl border border-primary/30 bg-card/60 shadow-md not-prose">
+    <div className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary w-fit font-bold mb-3">
+      Word Document Cover Page (Page 1)
+    </div>
+    <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
+      {String(metadata.title || "Untitled Document")}
+    </h1>
+    {Boolean(metadata.subtitle || metadata.description) && (
+      <p className="text-sm italic text-muted-foreground mb-4">
+        {String(metadata.subtitle || metadata.description)}
+      </p>
+    )}
+    <hr className="border-border my-4" />
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
+      {Boolean(metadata.author) && (
+        <div>
+          <span className="font-semibold text-foreground">Author: </span>
+          {String(metadata.author)}
+        </div>
+      )}
+      {Boolean(metadata.date) && (
+        <div>
+          <span className="font-semibold text-foreground">Date: </span>
+          {String(metadata.date)}
+        </div>
+      )}
+      {Boolean(metadata.version) && (
+        <div>
+          <span className="font-semibold text-foreground">Version: </span>
+          {String(metadata.version)}
+        </div>
+      )}
+    </div>
+    <div className="mt-5 pt-3 border-t border-dashed border-primary/30 text-center font-mono text-[11px] text-primary flex items-center justify-center gap-2">
+      <span>📄</span>
+      <span>--- Word Page Break • Page 2 Begins Below ---</span>
+    </div>
+  </div>
+);
+
+/** Renders the frontmatter metadata info-box banner above the document preview. */
+const FrontmatterInfoBox = ({
+  metadata,
+}: {
+  metadata: Record<string, unknown>;
+}) => (
+  <div className="mb-5 p-4 rounded-xl border-l-4 border-l-primary border-y border-r border-border bg-muted/40 not-prose shadow-xs">
+    <div className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+      <FileText className="w-3.5 h-3.5 text-primary" />
+      <span>Document Overview</span>
+    </div>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      {Boolean(metadata.author) && (
+        <div>
+          <span className="font-semibold text-foreground">Author: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.author)}
+          </span>
+        </div>
+      )}
+      {Boolean(metadata.date) && (
+        <div>
+          <span className="font-semibold text-foreground">Date: </span>
+          <span className="text-muted-foreground">{String(metadata.date)}</span>
+        </div>
+      )}
+      {Boolean(metadata.version) && (
+        <div>
+          <span className="font-semibold text-foreground">Version: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.version)}
+          </span>
+        </div>
+      )}
+      {Boolean(metadata.status) && (
+        <div>
+          <span className="font-semibold text-foreground">Status: </span>
+          <span className="text-muted-foreground">
+            {String(metadata.status)}
+          </span>
+        </div>
+      )}
+    </div>
+  </div>
+);

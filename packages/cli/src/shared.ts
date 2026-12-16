@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { IDocxProps, IPlugin, ISectionProps, Root } from "@m2d/core";
 import { parseFrontmatter } from "@m2d/frontmatter";
+import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import {
   type AstPatchType,
   detectPlaceholders,
@@ -25,7 +26,6 @@ import {
   tablePlugin,
 } from "mdast2docx/plugins";
 import {
-  mermaidNodePlugin,
   nodeChartjsPlugin,
   nodeHtmlPlugin,
   nodeImagePlugin,
@@ -52,6 +52,8 @@ export const md2docx = async <T extends OutputType = "nodebuffer">(
   sectionProps?: ISectionProps,
   outputType: T = "nodebuffer" as T,
   pluginProps?: Mdast2DocxNodePluginProps,
+  filePath?: string,
+  onMessages?: (messages: Array<{ message: string; line?: number }>) => void,
 ): Promise<OutputByType[T]> => {
   const processor = unified().use([
     remarkParse,
@@ -61,7 +63,12 @@ export const md2docx = async <T extends OutputType = "nodebuffer">(
     remarkSection,
     [remarkDocx, outputType, docxProps, sectionProps, pluginProps],
   ]);
-  const res = await processor.process(md);
+  const res = await processor.process(
+    filePath ? { path: filePath, value: md } : md,
+  );
+  if (onMessages && res.messages.length > 0) {
+    onMessages(res.messages);
+  }
   return res.result as OutputByType[T];
 };
 
@@ -99,7 +106,7 @@ const buildDefaultNodePlugins = (
     [pluginProps?.frontmatter, frontmatterPlugin],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, nodeHtmlPlugin],
-    [pluginProps?.mermaid, mermaidNodePlugin],
+    [pluginProps?.mermaid, mermaidPelePlugin],
     [pluginProps?.chartjs, nodeChartjsPlugin],
     [pluginProps?.list, listPlugin],
     [pluginProps?.math, mathPlugin],
@@ -300,6 +307,14 @@ export const toDocxFile = async (options: ToDocxFileOptions): Promise<void> => {
         sectionProps,
         "nodebuffer",
         pluginProps,
+        inputPath,
+        (messages) => {
+          for (const msg of messages) {
+            logger.warn(
+              msg.line ? `Line ${msg.line}: ${msg.message}` : msg.message,
+            );
+          }
+        },
       );
     }
   } catch (err) {

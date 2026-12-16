@@ -493,7 +493,10 @@ export const codePlugin: CodePluginFactory = (
         );
       };
 
-      const pluginLayout = normalizeAutoLayoutOptions(options.layout);
+      const pluginLayout =
+        options.layout !== undefined
+          ? normalizeAutoLayoutOptions(options.layout)
+          : undefined;
 
       // Apply font scaling (and opt-in autoRotate/autoResize) when global/plugin autoLayout is enabled
       if (globalOrPluginLayout?.enabled) {

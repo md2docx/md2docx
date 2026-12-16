@@ -13,6 +13,7 @@ export default defineConfig(
         "./src/utils/index.ts",
         "./src/utils/cache.ts",
         "./src/plugins/index.ts",
+        "./src/plugins/mermaid/index.ts",
         "./src/plugins/node/index.ts",
         "./src/patch.ts",
       ],

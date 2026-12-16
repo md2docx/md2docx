@@ -10,7 +10,7 @@ import type { ToDocxOptions } from "./utils";
  * @returns A DOCX document in the specified format.
  */
 export const toDocx = async (astInput: Root, options: ToDocxOptions = {}) => {
-  const { outputType = "blob" } = options;
+  const { outputType = "uint8array" } = options;
   const docOptions = await toSections(astInput, options);
   return Packer.pack(new Document(docOptions), outputType);
 };
@@ -26,6 +26,10 @@ export type {
   IDocxProps,
   IPlugin,
   ISectionProps,
+  TextDirectionMode,
+  ThematicBreakMode,
+  TocOptions,
   ToDocxOptions,
+  WarnHandler,
 } from "./utils";
 export { normalizeAutoLayoutOptions } from "./utils";

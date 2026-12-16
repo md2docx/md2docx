@@ -4,7 +4,6 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
-  clearInMemoryCache,
   emojiPlugin,
   imagePlugin,
   listPlugin,
@@ -169,7 +168,5 @@ self.onmessage = async (event: MessageEvent<DocxWorkerRequest>) => {
       id: req.id,
       error: err instanceof Error ? err.message : String(err),
     });
-  } finally {
-    clearInMemoryCache();
   }
 };

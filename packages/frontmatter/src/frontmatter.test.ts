@@ -428,12 +428,12 @@ keywords: "docx, markdown, openxml, remark"
         ast2.children.some((c: { type: string }) => c.type === "blockquote"),
       ).toBe(true);
 
-      const blob1 = (await toDocx(ast1, { plugins: [p1] })) as Blob;
-      const blob2 = (await toDocx(ast2, { plugins: [p2] })) as Blob;
+      const blob1 = (await toDocx(ast1, { plugins: [p1] })) as Uint8Array;
+      const blob2 = (await toDocx(ast2, { plugins: [p2] })) as Uint8Array;
 
-      expect(blob1).toBeInstanceOf(Blob);
-      expect(blob2).toBeInstanceOf(Blob);
-      expect(blob2.size).toBeGreaterThan(blob1.size);
+      expect(blob1).toBeInstanceOf(Uint8Array);
+      expect(blob2).toBeInstanceOf(Uint8Array);
+      expect(blob2.byteLength).toBeGreaterThan(blob1.byteLength);
     });
 
     test("should support coverPage and infoBox when yaml is inside a leading section node", () => {

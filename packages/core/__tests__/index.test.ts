@@ -64,7 +64,7 @@ describe("toDocx", () => {
       sectionProps: { useTitle: false },
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should return a buffer if outputType is 'buffer'", async () => {
@@ -94,7 +94,7 @@ describe("toDocx", () => {
       docxProps: { title: "Multi-section Doc" },
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should fail gracefully when given an invalid MDAST input", async () => {
@@ -117,7 +117,7 @@ describe("toDocx", () => {
       },
     );
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should handle footnotes", async ({ expect }) => {
@@ -128,7 +128,7 @@ describe("toDocx", () => {
       plugins: [{ inline: () => [], block: () => [] }],
     });
 
-    expect(docxBlob).toBeInstanceOf(Blob);
+    expect(docxBlob).toBeInstanceOf(Uint8Array);
   });
 
   it("should not mutate plugins array in place", async ({ expect }) => {
@@ -557,8 +557,8 @@ describe("definitions and footnotes across sections", () => {
       { plugins: [plugin] },
     );
 
-    expect(blob).toBeInstanceOf(Blob);
-    expect((blob as Blob).size).toBeGreaterThan(0);
+    expect(blob).toBeInstanceOf(Uint8Array);
+    expect((blob as Uint8Array).byteLength).toBeGreaterThan(0);
   });
 
   it("compiles single-AST SectionNode trees via mergeSections without deprecation warning", async ({
@@ -572,8 +572,8 @@ describe("definitions and footnotes across sections", () => {
     ]);
 
     const blob = await toDocx(merged);
-    expect(blob).toBeInstanceOf(Blob);
-    expect((blob as Blob).size).toBeGreaterThan(0);
+    expect(blob).toBeInstanceOf(Uint8Array);
+    expect((blob as Uint8Array).byteLength).toBeGreaterThan(0);
   });
 
   it("supports plugins wrapping block nodes into SectionNode during preprocess", async ({
@@ -611,7 +611,7 @@ describe("definitions and footnotes across sections", () => {
       .use(remarkParse)
       .parse("Use ==highlighted==, H~2~O, and X^2^.");
     const blob = await toDocx(ast);
-    expect(blob).toBeInstanceOf(Blob);
+    expect(blob).toBeInstanceOf(Uint8Array);
   });
 
   it("renders GFM alert callouts ([!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION])", async ({
@@ -632,7 +632,7 @@ describe("definitions and footnotes across sections", () => {
     ].join("\n");
     const ast = unified().use(remarkParse).parse(md);
     const blob = await toDocx(ast);
-    expect(blob).toBeInstanceOf(Blob);
+    expect(blob).toBeInstanceOf(Uint8Array);
   });
 
   it("trims leading and trailing hyphens in heading bookmark slugs safely", async ({
@@ -645,6 +645,104 @@ describe("definitions and footnotes across sections", () => {
         `# ${repeatedHyphens}Heading Title${repeatedHyphens}\n\n# ${repeatedHyphens}`,
       );
     const blob = await toDocx(ast);
+    expect(blob).toBeInstanceOf(Uint8Array);
+  });
+});
+
+describe("Phase 2 OpenXML ergonomics", () => {
+  const readDocXml = async (bytes: Uint8Array): Promise<string> => {
+    const { inflateRawSync } = await import("node:zlib");
+    const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const target = Buffer.from("word/document.xml");
+    let offset = 0;
+    while (offset < buf.length - 30) {
+      if (buf.readUInt32LE(offset) === 0x04034b50) {
+        const compression = buf.readUInt16LE(offset + 8);
+        const compSize = buf.readUInt32LE(offset + 18);
+        const nameLen = buf.readUInt16LE(offset + 26);
+        const extraLen = buf.readUInt16LE(offset + 28);
+        const nameStart = offset + 30;
+        const dataStart = nameStart + nameLen + extraLen;
+        if (buf.subarray(nameStart, nameStart + nameLen).equals(target)) {
+          const compressed = buf.subarray(dataStart, dataStart + compSize);
+          return (
+            compression === 8 ? inflateRawSync(compressed) : compressed
+          ).toString("utf8");
+        }
+        offset = dataStart + compSize;
+      } else {
+        offset++;
+      }
+    }
+    return "";
+  };
+
+  it("supports thematicBreak modes (pageBreak and sectionBreak) and <!-- pagebreak -->", async ({
+    expect,
+  }) => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse("First\n\n---\n\nSecond\n\n<!-- pagebreak -->\n\nThird");
+
+    const pageBreakDoc = (await toDocx(ast, {
+      sectionProps: { thematicBreak: "pageBreak" },
+    })) as Uint8Array;
+    const pageXml = await readDocXml(pageBreakDoc);
+    expect(pageXml).toContain('<w:br w:type="page"/>');
+
+    const sectionBreakDoc = (await toDocx(ast, {
+      sectionProps: { thematicBreak: "sectionBreak" },
+    })) as Uint8Array;
+    const sectionXml = await readDocXml(sectionBreakDoc);
+    const sectPrMatches = sectionXml.match(/<w:sectPr\b/g) ?? [];
+    expect(sectPrMatches.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("propagates rtl, vertical direction, columns, toc, github-slugger, and onWarn", async ({
+    expect,
+  }) => {
+    const warnings: string[] = [];
+    const ast = unified()
+      .use(remarkParse)
+      .parse(
+        "# Hello World\n\n[Back to top](#top)\n\n[Jump](#hello-world)\n\nText",
+      );
+
+    const bytes = (await toDocx(ast, {
+      toc: { title: "Contents", depth: 2 },
+      sectionProps: {
+        rtl: true,
+        columns: 2,
+        direction: "vertical",
+      },
+      onWarn: (msg) => warnings.push(msg),
+    })) as Uint8Array;
+
+    const xml = await readDocXml(bytes);
+    expect(xml).toContain("<w:bidi/>");
+    expect(xml).toContain('w:num="2"');
+    expect(xml).toContain('w:val="tbRl"');
+    expect(xml).toContain("TOC");
+    expect(xml).toContain('w:anchor="_top"');
+    expect(xml).toContain('w:anchor="hello-world"');
+    expect(warnings).toEqual([]);
+  });
+
+  it("preserves backward-compatible outputType: 'blob'", async ({ expect }) => {
+    const ast = unified().use(remarkParse).parse("# Blob");
+    const blob = await toDocx(ast, { outputType: "blob" });
     expect(blob).toBeInstanceOf(Blob);
+  });
+
+  it("inserts a native TableOfContents for <!-- toc --> directives", async ({
+    expect,
+  }) => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse('## Contents\n\n<!-- toc: {"depth": 2} -->\n\n# Intro');
+    const bytes = (await toDocx(ast)) as Uint8Array;
+    const xml = await readDocXml(bytes);
+    expect(xml).toContain("TOC");
+    expect(xml).toContain("1-2");
   });
 });

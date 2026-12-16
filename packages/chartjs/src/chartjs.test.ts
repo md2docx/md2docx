@@ -202,7 +202,7 @@ describe("@m2d/chartjs plugin", () => {
     expect((para.data as { alignment?: string })?.alignment).toBe("center");
     const img = para.children[0] as Image;
     expect(img.type).toBe("image");
-    expect(img.url.startsWith("chartjs://")).toBe(true);
+    expect(img.url).toBe("");
     expect((img.data as { imageBuffer?: Uint8Array })?.imageBuffer).toEqual(
       FAKE_PNG,
     );
@@ -244,7 +244,7 @@ describe("@m2d/chartjs plugin", () => {
     const renderer = vi.fn().mockResolvedValue(FAKE_PNG);
     const plugin = chartjsPlugin({
       renderer,
-      autoLayout: "fit",
+      layout: "fit",
       cacheConfig: { cacheMode: "memory" },
     });
 
@@ -310,7 +310,7 @@ describe("@m2d/chartjs plugin", () => {
     const plugin = chartjsPlugin({
       renderer,
       cache,
-      autoLayout: "fit",
+      layout: "fit",
       cacheConfig: { cacheMode: "memory" },
     });
 

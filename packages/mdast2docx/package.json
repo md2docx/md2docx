@@ -123,6 +123,16 @@
         "default": "./dist/plugins/node/index.js"
       }
     },
+    "./plugins/mermaid": {
+      "import": {
+        "types": "./dist/plugins/mermaid/index.d.mts",
+        "default": "./dist/plugins/mermaid/index.mjs"
+      },
+      "require": {
+        "types": "./dist/plugins/mermaid/index.d.ts",
+        "default": "./dist/plugins/mermaid/index.js"
+      }
+    },
     "./dist/plugins/node": {
       "import": {
         "types": "./dist/plugins/node/index.d.mts",
@@ -182,7 +192,7 @@
     "@m2d/image": "workspace:*",
     "@m2d/list": "workspace:*",
     "@m2d/math": "workspace:*",
-    "@m2d/mermaid": "workspace:*",
+    "@m2d/mermaid-pele": "workspace:*",
     "@m2d/patch": "workspace:*",
     "@m2d/table": "workspace:*",
     "docx": "^9.16.2"
@@ -191,6 +201,7 @@
     "@m2d/chartjs-node": "workspace:*",
     "@m2d/html-node": "workspace:*",
     "@m2d/image-node": "workspace:*",
+    "@m2d/mermaid": "workspace:*",
     "@m2d/mermaid-node": "workspace:*"
   },
   "peerDependenciesMeta": {
@@ -203,6 +214,9 @@
     "@m2d/image-node": {
       "optional": true
     },
+    "@m2d/mermaid": {
+      "optional": true
+    },
     "@m2d/mermaid-node": {
       "optional": true
     }
@@ -211,6 +225,7 @@
     "@m2d/chartjs-node": "workspace:*",
     "@m2d/html-node": "workspace:*",
     "@m2d/image-node": "workspace:*",
+    "@m2d/mermaid": "workspace:*",
     "@m2d/mermaid-node": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/unist": "^3.0.3",

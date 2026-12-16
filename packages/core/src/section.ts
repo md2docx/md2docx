@@ -929,6 +929,26 @@ interface CompileSectionContentOptions {
  * @param options - Compilation context (`definitions`, `footnoteDefinitions`, `sectionProps`, `docxProps`, `plugins`)
  * @returns A compiled DOCX section object
  */
+/**
+ * Inserts a zero-height spacer paragraph between consecutive `Table` nodes so
+ * Microsoft Word does not merge adjacent tables (e.g. a data table followed
+ * by a `@m2d/code` 1x1 code-block table) into a single table.
+ */
+const separateAdjacentTables = (
+  nodes: (Paragraph | Table | TableOfContents)[],
+): (Paragraph | Table | TableOfContents)[] => {
+  const separated: (Paragraph | Table | TableOfContents)[] = [];
+  for (const node of nodes) {
+    const prev = separated[separated.length - 1];
+    if (prev instanceof Table && node instanceof Table) {
+      separated.push(new Paragraph({ spacing: { before: 0, after: 0 } }));
+    }
+    separated.push(node);
+  }
+  return separated;
+};
+
+/** Compiles a single section's MDAST children, headers, footers, and page properties into a DOCX section. */
 const compileSectionContent = async (
   children: RootContent[],
   {
@@ -1024,9 +1044,8 @@ const compileSectionContent = async (
     ...(properties ? { properties } : {}),
     ...(Object.keys(headers).length ? { headers } : {}),
     ...(Object.keys(footers).length ? { footers } : {}),
-    children: processBlockNodeChildren(
-      { type: "root", children },
-      initialParaProps,
+    children: separateAdjacentTables(
+      processBlockNodeChildren({ type: "root", children }, initialParaProps),
     ),
   };
 };
@@ -1058,6 +1077,7 @@ const buildTocNodes = (
   ];
 };
 
+// @promptshield-ignore next 4
 /** Parses `<!-- toc -->` or `<!-- toc: {...} -->` HTML comment directives. */
 const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
   const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(

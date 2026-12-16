@@ -253,7 +253,7 @@ export const DEFAULT_DOCX_PROPS: IDocxProps = {
     default: {
       document: {
         paragraph: {
-          spacing: { before: 175, line: 300 },
+          spacing: { before: 120, after: 120, line: 300 },
           alignment: "thaiDistribute",
         },
         run: { size: 24 },
@@ -594,8 +594,8 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
 export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
   config?: AutoLayoutConfig<TNode>,
 ): AutoLayoutOptions<TNode> | undefined => {
-  if (config === undefined || config === false) return undefined;
-  if (config === true || config === "fit") {
+  if (config === false) return undefined;
+  if (config === undefined || config === true || config === "fit") {
     return {
       enabled: true,
       autoScaleFont: true,
@@ -647,6 +647,7 @@ export interface AutoLayoutResolution {
   sectionProps?: ISectionProps;
 }
 
+/** Returns `val` when it is a finite number, otherwise `fallback` twips. */
 const toMarginTwips = (val: unknown, fallback: number): number =>
   typeof val === "number" && Number.isFinite(val) ? val : fallback;
 

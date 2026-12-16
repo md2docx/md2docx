@@ -17,6 +17,7 @@ interface DocxViewerProps {
   error?: string | null;
   renderTimeMs?: number | null;
   className?: string;
+  onGenerate?: () => void;
   onRetry?: () => void;
 }
 
@@ -26,6 +27,7 @@ export const DocxViewer = ({
   error = null,
   renderTimeMs = null,
   className = "",
+  onGenerate,
   onRetry,
 }: DocxViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -167,9 +169,18 @@ export const DocxViewer = ({
             <span>Building Word document pages...</span>
           </div>
         ) : !blob ? (
-          <div className="flex flex-col items-center justify-center h-64 text-muted-foreground text-sm gap-2">
+          <div className="flex flex-col items-center justify-center h-64 text-muted-foreground text-sm gap-3">
             <FileText className="w-10 h-10 opacity-30" />
-            <span>No document generated yet.</span>
+            <span>No Word (.docx) document generated yet.</span>
+            {(onGenerate || onRetry) && (
+              <Button
+                size="sm"
+                onClick={onGenerate ?? onRetry}
+                className="cursor-pointer"
+              >
+                Generate DOCX Preview
+              </Button>
+            )}
           </div>
         ) : (
           <div

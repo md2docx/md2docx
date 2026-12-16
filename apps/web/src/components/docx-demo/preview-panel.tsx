@@ -50,6 +50,7 @@ interface PreviewPanelProps {
   docxLoading?: boolean;
   docxError?: string | null;
   docxRenderTimeMs?: number | null;
+  onGenerateDocx?: () => void;
   onChangeMarkdown: (md: string) => void;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
@@ -80,6 +81,7 @@ export const PreviewPanel = ({
   docxLoading = false,
   docxError = null,
   docxRenderTimeMs = null,
+  onGenerateDocx,
   onChangeMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
@@ -90,9 +92,18 @@ export const PreviewPanel = ({
   onChangeFooterAstJson,
 }: PreviewPanelProps) => {
   const [copiedCode, setCopiedCode] = useState(false);
+  const [hasVisitedTiptap, setHasVisitedTiptap] = useState(
+    viewMode === "tiptap",
+  );
   const [previewRenderTimeMs, setPreviewRenderTimeMs] = useState<number | null>(
     null,
   );
+
+  useEffect(() => {
+    if (viewMode === "tiptap") {
+      setHasVisitedTiptap(true);
+    }
+  }, [viewMode]);
 
   const handleCopyCode = async () => {
     try {
@@ -206,13 +217,13 @@ export const PreviewPanel = ({
   );
 
   useEffect(() => {
-    if (!markdownToRender) return;
+    if (viewMode !== "preview" || !markdownToRender) return;
     const t0 = performance.now();
     const animId = requestAnimationFrame(() => {
       setPreviewRenderTimeMs(Math.max(1, Math.round(performance.now() - t0)));
     });
     return () => cancelAnimationFrame(animId);
-  }, [markdownToRender]);
+  }, [viewMode, markdownToRender]);
 
   return (
     <div className="p-5">
@@ -228,8 +239,8 @@ export const PreviewPanel = ({
         />
       </div>
 
-      {/* 2. Live Document Preview via @m2d/react-markdown */}
-      <div className={viewMode === "preview" ? "block" : "hidden"}>
+      {/* 2. Live Document Preview via @m2d/react-markdown (only active on preview tab) */}
+      {viewMode === "preview" && (
         <div className="w-full min-h-[260px] max-h-[500px] overflow-y-auto p-5 rounded-xl border border-border bg-background text-foreground prose prose-sm dark:prose-invert max-w-none leading-relaxed">
           {/* Showcase Banner: @m2d/react-markdown & Live Render Time */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border/60 text-xs not-prose">
@@ -366,7 +377,7 @@ export const PreviewPanel = ({
             {markdownToRender}
           </Md>
         </div>
-      </div>
+      )}
 
       {/* 2.5. Word (.docx) Live Paginated Canvas */}
       {viewMode === "docx" && (
@@ -376,17 +387,21 @@ export const PreviewPanel = ({
             loading={docxLoading}
             error={docxError}
             renderTimeMs={docxRenderTimeMs}
+            onGenerate={onGenerateDocx}
+            onRetry={onGenerateDocx}
           />
         </div>
       )}
 
-      {/* 3. WYSIWYG Rich Text Editor via Tiptap 3 */}
+      {/* 3. WYSIWYG Rich Text Editor via Tiptap 3 (lazy-mounted on first visit) */}
       <div className={viewMode === "tiptap" ? "block" : "hidden"}>
-        <TiptapRichEditor
-          value={markdown}
-          onChange={onChangeMarkdown}
-          isActive={viewMode === "tiptap"}
-        />
+        {hasVisitedTiptap && (
+          <TiptapRichEditor
+            value={markdown}
+            onChange={onChangeMarkdown}
+            isActive={viewMode === "tiptap"}
+          />
+        )}
       </div>
 
       {/* 4. Document Properties & Metadata Inspector */}

@@ -129,6 +129,7 @@ function openCacheDb(): Promise<IDBDatabase | null> {
       }
     };
     req.onerror = () => resolve(null);
+    req.onblocked = () => resolve(null);
     req.onsuccess = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(CACHE_STORE_NAME)) {
@@ -226,31 +227,36 @@ async function readCacheSnapshot(): Promise<{
   }
 }
 
-async function clearCacheStore(namespace?: string): Promise<void> {
+export async function clearCacheStore(namespace?: string): Promise<void> {
   clearInMemoryCache();
   const db = await openCacheDb();
   if (!db) return;
 
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(CACHE_STORE_NAME, "readwrite");
-      const store = tx.objectStore(CACHE_STORE_NAME);
-      if (!namespace) {
-        store.clear();
-      } else {
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const rows = (req.result as RawCacheRecord[]) ?? [];
-          for (const row of rows) {
-            if ((row.namespace || "default") === namespace) {
-              store.delete(row.id);
+    await Promise.race([
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(CACHE_STORE_NAME, "readwrite");
+        const store = tx.objectStore(CACHE_STORE_NAME);
+        if (!namespace) {
+          store.clear();
+        } else {
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = (req.result as RawCacheRecord[]) ?? [];
+            for (const row of rows) {
+              if ((row.namespace || "default") === namespace) {
+                store.delete(row.id);
+              }
             }
-          }
-        };
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+          };
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () =>
+          reject(tx.error ?? new Error("IndexedDB clear aborted"));
+      }),
+      new Promise<void>((resolve) => setTimeout(resolve, 2000)),
+    ]);
   } finally {
     db.close();
   }

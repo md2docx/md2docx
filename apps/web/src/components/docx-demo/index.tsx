@@ -66,6 +66,7 @@ export const DocxDemo = () => {
     liveBlobLoading,
     liveBlobError,
     liveBlobRenderTimeMs,
+    handleGenerateDocxPreview,
     authState,
     handleGitHubLogin,
     handleGitHubLogout,
@@ -160,6 +161,7 @@ export const DocxDemo = () => {
             docxLoading={liveBlobLoading}
             docxError={liveBlobError}
             docxRenderTimeMs={liveBlobRenderTimeMs}
+            onGenerateDocx={handleGenerateDocxPreview}
             onChangeMarkdown={setMarkdown}
             onToggleCoverPage={toggleCoverPage}
             onToggleInfoBox={toggleInfoBox}

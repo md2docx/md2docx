@@ -247,15 +247,16 @@ describe("remarkDocx compiler plugin", () => {
   });
 
   it("sets file.extname and routes warnings via file.message when VFile path is provided", async () => {
-    const injectUnknownNode = () => (tree: { children: unknown[] }) => {
-      tree.children.push({
-        type: "customUnsupportedNodeForVfileTest",
-        position: {
-          start: { line: 1, column: 1, offset: 0 },
-          end: { line: 1, column: 5, offset: 4 },
-        },
-      });
-    };
+    const injectUnknownNode =
+      () => (tree: { type: string; children?: unknown[] }) => {
+        tree.children?.push({
+          type: "customUnsupportedNodeForVfileTest",
+          position: {
+            start: { line: 1, column: 1, offset: 0 },
+            end: { line: 1, column: 5, offset: 4 },
+          },
+        });
+      };
 
     const processor = unified()
       .use(remarkParse)

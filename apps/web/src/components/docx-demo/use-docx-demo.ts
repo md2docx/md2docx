@@ -13,7 +13,6 @@ import {
   DEFAULT_DOCX_HEADER_AST_JSON,
   DEFAULT_DOCX_HEADER_MD,
 } from "./header-footer";
-import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-defaults";
 import type {
   CodeEngine,
   DemoPluginOptions,
@@ -47,22 +46,44 @@ const resolveDemoAutoLayout = (
   pluginOptions: DemoPluginOptions,
   selectedPreset: PresetId,
 ) => {
-  if (pluginOptions.autoLayout.preset === "off") return false as const;
-  if (pluginOptions.autoLayout.preset !== "auto") {
+  const {
+    preset = "auto",
+    keepWithPrevious,
+    mergeAdjacent,
+  } = pluginOptions.autoLayout ?? {};
+  const shared = {
+    ...(keepWithPrevious !== undefined ? { keepWithPrevious } : {}),
+    ...(mergeAdjacent !== undefined ? { mergeAdjacent } : {}),
+  };
+  if (preset === "off") return false as const;
+  if (preset === "scale") {
     return {
-      preset: pluginOptions.autoLayout.preset,
-      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+      enabled: true,
+      autoScaleFont: true,
+      autoRotate: false,
+      autoResize: false,
+      ...shared,
+    };
+  }
+  if (preset === "landscape") {
+    return {
+      preset: "rotate" as const,
+      ...shared,
+    };
+  }
+  if (preset === "fit") {
+    return {
+      preset: "fit" as const,
+      ...shared,
     };
   }
   if (selectedPreset === "auto-layout" || selectedPreset === "full") {
     return {
       preset: "fit" as const,
-      keepWithPrevious: pluginOptions.autoLayout.keepWithPrevious,
-      mergeAdjacent: pluginOptions.autoLayout.mergeAdjacent,
+      ...shared,
     };
   }
-  return undefined;
+  return Object.keys(shared).length > 0 ? shared : undefined;
 };
 
 export const useDocxDemo = () => {
@@ -89,11 +110,8 @@ export const useDocxDemo = () => {
     DEFAULT_DOCX_FOOTER_AST_JSON,
   );
   const [enableIdbCache, setEnableIdbCache] = useState(true);
-  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
-    DEFAULT_DEMO_PLUGIN_OPTIONS,
-  );
-  const resetPluginOptions = () =>
-    setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>({});
+  const resetPluginOptions = () => setPluginOptions({});
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({
     authenticated: false,

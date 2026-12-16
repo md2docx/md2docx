@@ -4,6 +4,7 @@ import { createCodeShikiPlugin } from "@m2d/code-shiki";
 import { frontmatterPlugin } from "@m2d/frontmatter";
 import { wasmImagePlugin } from "@m2d/image-wasm";
 import { md2docx } from "@m2d/md2docx";
+import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import { remarkDocx } from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
 import type { Root } from "mdast";
@@ -37,6 +38,7 @@ export interface BenchmarkCaseResult {
   longTaskCount?: number | null;
   outputSizeKb?: number;
   heapDeltaMb?: number | null;
+  blob?: Blob;
   note?: string;
   error?: string;
 }
@@ -49,6 +51,7 @@ export interface BenchmarkCaseDef {
   description: string;
   fidelityNote: string;
   docsUrl: string;
+  prepare?: () => Promise<void>;
   run: () => Promise<{ blob: Blob; note?: string }>;
 }
 
@@ -187,6 +190,109 @@ const buildGraphicsStressMd = (runNonce: number, diagramCount = 12): string => {
   return sections.join("\n\n");
 };
 
+const buildMermaidBenchMd = (
+  runNonce: number,
+): string => `# Mermaid Backend Benchmark (Run ${runNonce})
+
+\`\`\`mermaid
+flowchart TD
+  Start${runNonce}[Start ${runNonce}] --> Check{Valid?}
+  Check -->|Yes| Render[Render SVG]
+  Check -->|No| Heal[Auto-Heal]
+  Heal --> Render
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  Client->>Engine: Compile Run ${runNonce}
+  Engine-->>Client: DOCX Uint8Array
+\`\`\`
+
+\`\`\`mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Rendering
+  Rendering --> Done
+  Done --> [*]
+\`\`\`
+
+\`\`\`mermaid
+pie title Run ${runNonce} Breakdown
+  "Parse" : 25
+  "Render" : 50
+  "Pack" : 25
+\`\`\`
+`;
+
+let coreWarmedUp = false;
+let workerWarmedUp = false;
+
+/**
+ * Warms up core Unified + docx/JSZip JIT paths once per session so the first
+ * benchmark case in Suite 1 does not absorb a one-time cold-start penalty.
+ */
+const ensureCoreWarmup = async (): Promise<void> => {
+  if (coreWarmedUp) return;
+  coreWarmedUp = true;
+  await toDocx(parseAst("# Warmup\n\n- a\n\n`b`\n\n$x$"), {
+    plugins: [
+      frontmatterPlugin(),
+      codePlugin(),
+      tablePlugin(),
+      listPlugin(),
+      mathPlugin(),
+      htmlPlugin(),
+      emojiPlugin(),
+    ] as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
+    outputType: "blob",
+  });
+};
+
+/**
+ * Warms up the OffscreenCanvas Web Worker once per session so Mermaid engine
+ * comparisons do not include one-time Worker thread startup overhead.
+ */
+const ensureWorkerWarmup = async (): Promise<void> => {
+  if (workerWarmedUp) return;
+  workerWarmedUp = true;
+  await toDocx(parseAst(`![w](${buildSvgDataUri(1, 32, 32)})`), {
+    plugins: [
+      imagePlugin({
+        useWorker: true,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      }),
+    ],
+    outputType: "blob",
+  });
+};
+
+const runMermaidBench = async (backend: "mermaid" | "pele"): Promise<Blob> => {
+  const runNonce = Math.floor(Math.random() * 1e9);
+  const md = buildMermaidBenchMd(runNonce);
+  const mermaidBenchPlugin =
+    backend === "pele"
+      ? mermaidPelePlugin({
+          cache: {},
+          cacheConfig: { cacheMode: "memory" },
+        })
+      : mermaidPlugin({
+          cache: {},
+          cacheConfig: { cacheMode: "memory" },
+        });
+  return (await toDocx(parseAst(md), {
+    plugins: [
+      mermaidBenchPlugin,
+      imagePlugin({
+        useWorker: true,
+        cache: {},
+        cacheConfig: { cacheMode: "memory" },
+      }),
+    ],
+    outputType: "blob",
+  })) as Blob;
+};
+
 const runGraphicsStress = async (
   imageCount: number,
   plugins: unknown[],
@@ -278,18 +384,27 @@ export const getBenchmarkSuites = (
           name: "@m2d/md2docx (All-in-One)",
           pkg: "@m2d/md2docx",
           description:
-            "Single-call Markdown-to-DOCX pipeline with default plugin suite.",
+            "Single-call Markdown-to-DOCX pipeline with default plugin suite (warm JIT, unique nonce).",
           fidelityNote:
             "Full GFM, math, tables, lists, frontmatter & diagrams out of the box.",
           docsUrl: "/docs/md2docx/v0/overview",
-          run: async () => ({
-            blob: (await md2docx(
-              STANDARD_MIXED_MD,
-              { title: "Benchmark" },
-              undefined,
-              "blob",
-            )) as Blob,
-          }),
+          prepare: ensureCoreWarmup,
+          run: async () => {
+            const nonce = Math.floor(Math.random() * 1e9);
+            return {
+              blob: (await md2docx(
+                `${STANDARD_MIXED_MD}\n\nRun: ${nonce}`,
+                { title: "Benchmark" },
+                undefined,
+                "blob",
+                {
+                  mermaid: false,
+                  chartjs: false,
+                  image: false,
+                },
+              )) as Blob,
+            };
+          },
         },
         {
           id: "target-mdast2docx",
@@ -301,21 +416,28 @@ export const getBenchmarkSuites = (
           fidelityNote:
             "Identical OpenXML output; you control exact plugin order & tree-shaking.",
           docsUrl: "/docs/mdast2docx/v1/overview",
-          run: async () => ({
-            blob: (await toDocx(parseAst(STANDARD_MIXED_MD), {
-              docxProps: { title: "Benchmark" },
-              plugins: [
-                frontmatterPlugin(),
-                codePlugin(),
-                tablePlugin(),
-                listPlugin(),
-                mathPlugin(),
-                htmlPlugin(),
-                emojiPlugin(),
-              ] as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
-              outputType: "blob",
-            })) as Blob,
-          }),
+          prepare: ensureCoreWarmup,
+          run: async () => {
+            const nonce = Math.floor(Math.random() * 1e9);
+            return {
+              blob: (await toDocx(
+                parseAst(`${STANDARD_MIXED_MD}\n\nRun: ${nonce}`),
+                {
+                  docxProps: { title: "Benchmark" },
+                  plugins: [
+                    frontmatterPlugin(),
+                    codePlugin(),
+                    tablePlugin(),
+                    listPlugin(),
+                    mathPlugin(),
+                    htmlPlugin(),
+                    emojiPlugin(),
+                  ] as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
+                  outputType: "blob",
+                },
+              )) as Blob,
+            };
+          },
         },
         {
           id: "target-remark-docx",
@@ -327,15 +449,21 @@ export const getBenchmarkSuites = (
           fidelityNote:
             "Seamless Unified/Remark ecosystem compatibility with full AST fidelity.",
           docsUrl: "/docs/remark-docx/v1/overview",
+          prepare: ensureCoreWarmup,
           run: async () => {
+            const nonce = Math.floor(Math.random() * 1e9);
             const res = await unified()
               .use(remarkParse)
               .use(remarkGfm)
               .use(remarkMath)
               .use(remarkFrontmatter)
               .use(remarkSection)
-              .use(remarkDocx, "blob", { title: "Benchmark" })
-              .process(STANDARD_MIXED_MD);
+              .use(remarkDocx, "blob", { title: "Benchmark" }, undefined, {
+                mermaid: false,
+                chartjs: false,
+                image: false,
+              })
+              .process(`${STANDARD_MIXED_MD}\n\nRun: ${nonce}`);
             return { blob: (await res.result) as Blob };
           },
         },
@@ -510,6 +638,38 @@ export const getBenchmarkSuites = (
               wasmImagePlugin(),
             ]),
             note: "Reuses warm @resvg/resvg-wasm module (zero fetch/init overhead)",
+          }),
+        },
+        {
+          id: "gfx-mermaid-pele",
+          suiteId: "graphics",
+          name: "Client Mermaid (@m2d/mermaid): pele (Zero-DOM)",
+          pkg: "@m2d/mermaid",
+          description:
+            "Renders 4 uncached Mermaid diagrams in-browser (flowchart, sequence, state, pie) using pele.",
+          fidelityNote:
+            "Pure JS zero-DOM renderer (runs in browser, Workers & Node); uses fresh cache, unique nonce, and pre-warmed Worker.",
+          docsUrl: "/docs/mermaid/v1/overview",
+          prepare: ensureWorkerWarmup,
+          run: async () => ({
+            blob: await runMermaidBench("pele"),
+            note: "pele zero-DOM (client-side, cache-busted)",
+          }),
+        },
+        {
+          id: "gfx-mermaid-official",
+          suiteId: "graphics",
+          name: "Client Mermaid (@m2d/mermaid): Official",
+          pkg: "@m2d/mermaid",
+          description:
+            "Renders 4 uncached Mermaid diagrams in-browser (flowchart, sequence, state, pie) using official mermaid.",
+          fidelityNote:
+            "Full browser Mermaid CSS/HTML-label fidelity; uses fresh cache, unique nonce, and pre-warmed Worker.",
+          docsUrl: "/docs/mermaid/v1/overview",
+          prepare: ensureWorkerWarmup,
+          run: async () => ({
+            blob: await runMermaidBench("mermaid"),
+            note: "Official mermaid (client-side, cache-busted)",
           }),
         },
       ],
@@ -713,6 +873,10 @@ export async function executeBenchmarkCase(
     }
   }
 
+  if (benchCase.prepare) {
+    await benchCase.prepare();
+  }
+
   await nextFrame();
   const perfMem = (
     performance as unknown as { memory?: { usedJSHeapSize?: number } }
@@ -745,6 +909,7 @@ export async function executeBenchmarkCase(
       longTaskCount,
       outputSizeKb: Number((blob.size / 1024).toFixed(1)),
       heapDeltaMb,
+      blob,
       note,
     };
   } catch (err) {

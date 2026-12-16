@@ -163,12 +163,7 @@ const buildMermaidConfig = (
   imageEngine?: ImageEngine,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.mermaid
-    ? {
-        align: pluginOptions.mermaid.align,
-        transparent: pluginOptions.mermaid.transparent,
-      }
-    : {}),
+  ...pluginOptions?.mermaid,
   ...(imageEngine === "wasm"
     ? { mermaidConfig: { flowchart: { htmlLabels: false } } }
     : {}),
@@ -181,16 +176,8 @@ const buildChartJsConfig = (
   autoLayout?: DemoAutoLayoutOptions,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.chartjs
-    ? {
-        align: pluginOptions.chartjs.align,
-        dpi: pluginOptions.chartjs.dpi,
-        denseRotate: pluginOptions.chartjs.denseRotate,
-        denseResize: pluginOptions.chartjs.denseResize,
-        backgroundColor: pluginOptions.chartjs.backgroundColor,
-      }
-    : {}),
-  ...(autoLayout ? { autoLayout } : {}),
+  ...pluginOptions?.chartjs,
+  ...(autoLayout ? { layout: autoLayout } : {}),
   ...cacheModeOverride,
 });
 
@@ -199,15 +186,7 @@ const buildTableConfig = (
   pluginOptions?: DemoPluginOptions,
   autoLayout?: DemoAutoLayoutOptions,
 ) => ({
-  ...(pluginOptions?.table
-    ? {
-        headerFill: pluginOptions.table.headerFill,
-        striped: pluginOptions.table.striped,
-        ...(pluginOptions.table.striped
-          ? { stripeFill: pluginOptions.table.stripeFill }
-          : {}),
-      }
-    : {}),
+  ...pluginOptions?.table,
   ...(autoLayout ? { layout: autoLayout } : {}),
 });
 
@@ -217,15 +196,7 @@ const buildImageConfig = (
   autoLayout?: DemoAutoLayoutOptions,
   cacheModeOverride: Record<string, unknown> = {},
 ) => ({
-  ...(pluginOptions?.image
-    ? {
-        scale: pluginOptions.image.scale,
-        maxW: pluginOptions.image.maxW,
-        fallbackImageType: pluginOptions.image.fallbackImageType,
-        quality: pluginOptions.image.quality,
-        errorMode: pluginOptions.image.errorMode,
-      }
-    : {}),
+  ...pluginOptions?.image,
   ...(autoLayout ? { layout: autoLayout } : {}),
   ...cacheModeOverride,
 });
@@ -358,13 +329,11 @@ export const generateDocxBlob = async ({
   });
   const sectionProps = {
     ...baseSectionProps,
-    ...(pluginOptions
-      ? {
-          useTitle: pluginOptions.section.useTitle,
-          page: {
-            orientation: pluginOptions.section.orientation,
-          },
-        }
+    ...(pluginOptions?.section?.useTitle !== undefined
+      ? { useTitle: pluginOptions.section.useTitle }
+      : {}),
+    ...(pluginOptions?.section?.orientation !== undefined
+      ? { page: { orientation: pluginOptions.section.orientation } }
       : {}),
   };
   const hasCustomOpts = Boolean(
@@ -436,7 +405,7 @@ export const generateDocxBlob = async ({
         if (enabledPlugins?.chartjs !== false) {
           domPlugins.push(
             chartjsPlugin({
-              ...(autoLayout ? { autoLayout } : {}),
+              ...(autoLayout ? { layout: autoLayout } : {}),
               ...cacheModeOverride,
             }),
           );

@@ -135,14 +135,15 @@ export const PluginOptionsPanel = ({
             id="layout"
             title="Page & Auto-Layout"
             icon={LayoutTemplate}
-            badge={options.autoLayout.preset}
+            badge={options.autoLayout?.preset ?? "default"}
             isOpen={Boolean(openAccordions.layout)}
             onToggle={toggleAccordion}
           >
             <OptionSelect
               label="Auto-Layout Preset"
               hint="Controls adaptive landscape rotation & scaling for wide tables, code, and charts."
-              value={options.autoLayout.preset}
+              value={options.autoLayout?.preset}
+              defaultLabel="Default (Preset)"
               options={[
                 { value: "auto", label: "Auto (Preset Default)" },
                 { value: "off", label: "Off (Disabled)" },
@@ -161,7 +162,8 @@ export const PluginOptionsPanel = ({
             <OptionSelect
               label="Page Orientation"
               hint="Default orientation for the generated document sections."
-              value={options.section.orientation}
+              value={options.section?.orientation}
+              defaultLabel="Default (Portrait)"
               options={[
                 { value: "portrait", label: "Portrait" },
                 { value: "landscape", label: "Landscape" },
@@ -177,7 +179,7 @@ export const PluginOptionsPanel = ({
             <div className="flex flex-col justify-center gap-1.5">
               <OptionCheckbox
                 label="Use Title for H1"
-                checked={options.section.useTitle}
+                checked={options.section?.useTitle ?? true}
                 onChange={(useTitle) =>
                   onChange({
                     ...options,
@@ -187,7 +189,7 @@ export const PluginOptionsPanel = ({
               />
               <OptionCheckbox
                 label="Keep Preceding Heading"
-                checked={options.autoLayout.keepWithPrevious}
+                checked={options.autoLayout?.keepWithPrevious ?? true}
                 onChange={(keepWithPrevious) =>
                   onChange({
                     ...options,
@@ -197,7 +199,7 @@ export const PluginOptionsPanel = ({
               />
               <OptionCheckbox
                 label="Merge Adjacent & Captions"
-                checked={options.autoLayout.mergeAdjacent}
+                checked={options.autoLayout?.mergeAdjacent ?? true}
                 onChange={(mergeAdjacent) =>
                   onChange({
                     ...options,
@@ -212,14 +214,15 @@ export const PluginOptionsPanel = ({
             id="code"
             title="Code (@m2d/code)"
             icon={Code2}
-            badge={options.code.theme}
+            badge={options.code?.theme ?? "default"}
             isOpen={Boolean(openAccordions.code)}
             onToggle={toggleAccordion}
             disabled={!enabledPlugins.code}
           >
             <OptionSelect
               label="Theme"
-              value={options.code.theme}
+              value={options.code?.theme}
+              defaultLabel="Default"
               options={[
                 { value: "github-light", label: "GitHub Light" },
                 { value: "github-dark", label: "GitHub Dark" },
@@ -234,7 +237,8 @@ export const PluginOptionsPanel = ({
 
             <OptionSelect
               label="Block Type"
-              value={options.code.blockType}
+              value={options.code?.blockType}
+              defaultLabel="Default"
               options={[
                 { value: "table", label: "Table Container" },
                 { value: "paragraph", label: "Paragraph" },
@@ -249,8 +253,8 @@ export const PluginOptionsPanel = ({
                 label="Font (hp)"
                 min={12}
                 max={36}
-                fallback={19}
-                value={options.code.fontSize}
+                placeholder="19"
+                value={options.code?.fontSize}
                 onChange={(fontSize) =>
                   onChange({ ...options, code: { ...options.code, fontSize } })
                 }
@@ -258,8 +262,8 @@ export const PluginOptionsPanel = ({
               <OptionNumberInput
                 label="Start #"
                 min={1}
-                fallback={1}
-                value={options.code.gutterStart}
+                placeholder="1"
+                value={options.code?.gutterStart}
                 onChange={(gutterStart) =>
                   onChange({
                     ...options,
@@ -271,8 +275,8 @@ export const PluginOptionsPanel = ({
                 label="Tab Size"
                 min={1}
                 max={8}
-                fallback={2}
-                value={options.code.tabSize}
+                placeholder="2"
+                value={options.code?.tabSize}
                 onChange={(tabSize) =>
                   onChange({ ...options, code: { ...options.code, tabSize } })
                 }
@@ -282,16 +286,16 @@ export const PluginOptionsPanel = ({
             <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-4 pt-1">
               {(
                 [
-                  ["lineNumbers", "Line Numbers"],
-                  ["languageBadge", "Language Badge"],
-                  ["diffHighlight", "Diff Highlight"],
-                  ["highlightInline", "Inline Code Styling"],
+                  ["lineNumbers", "Line Numbers", false],
+                  ["languageBadge", "Language Badge", false],
+                  ["diffHighlight", "Diff Highlight", true],
+                  ["highlightInline", "Inline Code Styling", true],
                 ] as const
-              ).map(([key, label]) => (
+              ).map(([key, label, defaultChecked]) => (
                 <OptionCheckbox
                   key={key}
                   label={label}
-                  checked={options.code[key]}
+                  checked={options.code?.[key] ?? defaultChecked}
                   onChange={(checked) =>
                     onChange({
                       ...options,
@@ -313,7 +317,8 @@ export const PluginOptionsPanel = ({
           >
             <OptionTextInput
               label="Header Shading Hex"
-              value={options.table.headerFill}
+              placeholder="#F1F5F9"
+              value={options.table?.headerFill}
               onChange={(headerFill) =>
                 onChange({
                   ...options,
@@ -323,8 +328,9 @@ export const PluginOptionsPanel = ({
             />
             <OptionTextInput
               label="Zebra Stripe Hex"
-              value={options.table.stripeFill}
-              disabled={!options.table.striped}
+              placeholder="#F8FAFC"
+              value={options.table?.stripeFill}
+              disabled={!options.table?.striped}
               onChange={(stripeFill) =>
                 onChange({
                   ...options,
@@ -334,7 +340,7 @@ export const PluginOptionsPanel = ({
             />
             <OptionCheckbox
               label="Striped Alternate Rows"
-              checked={options.table.striped}
+              checked={options.table?.striped ?? false}
               onChange={(striped) =>
                 onChange({ ...options, table: { ...options.table, striped } })
               }
@@ -356,8 +362,8 @@ export const PluginOptionsPanel = ({
               min={1}
               max={6}
               step={0.5}
-              fallback={3}
-              value={options.image.scale}
+              placeholder="3"
+              value={options.image?.scale}
               onChange={(scale) =>
                 onChange({ ...options, image: { ...options.image, scale } })
               }
@@ -367,15 +373,16 @@ export const PluginOptionsPanel = ({
               min={1}
               max={12}
               step={0.5}
-              fallback={6.5}
-              value={options.image.maxW}
+              placeholder="6"
+              value={options.image?.maxW}
               onChange={(maxW) =>
                 onChange({ ...options, image: { ...options.image, maxW } })
               }
             />
             <OptionSelect
               label="Error Mode"
-              value={options.image.errorMode}
+              value={options.image?.errorMode}
+              defaultLabel="Default"
               options={[
                 { value: "warn", label: "Warn Badge" },
                 { value: "silent", label: "Silent (Drop)" },
@@ -398,7 +405,8 @@ export const PluginOptionsPanel = ({
           >
             <OptionSelect
               label="Alignment"
-              value={options.mermaid.align}
+              value={options.mermaid?.align}
+              defaultLabel="Default (Center)"
               options={ALIGN_OPTIONS}
               onChange={(align) =>
                 onChange({ ...options, mermaid: { ...options.mermaid, align } })
@@ -406,7 +414,7 @@ export const PluginOptionsPanel = ({
             />
             <OptionCheckbox
               label="Transparent Background"
-              checked={options.mermaid.transparent}
+              checked={options.mermaid?.transparent ?? true}
               onChange={(transparent) =>
                 onChange({
                   ...options,
@@ -427,7 +435,8 @@ export const PluginOptionsPanel = ({
           >
             <OptionSelect
               label="Alignment"
-              value={options.chartjs.align}
+              value={options.chartjs?.align}
+              defaultLabel="Default (Center)"
               options={ALIGN_OPTIONS}
               onChange={(align) =>
                 onChange({ ...options, chartjs: { ...options.chartjs, align } })
@@ -435,7 +444,12 @@ export const PluginOptionsPanel = ({
             />
             <OptionSelect
               label="DPI Scale"
-              value={String(options.chartjs.dpi)}
+              value={
+                options.chartjs?.dpi !== undefined
+                  ? String(options.chartjs.dpi)
+                  : undefined
+              }
+              defaultLabel="Default (2x)"
               options={[
                 { value: "1", label: "1x" },
                 { value: "2", label: "2x (Retina)" },
@@ -444,14 +458,17 @@ export const PluginOptionsPanel = ({
               onChange={(dpi) =>
                 onChange({
                   ...options,
-                  chartjs: { ...options.chartjs, dpi: Number(dpi) || 2 },
+                  chartjs: {
+                    ...options.chartjs,
+                    dpi: dpi ? Number(dpi) : undefined,
+                  },
                 })
               }
             />
             <div className="flex flex-col justify-center gap-1.5">
               <OptionCheckbox
                 label="Dense Chart Auto-Rotate"
-                checked={options.chartjs.denseRotate}
+                checked={options.chartjs?.denseRotate ?? true}
                 onChange={(denseRotate) =>
                   onChange({
                     ...options,
@@ -461,7 +478,7 @@ export const PluginOptionsPanel = ({
               />
               <OptionCheckbox
                 label="Dense Chart Auto-Resize"
-                checked={options.chartjs.denseResize}
+                checked={options.chartjs?.denseResize ?? true}
                 onChange={(denseResize) =>
                   onChange({
                     ...options,

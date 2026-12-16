@@ -47,7 +47,7 @@ describe("md2docx", () => {
 
   it("should accept plugin properties", async () => {
     const pluginProps = {
-      mermaid: { mermaidConfig: { theme: "dark" as const } },
+      mermaid: { align: "left" as const },
       list: { defaultBullets: true },
       table: {},
       emoji: { emojis: { smile: "😊" } },

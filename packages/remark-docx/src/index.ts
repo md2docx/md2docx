@@ -6,6 +6,7 @@ import {
   type IPlugin,
   type ISectionProps,
   type Optional,
+  type TocOptions,
   toDocx,
 } from "@m2d/core";
 import { DEFAULT_SECTION_PROPS, warnOnce } from "@m2d/core/utils";
@@ -15,7 +16,7 @@ import { htmlPlugin } from "@m2d/html";
 import { imagePlugin } from "@m2d/image";
 import { listPlugin } from "@m2d/list";
 import { mathPlugin } from "@m2d/math";
-import { mermaidPlugin } from "@m2d/mermaid";
+import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import { tablePlugin } from "@m2d/table";
 import type { OutputByType, OutputType } from "docx";
 import type { Root } from "mdast";
@@ -38,7 +39,7 @@ export interface RemarkSectionProps extends ISectionProps {
 export interface Mdast2DocxPluginProps {
   chartjs?: Parameters<typeof chartjsPlugin>[0] | false;
   code?: Parameters<typeof codePlugin>[0] | false;
-  mermaid?: Parameters<typeof mermaidPlugin>[0] | false;
+  mermaid?: Parameters<typeof mermaidPelePlugin>[0] | false;
   list?: Parameters<typeof listPlugin>[0] | false;
   table?: Parameters<typeof tablePlugin>[0] | false;
   emoji?: Parameters<typeof emojiPlugin>[0] | false;
@@ -50,6 +51,8 @@ export interface Mdast2DocxPluginProps {
   plugins?: Array<Optional<IPlugin>>;
   /** Adaptive layout / auto-scaling configuration shared across plugins. */
   autoLayout?: AutoLayoutConfig;
+  /** Insert a native Word Table of Contents at the beginning of the document. */
+  toc?: boolean | TocOptions;
 }
 
 /**
@@ -78,8 +81,8 @@ const parseMarkdownToAst = (
 /**
  * A unified compiler plugin to convert MDAST to DOCX output using `mdast2docx`.
  *
- * @param outputType - The output type for DOCX generation (e.g. "blob", "buffer", "base64").
- *                     Defaults to `"blob"`.
+ * @param outputType - The output type for DOCX generation (e.g. "uint8array", "blob", "buffer", "base64").
+ *                     Defaults to `"uint8array"`.
  * @param docxProps - Global DOCX document properties passed to `toDocx`. Optional.
  * @param sectionProps - Section-level props including plugin overrides. Optional.
  * @param pluginProps - Configurations for default plugins, or pass `false` to disable any default plugin.
@@ -94,13 +97,23 @@ export const remarkDocx: Plugin<
   ],
   Root
 > = function remarkDocxPlugin(
-  outputType = "blob",
+  outputType = "uint8array",
   docxProps = {},
   sectionProps = { ...DEFAULT_SECTION_PROPS },
   pluginProps = {},
 ) {
   // @ts-expect-error -- compiler type does not support Promise
-  this.compiler = (node: Root): Promise<OutputByType[OutputType]> => {
+  this.compiler = (
+    node: Root,
+    file?: {
+      path?: string;
+      extname?: string;
+      message?: (reason: string, options?: unknown) => void;
+    },
+  ): Promise<OutputByType[OutputType]> => {
+    if (file?.path) {
+      file.extname = ".docx";
+    }
     const userPlugins = (pluginProps?.plugins ?? []).filter((p): p is IPlugin =>
       Boolean(p),
     );
@@ -128,7 +141,7 @@ export const remarkDocx: Plugin<
       (
         [
           [pluginProps?.html, htmlPlugin],
-          [pluginProps?.mermaid, mermaidPlugin],
+          [pluginProps?.mermaid, mermaidPelePlugin],
           [pluginProps?.chartjs, chartjsPlugin],
           [pluginProps?.image, imagePlugin],
         ] as [unknown, (arg?: unknown) => IPlugin][]
@@ -188,6 +201,15 @@ export const remarkDocx: Plugin<
       docxProps,
       sectionProps: finalSectionProps,
       autoLayout: pluginProps?.autoLayout,
+      toc: pluginProps?.toc,
+      onWarn: file?.message
+        ? (reason, warnNode) => {
+            file.message?.(reason, {
+              place: warnNode?.position,
+              source: "md2docx",
+            });
+          }
+        : undefined,
       outputType,
     });
   };

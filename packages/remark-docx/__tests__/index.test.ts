@@ -15,11 +15,11 @@ const markdown = fs.existsSync(sampleMdPath)
   : "# Title\nParagraph with **bold** text.";
 
 describe("remarkDocx compiler plugin", () => {
-  it("compiles markdown to a DOCX Blob by default", async () => {
+  it("compiles markdown to a DOCX Uint8Array by default", async () => {
     const processor = unified().use(remarkParse).use(remarkGfm).use(remarkDocx);
     const result = await processor.process(markdown).then((res) => res.result);
 
-    expect(result).toBeInstanceOf(Blob);
+    expect(result).toBeInstanceOf(Uint8Array);
   }, 30000);
 
   it("compiles markdown to ArrayBuffer when outputType is 'buffer'", async () => {
@@ -151,7 +151,7 @@ describe("remarkDocx compiler plugin", () => {
     const processor = unified().use(remarkParse).use(remarkGfm).use(remarkDocx);
     const result = await processor.process(md).then((res) => res.result);
 
-    expect(result).toBeInstanceOf(Blob);
+    expect(result).toBeInstanceOf(Uint8Array);
   });
 
   it("disables default codePlugin when pluginProps.code is false", async () => {

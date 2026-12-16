@@ -31,8 +31,9 @@ export type { MarkdownPatchEntry };
 /**
  * Options for `@m2d/md2docx`'s Markdown-aware {@link patchDocx}.
  */
-export interface Md2DocxPatchOptions<T extends PatchDocumentOutputType = "blob">
-  extends Omit<PatchDocxOptions<T>, "patches"> {
+export interface Md2DocxPatchOptions<
+  T extends PatchDocumentOutputType = "uint8array",
+> extends Omit<PatchDocxOptions<T>, "patches"> {
   /** Map of placeholder keys to Markdown strings, MDAST trees, or native `docx` patches. */
   readonly patches: Readonly<Record<string, MarkdownPatchEntry>>;
   /** Configurations for default browser plugins, or `false` to disable a plugin. */
@@ -76,8 +77,10 @@ const buildDefaultBrowserPlugins = (
  * Patches an existing `.docx` template using Markdown strings, MDAST trees, or native `docx` patches.
  * Automatically wires default `@m2d/*` browser plugins and optional frontmatter placeholder mapping.
  */
-export const patchDocx = async <T extends PatchDocumentOutputType = "blob">({
-  outputType = "blob" as T,
+export const patchDocx = async <
+  T extends PatchDocumentOutputType = "uint8array",
+>({
+  outputType = "uint8array" as T,
   pluginProps,
   ...rest
 }: Md2DocxPatchOptions<T>): Promise<OutputByType[T]> =>

@@ -21,7 +21,7 @@ import { unified } from "unified";
  * @param md - The Markdown string to convert.
  * @param docxProps - Document properties passed to `@m2d/core`.
  * @param sectionProps - Default section properties (page size, margins, plugins).
- * @param outputType - Desired DOCX output format (`"blob"`, `"buffer"`, `"base64"`, etc.). Default: `"blob"`.
+ * @param outputType - Desired DOCX output format (`"uint8array"`, `"blob"`, `"buffer"`, `"base64"`, etc.). Default: `"uint8array"`.
  * @param pluginProps - Configurations for default plugins (code, mermaid, chartjs, list, table, emoji, image, html, math, frontmatter), or pass `false` to disable any default plugin.
  * @returns The generated DOCX output in the requested format.
  */
@@ -29,7 +29,7 @@ export const md2docx = async (
   md: string,
   docxProps: IDocxProps = {},
   sectionProps?: RemarkSectionProps,
-  outputType: OutputType = "blob",
+  outputType: OutputType = "uint8array",
   pluginProps?: Mdast2DocxPluginProps,
 ) => {
   if (typeof window === "undefined") {

@@ -41,6 +41,7 @@ import {
   type ImageErrorMode,
   isFetchableUrl,
   type MermaidFallbackMode,
+  parseImageSizeHints,
   type SvgFallbackMode,
 } from "./utils";
 

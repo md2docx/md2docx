@@ -396,7 +396,7 @@ const parseDimToken = (raw: string): number | undefined => {
  * Extracts optional width/height hints from Markdown image `alt` (`![alt|500]`, `![alt|500x300]`)
  * or `title` (`![alt](url "width=500 height=300")`).
  */
-const parseImageSizeHints = (node?: {
+export const parseImageSizeHints = (node?: {
   type?: string;
   alt?: string | null;
   title?: string | null;

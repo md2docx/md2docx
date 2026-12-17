@@ -4,7 +4,6 @@ import {
   type AutoLayoutConfig,
   type IDocxProps,
   type IPlugin,
-  type ISectionProps,
   type Optional,
   type TocOptions,
   toDocx,

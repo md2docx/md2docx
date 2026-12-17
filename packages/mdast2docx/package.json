@@ -196,7 +196,7 @@
     "@m2d/mermaid-pele": "workspace:*",
     "@m2d/patch": "workspace:*",
     "@m2d/table": "workspace:*",
-    "docx": "^9.16.2"
+    "docx": "^9.17.0"
   },
   "peerDependencies": {
     "@m2d/chartjs-node": "workspace:*",

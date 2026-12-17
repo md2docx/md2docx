@@ -61,9 +61,13 @@ export interface SVGData extends MdastData {
   layout?: unknown;
 }
 
+/** Minimal SVG render result compatible with `mermaid`, `mermaid-node`, and `mermaid-pele`. */
+export type SvgRenderResult = Pick<RenderResult, "svg" | "diagramType"> &
+  Partial<RenderResult>;
+
 export interface SVG extends Node {
   type: "svg";
-  value: string | Promise<RenderResult | undefined>;
+  value: string | Promise<SvgRenderResult | undefined>;
   data?: SVGData;
 }
 

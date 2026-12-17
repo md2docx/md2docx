@@ -54,7 +54,7 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
-    "docx": "^9.16.2",
+    "docx": "^9.17.0",
     "remark-parse": "^11.0.0",
     "tsup": "latest",
     "typescript": "latest",

@@ -107,6 +107,7 @@ const NAMESPACE = "mmd";
 const defaultMermaidConfig: MermaidConfig = {
   fontFamily: "sans-serif",
   suppressErrorRendering: true,
+  // Backward compatibility for Mermaid v10-v12 peerDependencies (removed in v13, which draws SVG text natively)
   htmlLabels: false,
   flowchart: { htmlLabels: false },
   gantt: {
@@ -118,7 +119,7 @@ const defaultMermaidConfig: MermaidConfig = {
     topPadding: 52,
     leftPadding: 110,
   },
-};
+} as MermaidConfig;
 
 const defaultCacheConfig = {
   cacheMode: "both",

@@ -53,8 +53,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "docx": "^9.16.2",
-    "mermaid": "^12.4.1",
+    "docx": "^9.17.0",
+    "mermaid": "^13.0.0-beta.6",
     "remark-parse": "^11.0.0",
     "tsup": "latest",
     "typescript": "latest",

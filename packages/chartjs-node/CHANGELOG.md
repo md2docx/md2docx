@@ -1,5 +1,13 @@
 # @m2d/chartjs-node
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/chartjs@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

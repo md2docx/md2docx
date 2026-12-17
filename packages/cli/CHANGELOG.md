@@ -1,5 +1,22 @@
 # @m2d/cli
 
+## 2.0.7
+
+### Patch Changes
+
+- [`ae3edc2`](https://github.com/md2docx/md2docx/commit/ae3edc29af2e3c9de70304c00f7bb90dbe86d7db) Thanks [@mayank1513](https://github.com/mayank1513)! - - Import `@m2d/chartjs-node`, `@m2d/html-node`, and `@m2d/image-node` directly in `@m2d/cli` and declare them in `dependencies` instead of importing `mdast2docx/plugins/node`, fixing `ERR_MODULE_NOT_FOUND` for optional `@m2d/mermaid-node` when running `npx @md2docx/cli`.
+- Updated dependencies [[`ab29027`](https://github.com/md2docx/md2docx/commit/ab29027632ef52a49fa9674f78775eacf4aeca6a)]:
+  - @m2d/patch@2.1.1
+  - @m2d/core@2.4.1
+  - @m2d/mermaid-pele@0.1.1
+  - mdast2docx@2.1.1
+  - @m2d/chartjs-node@0.1.1
+  - @m2d/frontmatter@2.0.6
+  - @m2d/html-node@2.0.6
+  - @m2d/image-node@2.1.5
+  - @m2d/remark-docx-node@2.1.1
+  - @m2d/remark-section@2.2.1
+
 ## 2.0.6
 
 ### Patch Changes

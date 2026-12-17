@@ -1,5 +1,17 @@
 # @m2d/md2docx
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`ab29027`](https://github.com/md2docx/md2docx/commit/ab29027632ef52a49fa9674f78775eacf4aeca6a)]:
+  - @m2d/patch@2.1.1
+  - @m2d/core@2.4.1
+  - mdast2docx@2.1.1
+  - @m2d/frontmatter@2.0.6
+  - @m2d/remark-docx@2.1.1
+  - @m2d/remark-section@2.2.1
+
 ## 2.2.0
 
 ### Minor Changes

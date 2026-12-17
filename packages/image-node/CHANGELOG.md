@@ -1,5 +1,13 @@
 # @m2d/image-node
 
+## 2.1.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/image@2.1.5
+
 ## 2.1.4
 
 ### Patch Changes

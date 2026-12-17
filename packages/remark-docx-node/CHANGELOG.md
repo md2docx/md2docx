@@ -1,5 +1,22 @@
 # @m2d/remark-docx-node
 
+## 2.1.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/mermaid-pele@0.1.1
+  - @m2d/chartjs-node@0.1.1
+  - @m2d/code@2.1.5
+  - @m2d/emoji@2.0.6
+  - @m2d/frontmatter@2.0.6
+  - @m2d/html-node@2.0.6
+  - @m2d/image-node@2.1.5
+  - @m2d/list@2.0.6
+  - @m2d/math@2.0.6
+  - @m2d/table@2.0.6
+
 ## 2.1.0
 
 ### Minor Changes

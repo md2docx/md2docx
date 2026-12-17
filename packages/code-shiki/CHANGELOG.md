@@ -1,5 +1,13 @@
 # @m2d/code-shiki
 
+## 2.0.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/code@2.1.5
+
 ## 2.0.5
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @m2d/image-wasm
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/image@2.1.5
+
 ## 0.1.6
 
 ### Patch Changes

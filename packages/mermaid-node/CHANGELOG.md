@@ -1,5 +1,13 @@
 # @m2d/mermaid-node
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`ab29027`](https://github.com/md2docx/md2docx/commit/ab29027632ef52a49fa9674f78775eacf4aeca6a)]:
+  - @m2d/mdast@2.2.1
+  - @m2d/core@2.4.1
+
 ## 2.2.0
 
 ### Minor Changes

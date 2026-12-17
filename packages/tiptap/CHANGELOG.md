@@ -1,5 +1,13 @@
 # @m2d/tiptap
 
+## 2.0.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/md2docx@2.2.1
+
 ## 2.0.6
 
 ### Patch Changes

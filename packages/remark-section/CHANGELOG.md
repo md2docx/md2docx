@@ -1,5 +1,13 @@
 # @m2d/remark-section
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2d/core@2.4.1
+  - @m2d/frontmatter@2.0.6
+
 ## 2.2.0
 
 ### Minor Changes

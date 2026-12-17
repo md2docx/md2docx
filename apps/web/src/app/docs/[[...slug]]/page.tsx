@@ -28,6 +28,70 @@ const GIT_CONFIG = {
   branch: "main",
 };
 
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://md2docx.js.org";
+
+/**
+ * Builds BreadcrumbList and TechArticle JSON-LD structured data for a documentation page.
+ */
+const buildDocsJsonLd = (
+  slugSegments: string[] | undefined,
+  pageUrl: string,
+  title: string,
+  description: string | undefined,
+  lastModified: Date | string | undefined,
+) => {
+  const segments = slugSegments ?? [];
+  const breadcrumbItems = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: BASE_URL,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Docs",
+      item: `${BASE_URL}/docs`,
+    },
+    ...segments.map((segment, index) => ({
+      "@type": "ListItem",
+      position: index + 3,
+      name: segment,
+      item: `${BASE_URL}/docs/${segments.slice(0, index + 1).join("/")}`,
+    })),
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbItems,
+      },
+      {
+        "@type": "TechArticle",
+        headline: title,
+        description: description ?? title,
+        url: `${BASE_URL}${pageUrl}`,
+        ...(lastModified
+          ? { dateModified: new Date(lastModified).toISOString() }
+          : {}),
+        author: {
+          "@type": "Person",
+          name: "Mayank Kumar Chaudhari",
+          url: "https://github.com/mayank1513",
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "Md2Docx",
+          url: BASE_URL,
+        },
+      },
+    ],
+  };
+};
+
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
   const page = source.getPage(params.slug);
@@ -49,6 +113,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const MDX = page.data.body;
 
   const markdownUrl = `/llms.mdx${page.url}.mdx`;
+  const docsJsonLd = buildDocsJsonLd(
+    params.slug,
+    page.url,
+    page.data.title,
+    page.data.description,
+    page.data.lastModified,
+  );
   return (
     <DocsLayout
       tree={scopedTree}
@@ -56,6 +127,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       links={[]}
       tabs={toggleOptions}
     >
+      <script type="application/ld+json">{JSON.stringify(docsJsonLd)}</script>
       <DocsPage toc={page.data.toc} full={page.data.full}>
         <DocsTitle>{page.data.title}</DocsTitle>
         {page.data.lastModified && (

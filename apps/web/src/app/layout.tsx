@@ -1,5 +1,6 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./global.css";
 import { Inter } from "next/font/google";
 import { name } from "@/meta.json";
@@ -85,12 +86,12 @@ export const metadata: Metadata = {
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.className} suppressHydrationWarning>
-      <script
-        type="module"
-        src="https://static.cloudflareinsights.com/beacon.min.js"
-        data-cf-beacon='{"token": "b4d82b44a09b4f30b2291d2896ebd6a0"}'
-      ></script>
       <body className="flex flex-col min-h-screen">
+        <Script
+          strategy="afterInteractive"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "b4d82b44a09b4f30b2291d2896ebd6a0"}'
+        />
         <RootProvider search={{ options: { type: "static" } }}>
           {children}
         </RootProvider>

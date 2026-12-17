@@ -460,4 +460,52 @@ describe("@m2d/remark-section", () => {
     );
     expect(errors.some((e) => e.includes("Invalid margin config"))).toBe(true);
   });
+
+  it("supports `~~~section default` and `<!-- section default: ... -->` without creating an empty leading section", async () => {
+    const md = [
+      "~~~section default",
+      "header: Default Header",
+      "~~~",
+      "",
+      "Intro paragraph",
+      "",
+      "<!-- section: landscape -->",
+      "",
+      "Landscape content",
+      "",
+      "~~~section end",
+      "~~~",
+      "",
+      "Back to default",
+    ].join("\n");
+
+    const tree = (await transformMd(md)) as {
+      data?: { defaultSectionProps?: ISectionProps };
+      children: Array<{ data?: ISectionProps }>;
+    };
+
+    expect(tree.data?.defaultSectionProps?.headerAst).toBeDefined();
+    expect(tree.children).toHaveLength(3);
+    expect(tree.children[0].data?.headerAst).toBeDefined();
+    expect(tree.children[1].data?.properties?.page?.size?.orientation).toBe(
+      PageOrientation.LANDSCAPE,
+    );
+    expect(tree.children[2].data?.headerAst).toBeDefined();
+    expect(
+      tree.children[2].data?.properties?.page?.size?.orientation,
+    ).toBeUndefined();
+
+    const commentMd = [
+      "<!-- section default: footer: Default Footer -->",
+      "",
+      "Body text",
+    ].join("\n");
+    const commentTree = (await transformMd(commentMd)) as {
+      data?: { defaultSectionProps?: ISectionProps };
+      children: Array<{ data?: ISectionProps }>;
+    };
+    expect(commentTree.data?.defaultSectionProps?.footerAst).toBeDefined();
+    expect(commentTree.children).toHaveLength(1);
+    expect(commentTree.children[0].data?.footerAst).toBeDefined();
+  });
 });

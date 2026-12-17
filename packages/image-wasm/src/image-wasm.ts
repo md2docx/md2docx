@@ -215,18 +215,22 @@ export const wasmImagePlugin: (options?: IImageWasmPluginOptions) => IPlugin = (
           } else {
             const decoded = decodeBase64DataUrl(src);
             if (!decoded) throw new Error("Unsupported data URL format");
-            if (decoded.mimeType === "svg") {
-              const svgText = new TextDecoder().decode(decoded.bytes);
+            const rasterizeSvgText = async (svgText: string) => {
               const { data, width, height } = await svgRasterizer(svgText, {
                 format: "png",
                 scale: resolvedOpts.scale,
                 quality: resolvedOpts.quality,
               });
-              imgOptions = {
-                type: "png",
+              return {
+                type: "png" as const,
                 data,
                 transformation: { width, height },
               };
+            };
+            if (decoded.mimeType === "svg") {
+              imgOptions = await rasterizeSvgText(
+                new TextDecoder().decode(decoded.bytes),
+              );
             } else {
               const docxType = toDocxType(decoded.mimeType);
               if (!docxType) {
@@ -261,12 +265,14 @@ export const wasmImagePlugin: (options?: IImageWasmPluginOptions) => IPlugin = (
             /(svg|xml)/.test(response.headers.get("content-type") ?? "") ||
             src.endsWith(".svg")
           ) {
-            const svgText = await response.text();
-            const { data, width, height } = await svgRasterizer(svgText, {
-              format: "png",
-              scale: resolvedOpts.scale,
-              quality: resolvedOpts.quality,
-            });
+            const { data, width, height } = await svgRasterizer(
+              await response.text(),
+              {
+                format: "png",
+                scale: resolvedOpts.scale,
+                quality: resolvedOpts.quality,
+              },
+            );
             imgOptions = {
               type: "png",
               data,

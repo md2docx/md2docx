@@ -149,6 +149,7 @@ export interface ToDocxFileOptions {
   docxProps?: IDocxProps;
   sectionProps?: ISectionProps;
   pluginProps?: Mdast2DocxNodePluginProps;
+  preferFrontmatter?: boolean;
   logLevel?: LogLevel;
   debug?: boolean;
 }
@@ -165,6 +166,7 @@ export const DEFAULT_CONFIG: Required<ToDocxFileOptions> = {
   docxProps: {},
   sectionProps: {},
   pluginProps: {},
+  preferFrontmatter: false,
   logLevel: "info",
   debug: false,
 };
@@ -238,10 +240,13 @@ export const toDocxFile = async (options: ToDocxFileOptions): Promise<void> => {
     ...config.sectionProps,
   };
 
-  const pluginProps =
+  const basePluginProps =
     config.plugins?.length > 0
       ? { ...config.pluginProps, plugins: config.plugins }
       : config.pluginProps;
+  const pluginProps = config.preferFrontmatter
+    ? { ...basePluginProps, preferFrontmatter: true }
+    : basePluginProps;
 
   if (effectiveLogLevel === "debug") {
     if (config.plugins?.length > 0) {

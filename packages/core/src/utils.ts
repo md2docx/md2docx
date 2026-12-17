@@ -274,6 +274,8 @@ export interface ToDocxOptions {
   outputType?: DOCX.OutputType;
   /** Insert a native Word Table of Contents at the beginning of the document. */
   toc?: boolean | TocOptions;
+  /** When `true`, YAML/TOML frontmatter metadata and section settings override caller-provided `docxProps` / `sectionProps`. @default false */
+  preferFrontmatter?: boolean;
   /** Optional non-fatal warning callback (used by VFile integrations). */
   onWarn?: WarnHandler;
 }
@@ -998,4 +1000,117 @@ export const createConcurrencyLimiter = (concurrency: number) => {
         queue.push(execute);
       }
     });
+};
+
+export interface HeaderFooterMarkdownOptions {
+  readonly default?: string;
+  readonly first?: string;
+  readonly even?: string;
+}
+
+export type HeaderMarkdown = string | HeaderFooterMarkdownOptions;
+export type FooterMarkdown = string | HeaderFooterMarkdownOptions;
+
+export interface RemarkSectionProps extends ISectionProps {
+  headerMarkdown?: HeaderMarkdown;
+  footerMarkdown?: FooterMarkdown;
+}
+
+/**
+ * Parses markdown header or footer options into MDAST `Root` structures.
+ */
+const parseMarkdownToHeaderFooterAst = (
+  parser: (md: string) => Root,
+  input: unknown,
+): ISectionProps["headerAst"] => {
+  if (!input) return undefined;
+  if (typeof input === "string") {
+    return parser(input);
+  }
+  if (typeof input === "object" && input !== null) {
+    const obj = input as Record<string, unknown>;
+    return {
+      default:
+        typeof obj.default === "string" ? parser(obj.default) : undefined,
+      first: typeof obj.first === "string" ? parser(obj.first) : undefined,
+      even: typeof obj.even === "string" ? parser(obj.even) : undefined,
+    };
+  }
+  return undefined;
+};
+
+/**
+ * Resolves final `ISectionProps` for unified/remark DOCX compilers, merging caller
+ * `headerMarkdown`/`footerMarkdown` and YAML/TOML frontmatter `header`/`footer` fields
+ * according to `preferFrontmatter`.
+ */
+export const resolveRemarkSectionProps = (
+  node: Root,
+  sectionProps: RemarkSectionProps,
+  parseFn: (md: string) => Root,
+  parseFrontmatterFn: (
+    value: string,
+    format: "yaml" | "toml",
+  ) => Record<string, unknown>,
+  preferFrontmatter = false,
+): ISectionProps => {
+  let frontmatterHeader: unknown;
+  let frontmatterFooter: unknown;
+  const needsHeader =
+    preferFrontmatter ||
+    (!sectionProps.headerAst && !sectionProps.headerMarkdown);
+  const needsFooter =
+    preferFrontmatter ||
+    (!sectionProps.footerAst && !sectionProps.footerMarkdown);
+
+  if (needsHeader || needsFooter) {
+    const rawFirst = node.children?.[0];
+    const firstNode =
+      (rawFirst as { type?: string })?.type === "section"
+        ? (rawFirst as { children?: Root["children"] })?.children?.[0]
+        : rawFirst;
+    if (
+      firstNode &&
+      (firstNode.type === "yaml" || (firstNode.type as string) === "toml") &&
+      typeof (firstNode as { value?: unknown }).value === "string"
+    ) {
+      const parsed = parseFrontmatterFn(
+        (firstNode as { value: string }).value,
+        firstNode.type as "yaml" | "toml",
+      );
+      frontmatterHeader = parsed.header;
+      frontmatterFooter = parsed.footer;
+    }
+  }
+
+  const parsedFrontmatterHeader =
+    frontmatterHeader !== undefined
+      ? parseMarkdownToHeaderFooterAst(parseFn, frontmatterHeader)
+      : undefined;
+  const parsedFrontmatterFooter =
+    frontmatterFooter !== undefined
+      ? parseMarkdownToHeaderFooterAst(parseFn, frontmatterFooter)
+      : undefined;
+  const callerHeaderAst =
+    sectionProps.headerAst ??
+    parseMarkdownToHeaderFooterAst(parseFn, sectionProps.headerMarkdown);
+  const callerFooterAst =
+    sectionProps.footerAst ??
+    parseMarkdownToHeaderFooterAst(parseFn, sectionProps.footerMarkdown);
+
+  const {
+    headerMarkdown: _,
+    footerMarkdown: __,
+    ...restSectionProps
+  } = sectionProps;
+
+  return {
+    ...restSectionProps,
+    headerAst: preferFrontmatter
+      ? (parsedFrontmatterHeader ?? callerHeaderAst)
+      : (callerHeaderAst ?? parsedFrontmatterHeader),
+    footerAst: preferFrontmatter
+      ? (parsedFrontmatterFooter ?? callerFooterAst)
+      : (callerFooterAst ?? parsedFrontmatterFooter),
+  };
 };

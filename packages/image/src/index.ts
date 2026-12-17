@@ -35,6 +35,7 @@ import {
   createImageInlineHook,
   DEFAULT_IMAGE_DIMENSIONS,
   expandInLandscape,
+  fitImageDimensions,
   getImageMimeType,
   handleImageErrorFallback,
   type ImageErrorMode,
@@ -49,6 +50,7 @@ export type {
   SvgFallbackMode,
   SvgRasterizer,
 };
+export { fitImageDimensions };
 
 /**
  * List of supported image MIME types that can be embedded directly in DOCX.
@@ -422,102 +424,6 @@ const handleNonDataUrls = async (
       height,
     },
   };
-};
-
-/**
- * Parses a dimension token (`500`, `500px`, `2in`) into pixels at 96 DPI.
- */
-const parseDimToken = (raw: string): number | undefined => {
-  const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
-  if (!m) return undefined;
-  const num = Number.parseFloat(m[1]);
-  return m[2]?.toLowerCase() === "in" ? Math.round(num * 96) : Math.round(num);
-};
-
-/**
- * Extracts optional width/height hints from Markdown image `alt` (`![alt|500]`, `![alt|500x300]`)
- * or `title` (`![alt](url "width=500 height=300")`).
- */
-const parseImageSizeHints = (
-  node?: Image | SVG,
-): { width?: number; height?: number } => {
-  if (node?.type !== "image") return {};
-  const hints: { width?: number; height?: number } = {};
-
-  if (node.alt) {
-    const pipeMatch =
-      /\|(\d+(?:\.\d+)?(?:px|in)?)(?:x(\d+(?:\.\d+)?(?:px|in)?))?\s*$/i.exec(
-        node.alt,
-      );
-    if (pipeMatch) {
-      hints.width = parseDimToken(pipeMatch[1]);
-      if (pipeMatch[2]) hints.height = parseDimToken(pipeMatch[2]);
-    }
-  }
-
-  if (node.title) {
-    const wMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(node.title);
-    const hMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(node.title);
-    if (wMatch) hints.width = parseDimToken(wMatch[1]) ?? hints.width;
-    if (hMatch) hints.height = parseDimToken(hMatch[1]) ?? hints.height;
-  }
-
-  return hints;
-};
-
-/**
- * Applies Markdown/node size hints, preserves aspect ratio, enforces `maxW`/`maxH`,
- * and records `naturalTransformation` for adaptive auto-layout.
- */
-export const fitImageDimensions = (
-  imgOptions: IImageOptions,
-  options: Pick<IDefaultImagePluginOptions, "maxW" | "maxH" | "dpi">,
-  node?: Image | SVG,
-): IImageOptions => {
-  const { width: origW, height: origH } =
-    (
-      imgOptions as IImageOptions & {
-        naturalTransformation?: { width: number; height: number };
-      }
-    ).naturalTransformation ?? imgOptions.transformation;
-  const nodeData = (node as Image)?.data ?? {};
-  const sizeHints = parseImageSizeHints(node);
-  let width = nodeData.width ?? sizeHints.width;
-  let height = nodeData.height ?? sizeHints.height;
-
-  /* v8 ignore start */
-  if (width && !height) {
-    height = (origH * width) / origW;
-  } else if (!width && height) {
-    width = (origW * height) / origH;
-  } else if (!width && !height) {
-    width = origW;
-    height = origH;
-  }
-  /* v8 ignore end */
-
-  const scale = Math.min(
-    // skipcq: JS-0339
-    (options.maxW * options.dpi) / width!,
-    // skipcq: JS-0339
-    (options.maxH * options.dpi) / height!,
-    1,
-  );
-
-  // @ts-expect-error -- mutating transformation
-  imgOptions.transformation = {
-    width: width! * scale,
-    height: height! * scale,
-  };
-  (
-    imgOptions as IImageOptions & {
-      naturalTransformation?: { width: number; height: number };
-    }
-  ).naturalTransformation = {
-    width: width!,
-    height: height!,
-  };
-  return imgOptions;
 };
 
 /**

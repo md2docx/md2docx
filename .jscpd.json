@@ -4,6 +4,8 @@
     "**/*.md",
     "**/*.json",
     "**/*.hbs",
+    "**/*.yaml",
+    "**/*.yml",
     "pnpm-lock.yaml",
     "**/__tests__/**",
     "**/*.test.*",

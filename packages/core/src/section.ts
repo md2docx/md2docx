@@ -249,7 +249,11 @@ export const createInlineProcessor = (
  * Parses flat `key: value` metadata from a YAML frontmatter block into `docxProps`
  * when the target property is not already set.
  */
-const applyYamlMetadata = (value: string, docxProps?: IDocxProps): void => {
+const applyYamlMetadata = (
+  value: string,
+  docxProps?: IDocxProps,
+  preferFrontmatter = false,
+): void => {
   if (!docxProps) return;
   for (const line of value.split(/\r?\n/)) {
     const colonIdx = line.indexOf(":");
@@ -263,7 +267,7 @@ const applyYamlMetadata = (value: string, docxProps?: IDocxProps): void => {
 
     if (!key || !rawValue) continue;
     const prop = DOCX_METADATA_MAP[key];
-    if (prop && docxProps[prop] === undefined) {
+    if (prop && (preferFrontmatter || docxProps[prop] === undefined)) {
       docxProps[prop] = rawValue;
     }
   }
@@ -501,6 +505,7 @@ const createBlockProcessor = (
   headingSlugs = new Set<string>(),
   headerFooterKind: "header" | "footer" | false = false,
   sectionProps?: ISectionProps,
+  preferFrontmatter = false,
 ): BlockNodeChildrenProcessor => {
   const inheritStyles = Boolean(sectionProps?.inheritStyles);
   const styleMap = sectionProps?.styleMap;
@@ -903,7 +908,11 @@ const createBlockProcessor = (
           return docxNodes;
         case "yaml":
           if (typeof (node as { value?: unknown }).value === "string") {
-            applyYamlMetadata((node as { value: string }).value, docxProps);
+            applyYamlMetadata(
+              (node as { value: string }).value,
+              docxProps,
+              preferFrontmatter,
+            );
           }
           return docxNodes;
         default:
@@ -992,6 +1001,7 @@ interface CompileSectionContentOptions {
   slugger?: GithubSlugger;
   headingSlugs?: Set<string>;
   headerFooterKind?: "header" | "footer" | false;
+  preferFrontmatter?: boolean;
 }
 
 /**
@@ -1032,6 +1042,7 @@ const compileSectionContent = async (
     slugger,
     headingSlugs,
     headerFooterKind = false,
+    preferFrontmatter = false,
   }: CompileSectionContentOptions,
 ): Promise<DocxSection> => {
   const {
@@ -1061,6 +1072,7 @@ const compileSectionContent = async (
     headingSlugs,
     headerFooterKind,
     rawSectionProps,
+    preferFrontmatter,
   );
 
   const commonHeaderFooterOptions = {
@@ -1143,8 +1155,15 @@ export const toSections = async (
     sectionProps = DEFAULT_SECTION_PROPS,
     autoLayout,
     toc,
+    preferFrontmatter = false,
     onWarn,
   } = options;
+  const docDefaultSectionProps = (
+    root.data as { defaultSectionProps?: ISectionProps } | undefined
+  )?.defaultSectionProps;
+  const effectiveSectionProps: ISectionProps = preferFrontmatter
+    ? { ...sectionProps, ...docDefaultSectionProps }
+    : { ...docDefaultSectionProps, ...sectionProps };
   const activePlugins = plugins.filter((p): p is IPlugin => Boolean(p));
   const finalDocxProps: IDocxProps = {
     ...DEFAULT_DOCX_PROPS,
@@ -1171,7 +1190,8 @@ export const toSections = async (
     const sectionCompileOptions: CompileSectionContentOptions = {
       ...baseCompileOptions,
       footnoteDefinitions,
-      sectionProps,
+      sectionProps: effectiveSectionProps,
+      preferFrontmatter,
     };
 
     const footnoteOffset = Object.keys(footnotes).length;

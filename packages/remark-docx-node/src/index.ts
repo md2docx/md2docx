@@ -9,7 +9,22 @@ import {
   type TocOptions,
   toDocx,
 } from "@m2d/core";
-import { DEFAULT_SECTION_PROPS } from "@m2d/core/utils";
+import {
+  DEFAULT_SECTION_PROPS,
+  type FooterMarkdown,
+  type HeaderFooterMarkdownOptions,
+  type HeaderMarkdown,
+  type RemarkSectionProps,
+  resolveRemarkSectionProps,
+} from "@m2d/core/utils";
+
+export type {
+  FooterMarkdown,
+  HeaderFooterMarkdownOptions,
+  HeaderMarkdown,
+  RemarkSectionProps,
+};
+
 import { emojiPlugin } from "@m2d/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2d/frontmatter";
 import { nodeHtmlPlugin } from "@m2d/html-node";
@@ -21,20 +36,6 @@ import { tablePlugin } from "@m2d/table";
 import type { OutputByType, OutputType } from "docx";
 import type { Root } from "mdast";
 import type { Plugin } from "unified";
-
-export interface HeaderFooterMarkdownOptions {
-  readonly default?: string;
-  readonly first?: string;
-  readonly even?: string;
-}
-
-export type HeaderMarkdown = string | HeaderFooterMarkdownOptions;
-export type FooterMarkdown = string | HeaderFooterMarkdownOptions;
-
-export interface RemarkSectionProps extends ISectionProps {
-  headerMarkdown?: HeaderMarkdown;
-  footerMarkdown?: FooterMarkdown;
-}
 
 export interface Mdast2DocxNodePluginProps {
   chartjs?: Parameters<typeof nodeChartjsPlugin>[0] | false;
@@ -53,30 +54,9 @@ export interface Mdast2DocxNodePluginProps {
   autoLayout?: AutoLayoutConfig;
   /** Insert a native Word Table of Contents at the beginning of the document. */
   toc?: boolean | TocOptions;
+  /** When `true`, YAML/TOML frontmatter metadata and section settings override caller-provided `docxProps` / `sectionProps`. @default false */
+  preferFrontmatter?: boolean;
 }
-
-/**
- * Parses markdown header or footer options into MDAST Root structures.
- */
-const parseMarkdownToAst = (
-  parser: (md: string) => Root,
-  input: unknown,
-): ISectionProps["headerAst"] => {
-  if (!input) return undefined;
-  if (typeof input === "string") {
-    return parser(input);
-  }
-  if (typeof input === "object" && input !== null) {
-    const obj = input as Record<string, unknown>;
-    return {
-      default:
-        typeof obj.default === "string" ? parser(obj.default) : undefined,
-      first: typeof obj.first === "string" ? parser(obj.first) : undefined,
-      even: typeof obj.even === "string" ? parser(obj.even) : undefined,
-    };
-  }
-  return undefined;
-};
 
 /**
  * A unified compiler plugin to convert MDAST to DOCX on Node.js using `mdast2docx/plugins/node`.
@@ -147,55 +127,14 @@ export const remarkDocx: Plugin<
       if (prop !== false) defaultPlugins.push(plugin(prop));
     });
 
-    let frontmatterHeader: unknown;
-    let frontmatterFooter: unknown;
-    const needsHeader = !sectionProps.headerAst && !sectionProps.headerMarkdown;
-    const needsFooter = !sectionProps.footerAst && !sectionProps.footerMarkdown;
-
-    if (needsHeader || needsFooter) {
-      const rawFirst = node.children?.[0];
-      const firstNode =
-        (rawFirst as { type?: string })?.type === "section"
-          ? (rawFirst as { children?: Root["children"] })?.children?.[0]
-          : rawFirst;
-      if (
-        firstNode &&
-        (firstNode.type === "yaml" || (firstNode.type as string) === "toml") &&
-        typeof (firstNode as { value?: unknown }).value === "string"
-      ) {
-        const parsed = parseFrontmatter(
-          (firstNode as { value: string }).value,
-          firstNode.type as "yaml" | "toml",
-        );
-        frontmatterHeader = parsed.header;
-        frontmatterFooter = parsed.footer;
-      }
-    }
-
-    const parseFn = (md: string) => this.parse(md) as Root;
-    const headerAst =
-      sectionProps.headerAst ??
-      parseMarkdownToAst(
-        parseFn,
-        sectionProps.headerMarkdown ?? frontmatterHeader,
-      );
-    const footerAst =
-      sectionProps.footerAst ??
-      parseMarkdownToAst(
-        parseFn,
-        sectionProps.footerMarkdown ?? frontmatterFooter,
-      );
-
-    const {
-      headerMarkdown: _,
-      footerMarkdown: __,
-      ...restSectionProps
-    } = sectionProps;
-    const finalSectionProps: ISectionProps = {
-      ...restSectionProps,
-      headerAst,
-      footerAst,
-    };
+    const preferFrontmatter = Boolean(pluginProps?.preferFrontmatter);
+    const finalSectionProps = resolveRemarkSectionProps(
+      node as Root,
+      sectionProps,
+      (md: string) => this.parse(md) as Root,
+      parseFrontmatter,
+      preferFrontmatter,
+    );
 
     return toDocx(node as Root, {
       plugins: [...defaultPlugins, ...userPlugins],
@@ -203,6 +142,7 @@ export const remarkDocx: Plugin<
       sectionProps: finalSectionProps,
       autoLayout: pluginProps?.autoLayout,
       toc: pluginProps?.toc,
+      preferFrontmatter,
       onWarn: file?.message
         ? (reason, warnNode) => {
             file.message?.(reason, {

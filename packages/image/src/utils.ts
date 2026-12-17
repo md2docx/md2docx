@@ -383,6 +383,106 @@ export const expandInLandscape = (
 };
 
 /**
+ * Parses a dimension token (`500`, `500px`, `2in`) into pixels at 96 DPI.
+ */
+const parseDimToken = (raw: string): number | undefined => {
+  const m = /^(\d+(?:\.\d+)?)(px|in)?$/i.exec(raw.trim());
+  if (!m) return undefined;
+  const num = Number.parseFloat(m[1]);
+  return m[2]?.toLowerCase() === "in" ? Math.round(num * 96) : Math.round(num);
+};
+
+/**
+ * Extracts optional width/height hints from Markdown image `alt` (`![alt|500]`, `![alt|500x300]`)
+ * or `title` (`![alt](url "width=500 height=300")`).
+ */
+const parseImageSizeHints = (node?: {
+  type?: string;
+  alt?: string | null;
+  title?: string | null;
+}): { width?: number; height?: number } => {
+  if (node?.type !== "image") return {};
+  const hints: { width?: number; height?: number } = {};
+
+  if (node.alt) {
+    const pipeMatch =
+      /\|(\d+(?:\.\d+)?(?:px|in)?)(?:x(\d+(?:\.\d+)?(?:px|in)?))?\s*$/i.exec(
+        node.alt,
+      );
+    if (pipeMatch) {
+      hints.width = parseDimToken(pipeMatch[1]);
+      if (pipeMatch[2]) hints.height = parseDimToken(pipeMatch[2]);
+    }
+  }
+
+  if (node.title) {
+    const wMatch = /(?:^|\s)(?:width|w)=([^\s]+)/i.exec(node.title);
+    const hMatch = /(?:^|\s)(?:height|h)=([^\s]+)/i.exec(node.title);
+    if (wMatch) hints.width = parseDimToken(wMatch[1]) ?? hints.width;
+    if (hMatch) hints.height = parseDimToken(hMatch[1]) ?? hints.height;
+  }
+
+  return hints;
+};
+
+/**
+ * Applies Markdown/node size hints, preserves aspect ratio, enforces `maxW`/`maxH`,
+ * and records `naturalTransformation` for adaptive auto-layout.
+ */
+export const fitImageDimensions = <
+  T extends {
+    transformation: { width: number; height: number };
+    naturalTransformation?: { width: number; height: number };
+  },
+>(
+  imgOptions: T,
+  options: { maxW: number; maxH: number; dpi: number },
+  node?: {
+    type?: string;
+    alt?: string | null;
+    title?: string | null;
+    data?: { width?: number; height?: number };
+  },
+): T => {
+  const { width: origW, height: origH } =
+    imgOptions.naturalTransformation ?? imgOptions.transformation;
+  const nodeData = node?.data ?? {};
+  const sizeHints = parseImageSizeHints(node);
+  let width = nodeData.width ?? sizeHints.width;
+  let height = nodeData.height ?? sizeHints.height;
+
+  /* v8 ignore start */
+  if (width && !height) {
+    height = (origH * width) / origW;
+  } else if (!width && height) {
+    width = (origW * height) / origH;
+  } else if (!width && !height) {
+    width = origW;
+    height = origH;
+  }
+  /* v8 ignore end */
+
+  const finalW = width ?? origW;
+  const finalH = height ?? origH;
+
+  const scale = Math.min(
+    (options.maxW * options.dpi) / finalW,
+    (options.maxH * options.dpi) / finalH,
+    1,
+  );
+
+  imgOptions.transformation = {
+    width: finalW * scale,
+    height: finalH * scale,
+  };
+  imgOptions.naturalTransformation = {
+    width: finalW,
+    height: finalH,
+  };
+  return imgOptions;
+};
+
+/**
  * Standard inline DOCX run generation hook for images and SVGs.
  */
 export const createImageInlineHook = (

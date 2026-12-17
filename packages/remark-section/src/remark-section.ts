@@ -430,24 +430,29 @@ const parseCommentSectionDirective = (
   customParser?: (raw: string) => Record<string, unknown>,
   onError?: (error: Error, raw: string) => void,
 ): Record<string, unknown> | null => {
-  const match = /^<!--\s*([a-z0-9_-]+)\s*:\s*([\s\S]*?)\s*-->$/i.exec(
-    value.trim(),
-  );
+  const match =
+    /^<!--\s*([a-z0-9_-]+)(?:\s+(default))?\s*:\s*([\s\S]*?)\s*-->$/i.exec(
+      value.trim(),
+    );
   if (!match) return null;
   const tag = match[1].toLowerCase();
   if (!allowedLangs.has(tag)) return null;
-  const body = match[2].trim();
-  if (!body) return {};
+  const isDefaultTag = Boolean(match[2]);
+  const body = match[3].trim();
+  const withDefault = (cfg: Record<string, unknown>) =>
+    isDefaultTag ? { default: true, ...cfg } : cfg;
+  if (!body) return withDefault({});
   const lower = body.toLowerCase();
   if (lower === "landscape" || lower === "portrait") {
-    return { orientation: lower };
+    return withDefault({ orientation: lower });
   }
   if (lower === "rtl" || lower === "ltr" || lower === "vertical") {
-    return { direction: lower };
+    return withDefault({ direction: lower });
   }
-  if (lower === "reset") return { reset: true };
-  if (lower === "end") return { end: true };
-  return parseSectionConfig(body, customParser, onError);
+  if (lower === "reset") return withDefault({ reset: true });
+  if (lower === "end") return withDefault({ end: true });
+  if (lower === "default") return { default: true };
+  return withDefault(parseSectionConfig(body, customParser, onError));
 };
 
 /**
@@ -472,6 +477,26 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
     return (tree: Root) => {
       if (allowedLangs.size === 0) return tree;
 
+      let defaultSectionData: ISectionProps | undefined;
+      const firstChild = tree.children[0] as
+        | { type?: string; value?: unknown }
+        | undefined;
+      if (
+        firstChild &&
+        (firstChild.type === "yaml" || firstChild.type === "toml") &&
+        typeof firstChild.value === "string"
+      ) {
+        const parsedFm = parseFrontmatter(firstChild.value, firstChild.type);
+        const builtFm = buildSectionProps(parsedFm, parseMd, options?.onError);
+        if (Object.keys(builtFm).length > 0) {
+          defaultSectionData = builtFm;
+          tree.data = {
+            ...tree.data,
+            defaultSectionProps: defaultSectionData,
+          } as Root["data"];
+        }
+      }
+
       const hasSectionBoundary = tree.children.some(
         (node) =>
           (node.type === "code" &&
@@ -489,7 +514,9 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
 
       const sections: SectionNode[] = [];
       let currentChildren: SectionNode["children"] = [];
-      let currentData: ISectionProps | undefined;
+      let currentData: ISectionProps | undefined = defaultSectionData
+        ? { ...defaultSectionData }
+        : undefined;
       let hasStartedSection = false;
 
       /** Pushes accumulated nodes as a `SectionNode` and resets the current section buffer. */
@@ -502,7 +529,9 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
           });
         }
         currentChildren = [];
-        currentData = undefined;
+        currentData = defaultSectionData
+          ? { ...defaultSectionData }
+          : undefined;
         hasStartedSection = false;
       };
 
@@ -522,7 +551,6 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
             : null;
 
         if (isFenceBoundary || commentConfig !== null) {
-          flushSection();
           const metaTokens = new Set(
             (node.type === "code" ? (node.meta ?? "") : "")
               .trim()
@@ -537,17 +565,49 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
               options?.parser,
               options?.onError,
             );
+          const isDefault =
+            metaTokens.has("default") ||
+            resolveBooleanOption(
+              rawConfig.default,
+              "default",
+              options?.onError,
+            ) === true;
           const isReset =
             metaTokens.has("reset") ||
             resolveBooleanOption(rawConfig.reset, "reset", options?.onError) ===
               true;
           const isEnd =
             !isReset &&
+            !isDefault &&
             (metaTokens.has("end") ||
               resolveBooleanOption(rawConfig.end, "end", options?.onError) ===
                 true);
 
           const built = buildSectionProps(rawConfig, parseMd, options?.onError);
+
+          if (isDefault) {
+            defaultSectionData = { ...defaultSectionData, ...built };
+            tree.data = {
+              ...tree.data,
+              defaultSectionProps: defaultSectionData,
+            } as Root["data"];
+            const onlyFrontmatterAccumulated =
+              !hasStartedSection &&
+              currentChildren.every(
+                (child) =>
+                  child.type === "yaml" || (child.type as string) === "toml",
+              );
+            if (onlyFrontmatterAccumulated) {
+              currentData = { ...defaultSectionData };
+            } else {
+              flushSection();
+              currentData = { ...defaultSectionData };
+              hasStartedSection = true;
+            }
+            continue;
+          }
+
+          flushSection();
 
           if (isReset) {
             currentData = {
@@ -556,9 +616,14 @@ export const remarkSection: Plugin<[RemarkSectionOptions?], Root> =
               ...(built.footerAst === undefined ? { footerAst: false } : {}),
             };
           } else if (isEnd) {
-            currentData = Object.keys(built).length > 0 ? built : undefined;
+            currentData =
+              Object.keys(built).length > 0
+                ? { ...defaultSectionData, ...built }
+                : defaultSectionData
+                  ? { ...defaultSectionData }
+                  : undefined;
           } else {
-            currentData = built;
+            currentData = { ...defaultSectionData, ...built };
           }
           hasStartedSection = true;
         } else if (node.type === "section") {

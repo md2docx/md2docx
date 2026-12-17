@@ -73,6 +73,10 @@ export const parseArgs = (args: string[]): Partial<CliOptions> => {
       options.patchKey = args[++i];
     } else if (arg.startsWith("--patch-key=")) {
       options.patchKey = arg.slice(arg.indexOf("=") + 1);
+    } else if (arg === "--prefer-frontmatter") {
+      options.preferFrontmatter = true;
+    } else if (arg.startsWith("--prefer-frontmatter=")) {
+      options.preferFrontmatter = arg.slice(arg.indexOf("=") + 1) !== "false";
     } else if (!arg.startsWith("-") && !options.input) {
       options.input = arg;
     }
@@ -94,6 +98,7 @@ Options:
   -o, --output <file>      Output DOCX file path (default: <input>.docx)
   --template <file>        Patch an existing .docx template with Markdown + frontmatter
   --patch-key <key>        Placeholder key in template for Markdown body (default: body/content)
+  --prefer-frontmatter     Let frontmatter metadata/section props override config defaults
   -t, --title <title>      Document title (metadata)
   -a, --author <author>    Document author / creator (metadata)
   -d, --description <desc> Document description (metadata)

@@ -49,8 +49,7 @@ export interface DocxWorkerRequest {
 }
 
 export type DocxWorkerResponse =
-  | { id: number; buffer: ArrayBuffer }
-  | { id: number; error: string };
+  { id: number; buffer: ArrayBuffer } | { id: number; error: string };
 
 const mdProcessor = unified()
   .use(remarkParse)

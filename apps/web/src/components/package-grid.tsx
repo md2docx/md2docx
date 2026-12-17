@@ -38,12 +38,7 @@ import {
 } from "./ui/card";
 
 type CategoryId =
-  | "all"
-  | "entry"
-  | "frameworks"
-  | "compilers"
-  | "plugins"
-  | "core";
+  "all" | "entry" | "frameworks" | "compilers" | "plugins" | "core";
 type RuntimeType = "universal" | "browser" | "node";
 
 interface PackageDefinition {

@@ -282,8 +282,7 @@ interface IdbOrBothCacheConfig<TResult> extends BaseCacheConfig<TResult> {
  * Type-safe configuration for createPersistentCache utility.
  */
 export type CacheConfigType<TResult> =
-  | MemoryOnlyCacheConfig<TResult>
-  | IdbOrBothCacheConfig<TResult>;
+  MemoryOnlyCacheConfig<TResult> | IdbOrBothCacheConfig<TResult>;
 
 /**
  * Creates a cached version of an async function with memory and/or persistent caching capabilities.

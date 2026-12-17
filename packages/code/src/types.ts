@@ -69,10 +69,7 @@ export interface ICodeTheme {
  * Built-in preset theme names.
  */
 export type PresetThemeName =
-  | "github-light"
-  | "github-dark"
-  | "monokai"
-  | "executive-print";
+  "github-light" | "github-dark" | "monokai" | "executive-print";
 
 /**
  * Configuration options for the code plugin.

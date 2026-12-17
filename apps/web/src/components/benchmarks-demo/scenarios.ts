@@ -831,9 +831,7 @@ export const getBenchmarkSuites = (
         prepare: ensureMermaidWarmup,
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
-            mermaidPlugin({
-              mermaidConfig: { flowchart: { htmlLabels: false } },
-            }),
+            mermaidPlugin(),
             wasmImagePlugin(),
           ]),
           note: "Includes one-time @resvg/resvg-wasm (~2.5MB) init if first run",
@@ -851,9 +849,7 @@ export const getBenchmarkSuites = (
         prepare: ensureMermaidWarmup,
         run: async () => ({
           blob: await runGraphicsStress(imageCount, [
-            mermaidPlugin({
-              mermaidConfig: { flowchart: { htmlLabels: false } },
-            }),
+            mermaidPlugin(),
             wasmImagePlugin(),
           ]),
           note: "Reuses warm @resvg/resvg-wasm module (zero fetch/init overhead)",

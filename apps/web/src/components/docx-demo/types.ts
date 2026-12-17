@@ -53,22 +53,12 @@ export interface PluginDefinition {
 }
 
 export type ViewMode =
-  | "edit"
-  | "preview"
-  | "tiptap"
-  | "metadata"
-  | "code"
-  | "docx";
+  "edit" | "preview" | "tiptap" | "metadata" | "code" | "docx";
 
 export type ExecutionMode = "client" | "server";
 
 export type HeaderFooterMode =
-  | "docx"
-  | "ast"
-  | "markdown"
-  | "frontmatter"
-  | "section"
-  | "none";
+  "docx" | "ast" | "markdown" | "frontmatter" | "section" | "none";
 
 export interface FrontmatterLayoutOptions {
   coverPage: boolean;

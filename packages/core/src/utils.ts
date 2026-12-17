@@ -582,9 +582,7 @@ export interface ContentLayoutMetrics {
 export type AutoLayoutPreset = false | "rotate" | "fit" | "full";
 
 export type AutoLayoutConfig<TNode extends RootContent = RootContent> =
-  | AutoLayoutPreset
-  | boolean
-  | AutoLayoutOptions<TNode>;
+  AutoLayoutPreset | boolean | AutoLayoutOptions<TNode>;
 
 /**
  * Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.

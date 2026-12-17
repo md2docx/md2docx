@@ -627,12 +627,21 @@ importers:
 
   packages/cli:
     dependencies:
+      '@m2d/chartjs-node':
+        specifier: workspace:*
+        version: link:../chartjs-node
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
       '@m2d/frontmatter':
         specifier: workspace:*
         version: link:../frontmatter
+      '@m2d/html-node':
+        specifier: workspace:*
+        version: link:../html-node
+      '@m2d/image-node':
+        specifier: workspace:*
+        version: link:../image-node
       '@m2d/mermaid-pele':
         specifier: workspace:*
         version: link:../mermaid-pele

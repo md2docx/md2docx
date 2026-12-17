@@ -49,8 +49,11 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
+    "@m2d/chartjs-node": "workspace:*",
     "@m2d/core": "workspace:*",
     "@m2d/frontmatter": "workspace:*",
+    "@m2d/html-node": "workspace:*",
+    "@m2d/image-node": "workspace:*",
     "@m2d/mermaid-pele": "workspace:*",
     "@m2d/patch": "workspace:*",
     "@m2d/remark-docx-node": "workspace:*",

@@ -1,7 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { nodeChartjsPlugin } from "@m2d/chartjs-node";
 import type { IDocxProps, IPlugin, ISectionProps, Root } from "@m2d/core";
 import { parseFrontmatter } from "@m2d/frontmatter";
+import { nodeHtmlPlugin } from "@m2d/html-node";
+import { nodeImagePlugin } from "@m2d/image-node";
 import { mermaidPelePlugin } from "@m2d/mermaid-pele";
 import {
   type AstPatchType,
@@ -25,11 +28,6 @@ import {
   mathPlugin,
   tablePlugin,
 } from "mdast2docx/plugins";
-import {
-  nodeChartjsPlugin,
-  nodeHtmlPlugin,
-  nodeImagePlugin,
-} from "mdast2docx/plugins/node";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";

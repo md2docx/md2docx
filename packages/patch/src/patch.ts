@@ -73,11 +73,7 @@ export interface MdastPatchObject {
  * Supported patch entry value: an MDAST `Root`, an `MdastPatchObject`, or a native `docx` patch.
  */
 export type PatchEntry =
-  | Root
-  | MdastPatchObject
-  | IPatch
-  | TableRowsPatch
-  | DrawingPatch;
+  Root | MdastPatchObject | IPatch | TableRowsPatch | DrawingPatch;
 
 /**
  * Options for {@link patchDocx}.
@@ -241,6 +237,24 @@ const compileDocumentPatch = async (
     compiledFootnotes,
   );
   const typedSections = sections as DocxSection[];
+  const hasMultipleOrCustomSections =
+    typedSections.length > 1 ||
+    typedSections.some(
+      (sec) =>
+        Boolean(sec.properties) &&
+        Object.keys(sec.properties as object).length > 0,
+    );
+
+  if (hasMultipleOrCustomSections && "SECTIONS" in PatchType) {
+    return {
+      type: (PatchType as Record<string, unknown>).SECTIONS,
+      sections: typedSections.map((sec) => ({
+        ...(sec.properties ? { properties: sec.properties } : {}),
+        children: sec.children,
+      })),
+    } as unknown as IPatch;
+  }
+
   const children: DocxSection["children"] = [];
 
   typedSections.forEach((sec, idx) => {
@@ -248,10 +262,7 @@ const compileDocumentPatch = async (
     const hasExplicitSectionProps =
       Boolean(sec.properties) &&
       Object.keys(sec.properties as object).length > 0;
-    if (
-      !("SECTIONS" in PatchType) &&
-      (hasExplicitSectionProps || idx < typedSections.length - 1)
-    ) {
+    if (hasExplicitSectionProps || idx < typedSections.length - 1) {
       children.push(createSectionBreakParagraph(sec.properties));
     }
   });

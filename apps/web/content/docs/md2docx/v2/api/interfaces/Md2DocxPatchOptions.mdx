@@ -26,7 +26,7 @@ Options for `@m2d/md2docx`'s Markdown-aware [patchDocx](../functions/patchDocx.m
 
 > `readonly` `optional` **autoLayout?**: `AutoLayoutOptions`\<`RootContent`\>
 
-Defined in: [packages/patch/src/patch.ts:101](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L101)
+Defined in: [packages/patch/src/patch.ts:97](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L97)
 
 Adaptive layout / auto-scaling configuration shared across plugins.
 
@@ -40,7 +40,7 @@ Adaptive layout / auto-scaling configuration shared across plugins.
 
 > `readonly` **data**: `InputDataType`
 
-Defined in: [packages/patch/src/patch.ts:89](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L89)
+Defined in: [packages/patch/src/patch.ts:85](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L85)
 
 Input `.docx` template bytes or Blob.
 
@@ -54,7 +54,7 @@ Input `.docx` template bytes or Blob.
 
 > `readonly` `optional` **docxProps?**: `IDocxProps`
 
-Defined in: [packages/patch/src/patch.ts:97](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L97)
+Defined in: [packages/patch/src/patch.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L93)
 
 Global DOCX properties (styles, numbering, metadata) merged with plugin `preprocess` hooks.
 
@@ -66,29 +66,29 @@ Global DOCX properties (styles, numbering, metadata) merged with plugin `preproc
 
 ### endnotes?
 
-> `readonly` `optional` **endnotes?**: `Readonly`\<`Record`\<`string`, \{ `children`: readonly `Paragraph`[]; \}\>\>
+> `readonly` `optional` **endnotes?**: `Readonly`\<`Record`\<`string`, `NoteContent`\>\>
 
-Defined in: [packages/patch/src/patch.ts:122](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L122)
+Defined in: [packages/patch/src/patch.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L118)
 
 Additional endnotes passed directly to `patchDocument`.
 
 #### Inherited from
 
-`Omit.endnotes`
+[`PatchDocxOptions`](PatchDocxOptions.mdx).[`endnotes`](PatchDocxOptions.mdx#endnotes)
 
 ***
 
 ### footnotes?
 
-> `readonly` `optional` **footnotes?**: `Readonly`\<`Record`\<`string`, \{ `children`: readonly `Paragraph`[]; \}\>\>
+> `readonly` `optional` **footnotes?**: `Readonly`\<`Record`\<`string`, `NoteContent`\>\>
 
-Defined in: [packages/patch/src/patch.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L120)
+Defined in: [packages/patch/src/patch.ts:116](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L116)
 
 Additional footnotes passed directly to `patchDocument`.
 
 #### Inherited from
 
-`Omit.footnotes`
+[`PatchDocxOptions`](PatchDocxOptions.mdx).[`footnotes`](PatchDocxOptions.mdx#footnotes)
 
 ***
 
@@ -106,7 +106,7 @@ Optional Markdown string (with YAML/TOML frontmatter) whose metadata keys auto-f
 
 > `readonly` `optional` **inheritStyles?**: `boolean`
 
-Defined in: [packages/patch/src/patch.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L108)
+Defined in: [packages/patch/src/patch.ts:104](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L104)
 
 When `true`, skips `DEFAULT_DOCX_PROPS` and inline code overrides (such as `Consolas` font),
 and inspects `word/styles.xml` so the `.docx` template's own styles take precedence.
@@ -121,7 +121,7 @@ and inspects `word/styles.xml` so the `.docx` template's own styles take precede
 
 > `readonly` `optional` **keepOriginalStyles?**: `boolean`
 
-Defined in: [packages/patch/src/patch.ts:103](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L103)
+Defined in: [packages/patch/src/patch.ts:99](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L99)
 
 Preserve original formatting of replaced placeholder text (default: `true`).
 
@@ -135,7 +135,7 @@ Preserve original formatting of replaced placeholder text (default: `true`).
 
 > `readonly` `optional` **numbering?**: `INumberingOptions`
 
-Defined in: [packages/patch/src/patch.ts:124](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L124)
+Defined in: [packages/patch/src/patch.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L120)
 
 Additional numbering configuration merged with plugin numbering.
 
@@ -149,7 +149,7 @@ Additional numbering configuration merged with plugin numbering.
 
 > `readonly` `optional` **outputType?**: `T`
 
-Defined in: [packages/patch/src/patch.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L93)
+Defined in: [packages/patch/src/patch.ts:89](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L89)
 
 Desired output format (default: `"uint8array"`).
 
@@ -163,7 +163,7 @@ Desired output format (default: `"uint8array"`).
 
 > `readonly` `optional` **pageNumbers?**: `TemplatePageNumberEstimator`
 
-Defined in: [packages/patch/src/patch.ts:126](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L126)
+Defined in: [packages/patch/src/patch.ts:122](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L122)
 
 Page number estimator options passed to `patchDocument`.
 
@@ -187,7 +187,7 @@ Map of placeholder keys to Markdown strings, MDAST trees, or native `docx` patch
 
 > `readonly` `optional` **placeholderDelimiters?**: `Readonly`\<\{ `end`: `string`; `start`: `string`; \}\>
 
-Defined in: [packages/patch/src/patch.ts:114](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L114)
+Defined in: [packages/patch/src/patch.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L110)
 
 Custom placeholder delimiters (default: `{{` and `}}`).
 
@@ -211,7 +211,7 @@ Configurations for default browser plugins, or `false` to disable a plugin.
 
 > `readonly` `optional` **plugins?**: `Optional`\<`IPlugin`\<`EmptyNode`\>\>[]
 
-Defined in: [packages/patch/src/patch.ts:99](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L99)
+Defined in: [packages/patch/src/patch.ts:95](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L95)
 
 Plugins to extend MDAST-to-DOCX patch compilation.
 
@@ -225,7 +225,7 @@ Plugins to extend MDAST-to-DOCX patch compilation.
 
 > `readonly` `optional` **properties?**: `PatchDocumentProperties`
 
-Defined in: [packages/patch/src/patch.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L128)
+Defined in: [packages/patch/src/patch.ts:124](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L124)
 
 Document properties passed to `patchDocument`.
 
@@ -239,7 +239,7 @@ Document properties passed to `patchDocument`.
 
 > `readonly` `optional` **recursive?**: `boolean`
 
-Defined in: [packages/patch/src/patch.ts:116](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L116)
+Defined in: [packages/patch/src/patch.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L112)
 
 Replace every occurrence of a placeholder in a paragraph (default: `true`).
 
@@ -253,7 +253,7 @@ Replace every occurrence of a placeholder in a paragraph (default: `true`).
 
 > `readonly` `optional` **sectionProps?**: `Optional`\<`IDefaultMdastToDocxSectionProps`\>
 
-Defined in: [packages/patch/src/patch.ts:95](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L95)
+Defined in: [packages/patch/src/patch.ts:91](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L91)
 
 Default section/plugin options applied when compiling MDAST patches.
 
@@ -267,7 +267,7 @@ Default section/plugin options applied when compiling MDAST patches.
 
 > `readonly` `optional` **styleMap?**: `Partial`\<`Record`\<`TemplateStyleRole`, `string`\>\>
 
-Defined in: [packages/patch/src/patch.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L112)
+Defined in: [packages/patch/src/patch.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L108)
 
 Optional semantic role-to-`w:styleId` overrides merged with inspected template styles.
 
@@ -281,7 +281,7 @@ Optional semantic role-to-`w:styleId` overrides merged with inspected template s
 
 > `readonly` `optional` **templateMode?**: `boolean`
 
-Defined in: [packages/patch/src/patch.ts:110](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L110)
+Defined in: [packages/patch/src/patch.ts:106](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L106)
 
 Alias for [inheritStyles](PatchDocxOptions.mdx#inheritstyles).
 
@@ -295,7 +295,7 @@ Alias for [inheritStyles](PatchDocxOptions.mdx#inheritstyles).
 
 > `readonly` `optional` **trimPlaceholders?**: `boolean`
 
-Defined in: [packages/patch/src/patch.ts:118](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L118)
+Defined in: [packages/patch/src/patch.ts:114](https://github.com/md2docx/md2docx/blob/main/packages/patch/src/patch.ts#L114)
 
 Trim whitespace inside placeholder delimiters such as `{{ name }}` (default: `false`).
 

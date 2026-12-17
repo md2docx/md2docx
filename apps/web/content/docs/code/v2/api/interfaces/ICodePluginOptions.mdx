@@ -6,7 +6,7 @@
 
 # Interface: ICodePluginOptions
 
-Defined in: [types.ts:80](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L80)
+Defined in: [types.ts:77](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L77)
 
 Configuration options for the code plugin.
 
@@ -14,9 +14,9 @@ Configuration options for the code plugin.
 
 ### blockType?
 
-> `optional` **blockType?**: `"table"` \| `"paragraph"`
+> `optional` **blockType?**: `"paragraph"` \| `"table"`
 
-Defined in: [types.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L128)
+Defined in: [types.ts:125](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L125)
 
 Block presentation type when lineNumbers is false:
 - "table": renders a padded single-cell table with background shading and border.
@@ -34,7 +34,7 @@ Block presentation type when lineNumbers is false:
 
 > `optional` **customThemes?**: `Record`\<`string`, `Partial`\<[`ICodeTheme`](ICodeTheme.mdx)\>\>
 
-Defined in: [types.ts:90](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L90)
+Defined in: [types.ts:87](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L87)
 
 Additional custom themes catalog mapped by name.
 
@@ -44,7 +44,7 @@ Additional custom themes catalog mapped by name.
 
 > `optional` **diffHighlight?**: `boolean`
 
-Defined in: [types.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L140)
+Defined in: [types.ts:137](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L137)
 
 Whether to detect and style git diff additions and deletions.
 
@@ -60,7 +60,7 @@ true
 
 > `optional` **excludeLangs?**: `string`[]
 
-Defined in: [types.ts:170](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L170)
+Defined in: [types.ts:167](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L167)
 
 Languages to skip (case-insensitive) so downstream diagram/chart plugins or core fallback handle them.
 
@@ -76,7 +76,7 @@ Languages to skip (case-insensitive) so downstream diagram/chart plugins or core
 
 > `optional` **fontFamily?**: `string`
 
-Defined in: [types.ts:114](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L114)
+Defined in: [types.ts:111](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L111)
 
 Monospace font family for code blocks and inline code runs.
 
@@ -92,7 +92,7 @@ Monospace font family for code blocks and inline code runs.
 
 > `optional` **fontSize?**: `number`
 
-Defined in: [types.ts:120](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L120)
+Defined in: [types.ts:117](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L117)
 
 Font size in half-points (e.g. 19 = 9.5pt, 20 = 10pt, 24 = 12pt).
 
@@ -108,7 +108,7 @@ Font size in half-points (e.g. 19 = 9.5pt, 20 = 10pt, 24 = 12pt).
 
 > `optional` **gutterStart?**: `number`
 
-Defined in: [types.ts:102](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L102)
+Defined in: [types.ts:99](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L99)
 
 Starting line number for gutter.
 
@@ -124,7 +124,7 @@ Starting line number for gutter.
 
 > `optional` **gutterWidthPercent?**: `number`
 
-Defined in: [types.ts:108](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L108)
+Defined in: [types.ts:105](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L105)
 
 Width percentage allocated to gutter column when lineNumbers is true.
 Auto-calculated based on line count if not specified.
@@ -135,7 +135,7 @@ Auto-calculated based on line count if not specified.
 
 > `optional` **highlightInline?**: `boolean`
 
-Defined in: [types.ts:134](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L134)
+Defined in: [types.ts:131](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L131)
 
 Whether to intercept and highlight inlineCode MDAST nodes.
 
@@ -151,7 +151,7 @@ true
 
 > `optional` **keepTogetherMaxLines?**: `number`
 
-Defined in: [types.ts:177](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L177)
+Defined in: [types.ts:174](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L174)
 
 Maximum number of lines for which a code block is kept together on a single page.
 Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they don't split awkwardly across pages.
@@ -168,7 +168,7 @@ Blocks with `<= keepTogetherMaxLines` lines set `keepNext` across lines so they 
 
 > `optional` **langAliases?**: `Record`\<`string`, `string`\>
 
-Defined in: [types.ts:164](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L164)
+Defined in: [types.ts:161](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L161)
 
 Optional mapping of raw MDAST language identifiers to display labels in the header badge
 (e.g. `{ ts: "TypeScript", py: "Python" }`).
@@ -179,7 +179,7 @@ Optional mapping of raw MDAST language identifiers to display labels in the head
 
 > `optional` **languageBadge?**: `boolean`
 
-Defined in: [types.ts:158](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L158)
+Defined in: [types.ts:155](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L155)
 
 Whether to show an uppercase language header bar above fenced code blocks when a language is specified.
 Applies when rendering as a table (`blockType: "table"` or `lineNumbers: true`).
@@ -196,7 +196,7 @@ false
 
 > `optional` **layout?**: `AutoLayoutConfig`\<`Code`\>
 
-Defined in: [types.ts:184](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L184)
+Defined in: [types.ts:181](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L181)
 
 Adaptive layout options for overflowing code blocks (`autoScaleFont`, `autoRotate`, `autoResize`).
 By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code blocks while
@@ -208,7 +208,7 @@ By default, when global `autoLayout` is enabled, `autoScaleFont` applies to code
 
 > `optional` **lineNumbers?**: `boolean`
 
-Defined in: [types.ts:96](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L96)
+Defined in: [types.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L93)
 
 Whether to display line numbers in a gutter column.
 
@@ -224,7 +224,7 @@ false
 
 > `optional` **tabSize?**: `number`
 
-Defined in: [types.ts:146](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L146)
+Defined in: [types.ts:143](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L143)
 
 Number of spaces to replace tab (\t) characters with.
 
@@ -240,7 +240,7 @@ Number of spaces to replace tab (\t) characters with.
 
 > `optional` **theme?**: [`PresetThemeName`](../type-aliases/PresetThemeName.mdx) \| `string` & `object` \| [`ICodeTheme`](ICodeTheme.mdx)
 
-Defined in: [types.ts:85](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L85)
+Defined in: [types.ts:82](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L82)
 
 Active theme name or custom theme object.
 
@@ -256,7 +256,7 @@ Active theme name or custom theme object.
 
 > `optional` **tokenizer?**: (`code`, `language?`) => [`Token`](Token.mdx)[][]
 
-Defined in: [types.ts:151](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L151)
+Defined in: [types.ts:148](https://github.com/md2docx/md2docx/blob/main/packages/code/src/types.ts#L148)
 
 Optional custom tokenizer override.
 

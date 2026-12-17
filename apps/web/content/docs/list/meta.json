@@ -2,8 +2,8 @@
   "title": "@m2d/list",
   "description": "MDAST List Conversion Plugin",
   "tagLine": "Plugin to convert ordered and unordered lists from Markdown (MDAST) to DOCX. Supports nesting, custom bullets, and numbering styles.",
-  "lastModified": "2026-12-16T11:53:12.283Z",
-  "version": "2.0.5",
+  "lastModified": "2026-12-17T13:25:00.208Z",
+  "version": "2.0.6",
   "root": true,
   "icon": "ListOrdered",
   "pages": [

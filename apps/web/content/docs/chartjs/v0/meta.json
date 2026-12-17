@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.0",
+  "title": "Version 0.1.1",
   "description": "Enhance Markdown-to-DOCX conversion with Chart.js data visualization support using this plugin for @m2d/core. Parses JSON and TOML chart configs into crisp high-DPI PNG images.",
   "pages": [
     "overview",

@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.0",
+  "title": "Version 0.1.1",
   "description": "Generic code-to-image plugin for @m2d/core. Converts fenced code blocks (Graphviz, D2, Vega-Lite, PlantUML, etc.) to images with fallthrough on null.",
   "pages": [
     "overview",

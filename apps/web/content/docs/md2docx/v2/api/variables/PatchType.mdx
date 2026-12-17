@@ -8,7 +8,7 @@
 
 > `const` **PatchType**: `object`
 
-Defined in: node\_modules/.pnpm/docx@9.16.2/node\_modules/docx/dist/index.d.ts:11967
+Defined in: node\_modules/.pnpm/docx@9.17.0/node\_modules/docx/dist/index.d.ts:11971
 
 Patch type enumeration.
 
@@ -34,6 +34,13 @@ in Word. See DrawingPatch
 > `readonly` **PARAGRAPH**: `"paragraph"`
 
 Replace content within paragraphs (inline replacement)
+
+### SECTIONS
+
+> `readonly` **SECTIONS**: `"sections"`
+
+Replace the paragraph with content in sections of its own, such as a wide table on landscape pages, in the
+template's section. See SectionsPatch
 
 ### TABLE\_ROWS
 

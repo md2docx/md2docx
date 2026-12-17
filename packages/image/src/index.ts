@@ -33,6 +33,8 @@ import type { IImageOptions } from "docx";
 import { fixGeneratedSvg, handleSvg, type SvgRasterizer } from "./svg-utils";
 import {
   createImageInlineHook,
+  DEFAULT_IMAGE_DIMENSIONS,
+  expandInLandscape,
   getImageMimeType,
   handleImageErrorFallback,
   type ImageErrorMode,
@@ -615,9 +617,9 @@ const defaultOptions: IDefaultImagePluginOptions = {
   fallbackImageType: "png",
   quality: 0.92,
   imageResolver: defaultImageResolver,
-  maxW: 6.2,
-  maxH: 9.7,
-  dpi: 96,
+  maxW: DEFAULT_IMAGE_DIMENSIONS.maxW,
+  maxH: DEFAULT_IMAGE_DIMENSIONS.maxH,
+  dpi: DEFAULT_IMAGE_DIMENSIONS.dpi,
   errorMode: "warn",
   mermaidFallback: "code",
   svgFallback: "warn",
@@ -857,51 +859,7 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
       );
     }
 
-    // Expand images inside landscape sections (from auto-layout, chartjs, or manual section blocks) up to landscape printable width (9in)
-    const landscapeMaxW = Math.max(options.maxW, 9.0);
-    /**
-     * Expands images inside auto-rotated landscape sections up to `landscapeMaxW`.
-     */
-    const expandInLandscape = (
-      node: Root | RootContent,
-      inLandscape: boolean,
-    ) => {
-      const isLandscapeSection =
-        node.type === "section" &&
-        (
-          node as {
-            data?: {
-              properties?: { page?: { size?: { orientation?: string } } };
-              page?: { size?: { orientation?: string } };
-            };
-          }
-        ).data?.properties?.page?.size?.orientation === "landscape";
-      const nextLandscape = inLandscape || isLandscapeSection;
-      if (nextLandscape && (node.type === "image" || node.type === "svg")) {
-        const dt = node.data as
-          | {
-              transformation?: { width: number; height: number };
-              naturalTransformation?: { width: number; height: number };
-            }
-          | undefined;
-        if (dt?.naturalTransformation && dt.transformation) {
-          const natW = dt.naturalTransformation.width;
-          const natH = dt.naturalTransformation.height;
-          const lScale = Math.min(
-            (landscapeMaxW * options.dpi) / natW,
-            (options.maxW * options.dpi) / natH,
-          );
-          dt.transformation = {
-            width: natW * lScale,
-            height: natH * lScale,
-          };
-        }
-      }
-      for (const child of (node as Parent).children ?? []) {
-        expandInLandscape(child, nextLandscape);
-      }
-    };
-    expandInLandscape(root, false);
+    expandInLandscape(root, options);
   };
 
   let cleanupDone = false;

@@ -3,6 +3,7 @@ import type {
   Image,
   IPlugin,
   Parent,
+  Root,
   RootContent,
   SVG,
 } from "@m2d/core";
@@ -321,6 +322,64 @@ export const isFetchableUrl = (url: string): boolean => {
   if (!schemeMatch) return true;
   const scheme = schemeMatch[1].toLowerCase();
   return scheme === "http" || scheme === "https" || scheme === "blob";
+};
+
+export const DEFAULT_IMAGE_DIMENSIONS = {
+  maxW: 6.2,
+  maxH: 9.7,
+  dpi: 96,
+} as const;
+
+/**
+ * Expands images inside landscape sections (from auto-layout, chartjs, or manual section blocks)
+ * up to landscape printable width (`Math.max(maxW, 9.0)` inches).
+ */
+export const expandInLandscape = (
+  root: Root,
+  options?: { maxW?: number; dpi?: number },
+): void => {
+  const maxW = options?.maxW ?? DEFAULT_IMAGE_DIMENSIONS.maxW;
+  const dpi = options?.dpi ?? DEFAULT_IMAGE_DIMENSIONS.dpi;
+  const landscapeMaxW = Math.max(maxW, 9.0);
+
+  const walk = (node: Root | RootContent, inLandscape: boolean) => {
+    const isLandscapeSection =
+      node.type === "section" &&
+      (
+        node as {
+          data?: {
+            properties?: { page?: { size?: { orientation?: string } } };
+            page?: { size?: { orientation?: string } };
+          };
+        }
+      ).data?.properties?.page?.size?.orientation === "landscape";
+    const nextLandscape = inLandscape || isLandscapeSection;
+    if (nextLandscape && (node.type === "image" || node.type === "svg")) {
+      const data = node.data as
+        | {
+            transformation?: { width: number; height: number };
+            naturalTransformation?: { width: number; height: number };
+          }
+        | undefined;
+      if (data?.naturalTransformation && data.transformation) {
+        const natW = data.naturalTransformation.width;
+        const natH = data.naturalTransformation.height;
+        const landscapeScale = Math.min(
+          (landscapeMaxW * dpi) / natW,
+          (maxW * dpi) / natH,
+        );
+        data.transformation = {
+          width: natW * landscapeScale,
+          height: natH * landscapeScale,
+        };
+      }
+    }
+    for (const child of (node as Parent).children ?? []) {
+      walk(child, nextLandscape);
+    }
+  };
+
+  walk(root, false);
 };
 
 /**

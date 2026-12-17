@@ -12,6 +12,8 @@ import type {
 import type { Definitions } from "@m2d/core/utils";
 import {
   createImageInlineHook,
+  DEFAULT_IMAGE_DIMENSIONS,
+  expandInLandscape,
   handleImageErrorFallback,
   type ImageErrorMode,
   type MermaidFallbackMode,
@@ -55,9 +57,9 @@ export interface INodeImagePluginOptions {
   pathPrefix?: string;
   /** Fallback image format if original format is unsupported. @default "png" */
   fallbackImageType?: "png" | "jpg" | "gif";
-  /** Max image width in inches (default: 6) */
+  /** Max image width in inches (default: 6.2) */
   maxW?: number;
-  /** Max image height in inches (default: 8) */
+  /** Max image height in inches (default: 9.7) */
   maxH?: number;
   /** Resolution in DPI for computing physical dimensions (default: 96) */
   dpi?: number;
@@ -108,9 +110,9 @@ const calculateDimensions = (
   height: number,
   options?: INodeImagePluginOptions,
 ): { width: number; height: number } => {
-  const maxW = options?.maxW ?? 6;
-  const maxH = options?.maxH ?? 8;
-  const dpi = options?.dpi ?? 96;
+  const maxW = options?.maxW ?? DEFAULT_IMAGE_DIMENSIONS.maxW;
+  const maxH = options?.maxH ?? DEFAULT_IMAGE_DIMENSIONS.maxH;
+  const dpi = options?.dpi ?? DEFAULT_IMAGE_DIMENSIONS.dpi;
 
   const maxPixelW = maxW * dpi;
   const maxPixelH = maxH * dpi;
@@ -392,9 +394,19 @@ const collectImagePromises = (
 
         const existingData = (node as AstImage).data;
         const resolved = await resolver(url, options, node as AstImage | SVG);
+        const existingNat = (
+          existingData as
+            | { naturalTransformation?: { width: number; height: number } }
+            | undefined
+        )?.naturalTransformation;
         node.data = {
           ...existingData,
           ...resolved,
+          ...(!("isError" in resolved && resolved.isError) &&
+          resolved.transformation &&
+          !existingNat
+            ? { naturalTransformation: resolved.transformation }
+            : {}),
           altText: existingData?.altText ?? {
             description: alt ?? undefined,
             name: alt ?? "",
@@ -429,7 +441,10 @@ export const nodeImagePlugin: (options?: INodeImagePluginOptions) => IPlugin = (
       (root as { data?: { isHeaderFooter?: boolean } }).data?.isHeaderFooter,
     );
     const effectiveOptions = isHeaderFooter
-      ? { ...options, maxH: Math.min(options?.maxH ?? 8, 0.3) }
+      ? {
+          ...options,
+          maxH: Math.min(options?.maxH ?? DEFAULT_IMAGE_DIMENSIONS.maxH, 0.3),
+        }
       : options;
     const promises: Promise<void>[] = [];
     collectImagePromises(
@@ -440,6 +455,9 @@ export const nodeImagePlugin: (options?: INodeImagePluginOptions) => IPlugin = (
       effectiveOptions,
     );
     await Promise.all(promises);
+    if (!isHeaderFooter) {
+      expandInLandscape(root, effectiveOptions);
+    }
   };
 
   return {

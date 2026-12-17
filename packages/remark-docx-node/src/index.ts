@@ -153,7 +153,11 @@ export const remarkDocx: Plugin<
     const needsFooter = !sectionProps.footerAst && !sectionProps.footerMarkdown;
 
     if (needsHeader || needsFooter) {
-      const firstNode = node.children?.[0];
+      const rawFirst = node.children?.[0];
+      const firstNode =
+        (rawFirst as { type?: string })?.type === "section"
+          ? (rawFirst as { children?: Root["children"] })?.children?.[0]
+          : rawFirst;
       if (
         firstNode &&
         (firstNode.type === "yaml" || (firstNode.type as string) === "toml") &&
@@ -161,7 +165,7 @@ export const remarkDocx: Plugin<
       ) {
         const parsed = parseFrontmatter(
           (firstNode as { value: string }).value,
-          firstNode.type,
+          firstNode.type as "yaml" | "toml",
         );
         frontmatterHeader = parsed.header;
         frontmatterFooter = parsed.footer;

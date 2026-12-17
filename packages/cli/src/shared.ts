@@ -57,7 +57,7 @@ export const md2docx = async <T extends OutputType = "nodebuffer">(
     remarkParse,
     remarkGfm,
     remarkMath,
-    remarkFrontmatter,
+    [remarkFrontmatter, ["yaml", "toml"]],
     remarkSection,
     [remarkDocx, outputType, docxProps, sectionProps, pluginProps],
   ]);

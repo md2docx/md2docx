@@ -1,5 +1,12 @@
 # @m2d/mermaid-node
 
+## 2.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`f04ec34`](https://github.com/md2docx/md2docx/commit/f04ec343460c197b9a0e32f50c984600ce4f9303), [`f04ec34`](https://github.com/md2docx/md2docx/commit/f04ec343460c197b9a0e32f50c984600ce4f9303)]:
+  - @m2d/core@2.5.0
+
 ## 2.2.1
 
 ### Patch Changes

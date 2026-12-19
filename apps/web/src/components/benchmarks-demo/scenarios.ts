@@ -591,6 +591,34 @@ export const getBenchmarkSuites = (
         },
       },
       {
+        id: "target-md2docx-toc",
+        suiteId: "targets",
+        name: "@m2d/md2docx (With TOC)",
+        pkg: "@m2d/md2docx + TOC",
+        description:
+          "Compiles full sample.md with native Word TableOfContents (<!-- toc -->) enabled.",
+        fidelityNote:
+          "Emits native Word TableOfContents field with page numbers and hyperlinks.",
+        docsUrl: "/docs/md2docx/v0/overview",
+        prepare: prepareFullSampleTarget,
+        run: async () => {
+          const nonce = Math.floor(Math.random() * 1e9);
+          const raw = await loadSampleMarkdown();
+          const withToc = /<!--\s*toc/i.test(raw)
+            ? raw
+            : `<!-- toc: {"title": "Table of Contents", "depth": 3} -->\n\n${raw}`;
+          return {
+            blob: (await md2docx(
+              `${withToc}\n\nRun: ${nonce}`,
+              { title: "Benchmark" },
+              undefined,
+              "blob",
+              createMemoryCachePluginProps(),
+            )) as Blob,
+          };
+        },
+      },
+      {
         id: "target-mdast2docx",
         suiteId: "targets",
         name: "mdast2docx (Core AST)",

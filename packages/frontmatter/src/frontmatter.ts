@@ -194,6 +194,14 @@ const splitQuotedArray = (str: string): string[] => {
   return items;
 };
 
+const DOUBLE_QUOTE_ESCAPES: Record<string, string> = {
+  "\\": "\\",
+  '"': '"',
+  t: "\t",
+  n: "\n",
+  r: "\r",
+};
+
 /**
  * Parses scalar values (quoted strings, booleans, numbers, nulls, inline arrays).
  */
@@ -207,9 +215,14 @@ const parseScalar = (val: string): unknown => {
     return splitQuotedArray(inner).map((item) => parseScalar(item));
   }
 
-  // Double-quoted string (decode escaped quotes and backslashes)
+  // Double-quoted string (decode escaped quotes, backslashes, tabs, newlines)
   if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    return trimmed.slice(1, -1).replace(/\\([\\"])/g, "$1");
+    return trimmed
+      .slice(1, -1)
+      .replace(
+        /\\([\\"tnr])/g,
+        (_, ch: string) => DOUBLE_QUOTE_ESCAPES[ch] ?? ch,
+      );
   }
 
   // Single-quoted string (decode doubled quotes)

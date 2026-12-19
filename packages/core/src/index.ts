@@ -16,20 +16,5 @@ export const toDocx = async (astInput: Root, options: ToDocxOptions = {}) => {
 };
 
 export type * from "@m2d/mdast";
-export type {
-  AutoLayoutConfig,
-  AutoLayoutOptions,
-  AutoLayoutPreset,
-  BlockquoteStyleOptions,
-  ContentLayoutMetrics,
-  IDocxDocumentProps,
-  IDocxProps,
-  IPlugin,
-  ISectionProps,
-  TextDirectionMode,
-  ThematicBreakMode,
-  TocOptions,
-  ToDocxOptions,
-  WarnHandler,
-} from "./utils";
+export type * from "./utils";
 export { normalizeAutoLayoutOptions } from "./utils";

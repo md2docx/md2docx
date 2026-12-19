@@ -633,6 +633,7 @@ const createBlockProcessor = (
               ...(templateHeadingStyle ? { style: templateHeadingStyle } : {}),
               ...newParaProps,
               ...docxNodes,
+              keepNext: newParaProps.keepNext ?? true,
               ...(isRtl && newParaProps.bidirectional === undefined
                 ? { bidirectional: true }
                 : {}),
@@ -873,7 +874,9 @@ const createBlockProcessor = (
             ...docxNodes,
             new Paragraph({
               ...node.data,
-              border: { top: { style: BorderStyle.SINGLE, size: 6 } },
+              border: {
+                top: { style: BorderStyle.SINGLE, size: 8, color: "334155" },
+              },
             }),
           ];
         case "definition":
@@ -1245,7 +1248,10 @@ export const toSections = async (
         flushLoose();
         pushNodesWithSectionBreaks(child.children ?? [], {
           ...sectionCompileOptions,
-          sectionProps: { ...sectionProps, ...(child.data as ISectionProps) },
+          sectionProps: {
+            ...effectiveSectionProps,
+            ...(child.data as ISectionProps),
+          },
         });
       } else {
         looseNodes.push(child);

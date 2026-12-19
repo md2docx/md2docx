@@ -70,6 +70,7 @@ export const useDocxDemo = () => {
   const [executionMode, setExecutionMode] = useState<ExecutionMode>("client");
   const [coverPage, setCoverPage] = useState(false);
   const [infoBox, setInfoBox] = useState(true);
+  const [preferFrontmatter, setPreferFrontmatter] = useState(true);
   const [codeEngine, setCodeEngine] = useState<CodeEngine>("code");
   const [imageEngine, setImageEngine] = useState<ImageEngine>("worker");
   const [headerFooterMode, setHeaderFooterMode] =
@@ -216,6 +217,11 @@ export const useDocxDemo = () => {
     setInfoBox((v) => !v);
   };
 
+  const togglePreferFrontmatter = () => {
+    setIsPresetActive(false);
+    setPreferFrontmatter((v) => !v);
+  };
+
   const handleClearCache = () => {
     setCacheCleared(true);
     setTimeout(() => setCacheCleared(false), 2000);
@@ -266,6 +272,7 @@ export const useDocxDemo = () => {
         enabledPlugins,
         coverPage,
         infoBox,
+        preferFrontmatter,
         codeEngine,
         imageEngine,
         selectedPreset,
@@ -283,6 +290,7 @@ export const useDocxDemo = () => {
       enabledPlugins,
       coverPage,
       infoBox,
+      preferFrontmatter,
       codeEngine,
       imageEngine,
       selectedPreset,
@@ -327,6 +335,7 @@ export const useDocxDemo = () => {
         enabledPlugins,
         coverPage,
         infoBox,
+        preferFrontmatter,
         codeEngine,
         imageEngine,
         autoLayout,
@@ -383,6 +392,7 @@ export const useDocxDemo = () => {
         enabledPlugins,
         coverPage,
         infoBox,
+        preferFrontmatter,
         codeEngine,
         imageEngine,
         autoLayout,
@@ -552,6 +562,9 @@ export const useDocxDemo = () => {
     setCoverPage,
     infoBox,
     setInfoBox,
+    preferFrontmatter,
+    setPreferFrontmatter,
+    togglePreferFrontmatter,
     headerFooterMode,
     setHeaderFooterMode,
     headerMarkdown,

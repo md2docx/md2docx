@@ -18,6 +18,7 @@ interface MetadataInspectorProps {
   markdown: string;
   coverPage?: boolean;
   infoBox?: boolean;
+  preferFrontmatter?: boolean;
   headerFooterMode?: HeaderFooterMode;
   headerMarkdown?: string;
   footerMarkdown?: string;
@@ -25,6 +26,7 @@ interface MetadataInspectorProps {
   footerAstJson?: string;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
+  onTogglePreferFrontmatter?: () => void;
   onChangeHeaderFooterMode?: (mode: HeaderFooterMode) => void;
   onChangeHeaderMarkdown?: (value: string) => void;
   onChangeFooterMarkdown?: (value: string) => void;
@@ -37,6 +39,7 @@ export const MetadataInspector = ({
   markdown,
   coverPage = false,
   infoBox = true,
+  preferFrontmatter = true,
   headerFooterMode = "docx",
   headerMarkdown = "",
   footerMarkdown = "",
@@ -44,6 +47,7 @@ export const MetadataInspector = ({
   footerAstJson = "",
   onToggleCoverPage,
   onToggleInfoBox,
+  onTogglePreferFrontmatter,
   onChangeHeaderFooterMode,
   onChangeHeaderMarkdown,
   onChangeFooterMarkdown,
@@ -318,6 +322,20 @@ export const MetadataInspector = ({
           >
             <span>Info-Box Callout {infoBox ? "✓" : ""}</span>
           </button>
+          {onTogglePreferFrontmatter && (
+            <button
+              type="button"
+              onClick={onTogglePreferFrontmatter}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                preferFrontmatter
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                  : "bg-muted/40 border-border/70 text-muted-foreground hover:text-foreground"
+              }`}
+              title="When enabled, YAML/TOML frontmatter header/footer/page props take precedence over demo sectionProps"
+            >
+              <span>Prefer Frontmatter {preferFrontmatter ? "✓" : ""}</span>
+            </button>
+          )}
         </div>
       </div>
 

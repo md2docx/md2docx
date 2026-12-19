@@ -39,6 +39,7 @@ interface PreviewPanelProps {
   activePluginCount: number;
   coverPage: boolean;
   infoBox: boolean;
+  preferFrontmatter?: boolean;
   headerFooterMode?: HeaderFooterMode;
   headerMarkdown?: string;
   footerMarkdown?: string;
@@ -54,6 +55,7 @@ interface PreviewPanelProps {
   onChangeMarkdown: (md: string) => void;
   onToggleCoverPage?: () => void;
   onToggleInfoBox?: () => void;
+  onTogglePreferFrontmatter?: () => void;
   onChangeHeaderFooterMode?: (mode: HeaderFooterMode) => void;
   onChangeHeaderMarkdown?: (value: string) => void;
   onChangeFooterMarkdown?: (value: string) => void;
@@ -71,6 +73,7 @@ export const PreviewPanel = ({
   activePluginCount,
   coverPage,
   infoBox,
+  preferFrontmatter,
   headerFooterMode = "docx",
   headerMarkdown,
   footerMarkdown,
@@ -86,6 +89,7 @@ export const PreviewPanel = ({
   onChangeMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
+  onTogglePreferFrontmatter,
   onChangeHeaderFooterMode,
   onChangeHeaderMarkdown,
   onChangeFooterMarkdown,
@@ -318,6 +322,7 @@ export const PreviewPanel = ({
           markdown={markdown}
           coverPage={coverPage}
           infoBox={infoBox}
+          preferFrontmatter={preferFrontmatter}
           headerFooterMode={headerFooterMode}
           headerMarkdown={headerMarkdown}
           footerMarkdown={footerMarkdown}
@@ -325,6 +330,7 @@ export const PreviewPanel = ({
           footerAstJson={footerAstJson}
           onToggleCoverPage={onToggleCoverPage}
           onToggleInfoBox={onToggleInfoBox}
+          onTogglePreferFrontmatter={onTogglePreferFrontmatter}
           onChangeHeaderFooterMode={onChangeHeaderFooterMode}
           onChangeHeaderMarkdown={onChangeHeaderMarkdown}
           onChangeFooterMarkdown={onChangeFooterMarkdown}

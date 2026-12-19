@@ -43,6 +43,7 @@ export interface GenerateDocxOptions {
   enabledPlugins?: Partial<Record<PluginId, boolean>>;
   coverPage?: boolean;
   infoBox?: boolean;
+  preferFrontmatter?: boolean;
   codeEngine?: CodeEngine;
   imageEngine?: ImageEngine;
   autoLayout?: DemoAutoLayoutOptions;
@@ -208,6 +209,7 @@ export const getActiveClientPlugins = async (
   options?: {
     coverPage?: boolean;
     infoBox?: boolean;
+    preferFrontmatter?: boolean;
     codeEngine?: CodeEngine;
     imageEngine?: ImageEngine;
     autoLayout?: DemoAutoLayoutOptions;
@@ -298,6 +300,7 @@ export const generateDocxBlob = async ({
   enabledPlugins,
   coverPage = false,
   infoBox = true,
+  preferFrontmatter = true,
   codeEngine = "code",
   imageEngine = "worker",
   autoLayout,
@@ -461,6 +464,7 @@ export const generateDocxBlob = async ({
     } else {
       pluginProps.frontmatter = { coverPage, infoBox };
     }
+    pluginProps.preferFrontmatter = preferFrontmatter;
 
     // Handle code engine:
     // If code is disabled, pass false in pluginProps.
@@ -557,6 +561,7 @@ export const generateDocxBlob = async ({
   const plugins = await getActiveClientPlugins(enabledPlugins, {
     coverPage,
     infoBox,
+    preferFrontmatter,
     codeEngine,
     imageEngine,
     autoLayout,
@@ -577,6 +582,7 @@ export const generateDocxBlob = async ({
     >["sectionProps"],
     plugins: plugins as NonNullable<Parameters<typeof toDocx>[1]>["plugins"],
     autoLayout,
+    preferFrontmatter,
     outputType: "blob",
   })) as Blob;
 };

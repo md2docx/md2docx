@@ -28,6 +28,7 @@ export const DocxDemo = () => {
     setExecutionMode,
     coverPage,
     infoBox,
+    preferFrontmatter,
     headerFooterMode,
     setHeaderFooterMode,
     headerMarkdown,
@@ -40,6 +41,7 @@ export const DocxDemo = () => {
     setFooterAstJson,
     toggleCoverPage,
     toggleInfoBox,
+    togglePreferFrontmatter,
     codeEngine,
     setCodeEngine,
     imageEngine,
@@ -150,6 +152,7 @@ export const DocxDemo = () => {
             activePluginCount={activePluginCount}
             coverPage={coverPage}
             infoBox={infoBox}
+            preferFrontmatter={preferFrontmatter}
             headerFooterMode={headerFooterMode}
             headerMarkdown={headerMarkdown}
             footerMarkdown={footerMarkdown}
@@ -165,6 +168,7 @@ export const DocxDemo = () => {
             onChangeMarkdown={setMarkdown}
             onToggleCoverPage={toggleCoverPage}
             onToggleInfoBox={toggleInfoBox}
+            onTogglePreferFrontmatter={togglePreferFrontmatter}
             onChangeHeaderFooterMode={setHeaderFooterMode}
             onChangeHeaderMarkdown={setHeaderMarkdown}
             onChangeFooterMarkdown={setFooterMarkdown}

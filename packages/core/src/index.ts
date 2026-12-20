@@ -1,7 +1,7 @@
 import { Document, Packer } from "docx";
 import type { Root } from "mdast";
 import { toSections } from "./section";
-import type { ToDocxOptions } from "./utils";
+import type { ToDocxOptions } from "./types";
 
 /**
  * Converts an MDAST (Markdown Abstract Syntax Tree) into a DOCX document.

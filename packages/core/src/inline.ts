@@ -15,7 +15,7 @@ import type {
   IPlugin,
   MutableRunOptions,
   TemplateStyleMap,
-} from "./utils";
+} from "./types";
 import { warnOnce } from "./utils";
 
 /**

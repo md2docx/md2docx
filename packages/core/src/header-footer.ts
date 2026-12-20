@@ -16,7 +16,7 @@ import type {
   IDocxProps,
   IPlugin,
   ISectionProps,
-} from "./utils";
+} from "./types";
 
 /**
  * Resolves default spacing, border, and vertical text-offset options for

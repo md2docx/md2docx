@@ -22,7 +22,7 @@ import type {
   IPlugin,
   ISectionProps,
   ToDocxOptions,
-} from "./utils";
+} from "./types";
 import {
   DEFAULT_SECTION_PROPS,
   DEFAULT_TO_DOCX_OPTIONS,

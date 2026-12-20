@@ -35,7 +35,7 @@ import type {
   ISectionProps,
   TemplateStyleRole,
   TocOptions,
-} from "./utils";
+} from "./types";
 import {
   DEFAULT_HR_BORDER,
   DOCX_METADATA_MAP,

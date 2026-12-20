@@ -9,7 +9,7 @@ import {
   mergeOptions,
   resolveAutoLayout,
   warnOnce,
-} from "../src/utils";
+} from "./utils";
 
 describe.concurrent("mergeOptions", () => {
   it("should return defaultOptions if options is undefined", ({ expect }) => {

@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: required for testing */
 import { describe, expect, it } from "vitest";
-import { toDocx } from "../src";
+import { toDocx } from ".";
 
 describe("toDocx with frontmatter", () => {
   it("should capture basic frontmatter metadata into doc properties", async () => {

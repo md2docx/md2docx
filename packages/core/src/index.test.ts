@@ -9,9 +9,9 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { describe, expect, it, vi } from "vitest";
-import { toDocx } from "../src"; // Adjust path based on your setup
-import { toSections } from "../src/section";
-import { mergeSections, warnOnce } from "../src/utils";
+import { toDocx } from "."; // Adjust path based on your setup
+import { toSections } from "./section";
+import { mergeSections, warnOnce } from "./utils";
 
 let lastDocumentOptions: any = null;
 let lastDocumentInstance: any = null;
@@ -744,5 +744,54 @@ describe("Phase 2 OpenXML ergonomics", () => {
     const xml = await readDocXml(bytes);
     expect(xml).toContain("TOC");
     expect(xml).toContain("1-2");
+  });
+
+  it("supports ThematicBreakConfig for hr defaults, custom children, pageBreak parity, and sectionBreak props", async ({
+    expect,
+  }) => {
+    const ast = unified().use(remarkParse).parse("Above\n\n---\n\nBelow");
+
+    const defaultBytes = (await toDocx(ast)) as Uint8Array;
+    const defaultXml = await readDocXml(defaultBytes);
+    expect(defaultXml).toContain('w:color="334155"');
+    expect(defaultXml).toContain('w:sz="8"');
+
+    const textHrBytes = (await toDocx(ast, {
+      sectionProps: {
+        thematicBreak: { mode: "hr", children: "* * *" },
+      },
+    })) as Uint8Array;
+    const textHrXml = await readDocXml(textHrBytes);
+    expect(textHrXml).toContain("* * *");
+    expect(textHrXml).toContain('w:val="center"');
+
+    const astChildrenBytes = (await toDocx(ast, {
+      sectionProps: {
+        thematicBreak: {
+          mode: "hr",
+          children: [
+            { type: "strong", children: [{ type: "text", value: "❖" }] },
+          ],
+        },
+      },
+    })) as Uint8Array;
+    const astChildrenXml = await readDocXml(astChildrenBytes);
+    expect(astChildrenXml).toContain("❖");
+
+    const oddPageBytes = (await toDocx(ast, {
+      sectionProps: {
+        thematicBreak: { mode: "pageBreak", to: "odd" },
+      },
+    })) as Uint8Array;
+    const oddPageXml = await readDocXml(oddPageBytes);
+    expect(oddPageXml).toContain('w:val="oddPage"');
+
+    const secBreakBytes = (await toDocx(ast, {
+      sectionProps: {
+        thematicBreak: { mode: "sectionBreak", columns: 2 },
+      },
+    })) as Uint8Array;
+    const secBreakXml = await readDocXml(secBreakBytes);
+    expect(secBreakXml).toContain('w:num="2"');
   });
 });

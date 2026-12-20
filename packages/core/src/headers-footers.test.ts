@@ -1,7 +1,7 @@
 import type { Root } from "mdast";
 import { describe, expect, it } from "vitest";
-import { toDocx } from "../src/index";
-import { toSections } from "../src/section";
+import { toDocx } from "./index";
+import { toSections } from "./section";
 
 describe("headers and footers via toSections and toDocx", () => {
   const sampleHeaderAst: Root = {

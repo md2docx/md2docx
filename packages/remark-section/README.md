@@ -25,7 +25,7 @@
 
 ## ✨ Why @m2d/remark-section?
 
-- **Dual Fence Syntax (`section` & `layout`)**: Supports both `~~~section` / ` ```section ` and `~~~layout` / ` ```layout ` fenced blocks.
+- **Dual Fence Syntax (`section` & `layout`)**: Supports `~~~section` / ` ```section `, `~~~layout` / ` ```layout `, and HTML comment directives (`<!-- section: ... -->`), plus `default` / `end` / `reset` keywords and leading frontmatter defaults (`tree.data.defaultSectionProps`).
 - **Simple YAML + JSON Support**: Parses simple YAML key-value pairs (zero external YAML deps) and JSON objects (ideal for nested margins and LLM-generated blocks), or accepts a custom `parser`.
 - **Native `@m2d/core` Integration**: Emits `type: "section"` container nodes consumed directly by `toDocx` for per-section orientation, page size, margins, and headers/footers.
 

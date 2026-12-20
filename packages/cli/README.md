@@ -87,6 +87,7 @@ Options:
   -t, --title <title>      Document title
   -a, --author <author>    Document author
   -d, --description <desc> Document description
+  --prefer-frontmatter     Let frontmatter metadata/headers override CLI & config options
   -c, --config <file>      Use custom configuration file
   -i, --init [file]        Create default config file
   -h, --help               Show this help message

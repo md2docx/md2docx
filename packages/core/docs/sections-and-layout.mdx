@@ -89,7 +89,8 @@ Each section supports the full range of `docx` `ISectionOptions` properties, inc
 
 `ISectionProps` and `ToDocxOptions` also support Markdown-driven layout ergonomics:
 
-- **`thematicBreak`**: Controls how `---` renders — `"hr"` (horizontal rule, default), `"pageBreak"`, or `"sectionBreak"` (splits into a new Word section). Inline `<!-- pagebreak -->` HTML comments also emit a Word page break.
+- **`thematicBreak`**: Controls how `---` renders — `"hr"` (horizontal rule, default `1pt` `#334155` top border), `"pageBreak"`, `"sectionBreak"` (splits into a new Word section), or a `ThematicBreakConfig` object extending `IParagraphOptions` (`{ mode: "hr" | "pageBreak", ... }`, including `children` / `to: "next" | "odd" | "even"`) or `ISectionProps` (`{ mode: "sectionBreak", ... }`). Inline `<!-- pagebreak -->` HTML comments also emit a Word page break.
+- **`preferFrontmatter`**: When `true` on `ToDocxOptions`, frontmatter/default section properties (`root.data.defaultSectionProps`) override caller-provided `sectionProps` (default: `false`).
 - **`rtl` / `direction` / `columns`**: Pass `rtl: true` (or `direction: "rtl"`) to propagate `bidirectional: true` to paragraphs and runs, `direction: "vertical"` for vertical text (`tbRl`), and `columns: 2` for multi-column layouts.
 - **`toc` & `github-slugger` Bookmarks**: Pass `toc: true` or `toc: { title: "Contents", depth: 3 }` to insert a native Word `TableOfContents` field. Heading bookmarks use `github-slugger` (with `#` / `#top` resolving to Word's `_top` bookmark).
 
@@ -217,7 +218,7 @@ const docxBlob = await toDocx(mdast, {
 - **Tab-Stop Alignment (`\t`):** Separating header/footer content with `\t` automatically inserts `<w:tab/>` and right/center tab stops:
   - **1 `\t`:** Left-aligned + Right-aligned (`Left\tRight`)
   - **2 `\t`s:** Left-aligned + Centered + Right-aligned (`Left\tCenter\tRight`)
-- **Configurable Spacing, Borders & Vertical Alignment (`headerStyle` / `footerStyle`):** Defaults to subtle spacing (`160` twips below headers / `120` above footers), a `0.5pt` `#E2E8F0` divider rule, and `8` half-point vertical text centering when paired with inline images. Customize any field or pass `false` to disable:
+- **Configurable Spacing, Borders & Vertical Alignment (`headerStyle` / `footerStyle`):** Defaults to subtle spacing (`160` twips below headers / `120` above footers), a `0.5pt` `#E2E8F0` divider rule, and `8` half-point vertical text centering when paired with inline images. Customize any numeric/color field (set `spacing: 0`, `borderColor: ""`, `borderSize: 0`, or `textOffset: 0` to disable individually) or pass `headerStyle: false` / `footerStyle: false` to disable all default styling:
 
 ```typescript
 await toDocx(mdast, {

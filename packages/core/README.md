@@ -138,10 +138,12 @@ function toDocx(
   - **`sectionProps`** _(`ISectionProps`)_: Base layout and conversion configuration applied to sections (overridden by `SectionNode.data`):
     - `useTitle` _(boolean, default: `true`)_: Maps top-level `# Heading` to Word's `Title` style and demotes nested headings proportionally.
     - `trimInnerSpaces` _(boolean, default: `true`)_: Normalizes repeated whitespace in text runs.
+    - `thematicBreak` _(`ThematicBreakConfig`, default: `"hr"`)_: Controls how `---` renders (`"hr"`, `"pageBreak"`, `"sectionBreak"`, or an object extending `IParagraphOptions` / `ISectionProps`).
     - `headerAst` / `footerAst` _(`HeaderAst` | `FooterAst`)_: Pre-parsed MDAST `Root`, per-page `{ default?, first?, even? }` object, or `false`. **Note:** In Word (`.docx`), sections inherit headers and footers from the previous section when omitted; to suppress a header or footer for a specific section, you **must** explicitly pass `false`.
     - Plus standard `docx` `ISectionOptions` (margins, paper size, orientation, headers, footers).
   - **`autoLayout`** _(`AutoLayoutOptions`)_: Opt-in adaptive layout configuration (`enabled`, `autoScaleFont`, `autoRotate`, `autoResize`, `headerAst`/`footerAst`, `computeSectionProps`) shared across plugins.
-  - **`outputType`** _(default: `'blob'`)_: Target binary format (`"blob"`, `"buffer"`, `"arraybuffer"`, `"uint8array"`, etc.).
+  - **`preferFrontmatter`** _(boolean, default: `false`)_: When `true`, YAML/TOML frontmatter metadata and `root.data.defaultSectionProps` override caller-provided `docxProps` / `sectionProps`.
+  - **`outputType`** _(default: `'uint8array'`)_: Target binary format (`"uint8array"`, `"blob"`, `"buffer"`, `"arraybuffer"`, etc.).
 
 ---
 

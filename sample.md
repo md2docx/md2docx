@@ -861,6 +861,32 @@ type: continuous
 
 This content continues on the same page (`type: continuous`) before returning to trailing default layout.
 
+```section
+columns: 2
+type: continuous
+```
+
+### Multi-Column Layout (`columns: 2`)
+
+This continuous section flows across **two balanced columns**, ideal for executive summaries, glossaries, or dense reference notes.
+
+- **Columnar Flow:** Automatically maps `columns: 2` to `section.properties.column.count = 2`.
+- **Inherited Margins:** Retains the active page dimensions while splitting body content into side-by-side columns.
+
+```section
+rtl: true
+```
+
+### Right-to-Left Section (`rtl: true`)
+
+مرحبا بكم في **md2docx** — محرك تحويل Markdown إلى مستندات Word أصلية مع دعم كامل للنصوص من اليمين إلى اليسار (`bidirectional: true`).
+
+- يدعم الفقرات والعناوين والقوائم باللغة العربية والعبرية والفارسية.
+- يحافظ على تنسيق **النص الغامق** و`الكود المضمن` داخل الاتجاه من اليمين إلى اليسار.
+
+```section end
+```
+
 ### Wide Telemetry Matrix (Auto-Layout Candidate)
 
 > Enable `autoLayout: { enabled: true, autoScaleFont: true, autoRotate: true, autoResize: true }` (via `docxProps.autoLayout` or `tablePlugin({ layout })`) to automatically scale font size, rotate to Landscape, or resize to A3 when a table exceeds the printable width.

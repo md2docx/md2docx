@@ -9,12 +9,11 @@ import type { ToDocxOptions } from "./utils";
  * @param options - Conversion configuration (`plugins`, `docxProps`, `sectionProps`, `autoLayout`, `outputType`).
  * @returns A DOCX document in the specified format.
  */
-export const toDocx = async (astInput: Root, options: ToDocxOptions = {}) => {
-  const { outputType = "uint8array" } = options;
-  const docOptions = await toSections(astInput, options);
-  return Packer.pack(new Document(docOptions), outputType);
-};
+export const toDocx = async (astInput: Root, options?: ToDocxOptions) =>
+  Packer.pack(
+    new Document(await toSections(astInput, options)),
+    options?.outputType ?? "uint8array",
+  );
 
 export type * from "@m2d/mdast";
-export type * from "./utils";
-export { normalizeAutoLayoutOptions } from "./utils";
+export type * from "./types";

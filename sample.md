@@ -190,7 +190,8 @@ export const createDistributedEnterpriseDocumentPipelineConfig = (
   workspaceId,
   environment,
   concurrencyLimit,
-  telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events/and/something/very/very/long/here",
+  telemetryEndpoint:
+    "https://telemetry.md2docx.example.com/v2/ingest/events/and/something/very/very/long/here/ingest/events/and/something/very/very/long/here",
   retryPolicy: { maxAttempts: 5, backoffMs: 250 },
 });
 ```

@@ -416,6 +416,7 @@ export const useDocxDemo = () => {
         error: null,
         renderTimeMs,
       });
+      setViewMode("docx");
 
       const targetLabel =
         TARGETS.find((t) => t.id === selectedTarget)?.name || "Client Engine";
@@ -488,6 +489,7 @@ export const useDocxDemo = () => {
         error: null,
         renderTimeMs: serverRenderMs,
       });
+      setViewMode("docx");
 
       const targetLabel =
         TARGETS.find((t) => t.id === selectedTarget)?.name || "Server API";

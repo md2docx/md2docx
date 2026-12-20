@@ -12,7 +12,7 @@ import {
 import GithubSlugger from "github-slugger";
 import type { Root, RootContent } from "mdast";
 import { buildTocNodes, createBlockProcessor } from "./block";
-import { compileHeaderFooter } from "./header-footer";
+import { compileHeaderFooter, type HeaderFooterCache } from "./header-footer";
 import type {
   Definitions,
   DocxSection,
@@ -44,6 +44,7 @@ interface CompileSectionContentOptions {
   headingSlugs?: Set<string>;
   headerFooterKind?: "header" | "footer" | false;
   preferFrontmatter?: boolean;
+  headerFooterCache?: HeaderFooterCache;
 }
 
 /**
@@ -78,6 +79,7 @@ const compileSectionContent = async (
     headingSlugs,
     headerFooterKind = false,
     preferFrontmatter = false,
+    headerFooterCache,
   }: CompileSectionContentOptions,
 ): Promise<DocxSection> => {
   const {
@@ -113,6 +115,7 @@ const compileSectionContent = async (
     sectionProps: rawSectionProps,
     docxProps,
     plugins,
+    cache: headerFooterCache,
     compileContent: compileSectionContent,
   };
   const [generatedHeaders, generatedFooters] = await Promise.all([
@@ -348,6 +351,7 @@ export const toSections = async (
       footnoteDefinitions,
       sectionProps: effectiveSectionProps,
       preferFrontmatter,
+      headerFooterCache: new Map(),
     };
 
     const footnoteOffset = Object.keys(footnotes).length;

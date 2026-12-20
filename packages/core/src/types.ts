@@ -130,6 +130,8 @@ export interface HeaderFooterStyleOptions {
   borderSize?: number;
   /** Vertical text offset in half-points when a header/footer paragraph contains an inline image. Set to `0` to disable. @default 8 */
   textOffset?: number;
+  /** Enable right-to-left (`bidirectional: true`) on compiled header/footer paragraphs. @default false */
+  rtl?: boolean;
 }
 
 /**

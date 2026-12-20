@@ -1,3 +1,4 @@
+import { TextRun } from "docx";
 import type { Root } from "mdast";
 import { describe, expect, it } from "vitest";
 import { toDocx } from "./index";
@@ -177,5 +178,126 @@ describe("headers and footers via toSections and toDocx", () => {
     expect(customHeaderStr).toContain("240");
     expect(customHeaderStr).toContain("2563EB");
     expect(suppressedFooterStr).not.toContain("E2E8F0");
+  });
+
+  it("compiles shared headerAst once across multiple sections without mutating source AST", async () => {
+    const sharedHeaderAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "image", url: "https://example.com/logo.png", alt: "Logo" },
+            { type: "text", value: "\tBrand Header" },
+          ],
+        },
+      ],
+    };
+
+    const rootNode: Root = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          data: {},
+          children: [
+            { type: "paragraph", children: [{ type: "text", value: "Sec 1" }] },
+          ],
+        } as unknown as Root["children"][number],
+        {
+          type: "section",
+          data: {
+            properties: { page: { size: { orientation: "landscape" } } },
+          },
+          children: [
+            { type: "paragraph", children: [{ type: "text", value: "Sec 2" }] },
+          ],
+        } as unknown as Root["children"][number],
+        {
+          type: "section",
+          data: {},
+          children: [
+            { type: "paragraph", children: [{ type: "text", value: "Sec 3" }] },
+          ],
+        } as unknown as Root["children"][number],
+      ],
+    };
+
+    let headerPreprocessCount = 0;
+
+    const mutatingPlugin = {
+      preprocess: (root: Root) => {
+        if (
+          (root as { data?: { isHeaderFooter?: boolean } }).data?.isHeaderFooter
+        ) {
+          headerPreprocessCount++;
+        }
+      },
+      inline: (node: { type: string }) => {
+        if (node.type === "image") {
+          node.type = "";
+          return [new TextRun({ text: "[LOGO]" })];
+        }
+        return [];
+      },
+    };
+
+    const { sections } = await toSections(rootNode, {
+      plugins: [mutatingPlugin],
+      sectionProps: { headerAst: sharedHeaderAst },
+    });
+
+    expect(sections).toHaveLength(3);
+    // Preprocessed once across all sections (portrait + landscape), while each section gets its own Header instance & tab stops
+    expect(headerPreprocessCount).toBe(1);
+    expect(sections[0].headers?.default).not.toBe(sections[1].headers?.default);
+    expect(JSON.stringify(sections[0].headers?.default)).toContain("9026");
+    expect(JSON.stringify(sections[1].headers?.default)).toContain("13958");
+    expect(sharedHeaderAst.children[0]).toMatchObject({
+      children: [{ type: "image" }, { type: "text" }],
+    });
+    for (const sec of sections) {
+      expect(JSON.stringify(sec.headers?.default)).toContain("[LOGO]");
+    }
+    const packed = await toDocx(rootNode, {
+      plugins: [mutatingPlugin],
+      sectionProps: { headerAst: sharedHeaderAst },
+    });
+    expect(packed).toBeInstanceOf(Uint8Array);
+  });
+
+  it("keeps headers/footers LTR on RTL body sections unless headerStyle/footerStyle sets rtl: true", async () => {
+    const rootNode: Root = {
+      type: "root",
+      children: [
+        { type: "paragraph", children: [{ type: "text", value: "مرحبا" }] },
+      ],
+    };
+
+    const {
+      sections: [ltrHeaderSec],
+    } = await toSections(rootNode, {
+      sectionProps: {
+        rtl: true,
+        headerAst: sampleHeaderAst,
+        footerAst: sampleFooterAst,
+      },
+    });
+    expect(JSON.stringify(ltrHeaderSec.headers?.default)).not.toContain("bidi");
+    expect(JSON.stringify(ltrHeaderSec.footers?.default)).not.toContain("bidi");
+
+    const {
+      sections: [rtlHeaderSec],
+    } = await toSections(rootNode, {
+      sectionProps: {
+        rtl: true,
+        headerAst: sampleHeaderAst,
+        footerAst: sampleFooterAst,
+        headerStyle: { rtl: true },
+        footerStyle: { rtl: true },
+      },
+    });
+    expect(JSON.stringify(rtlHeaderSec.headers?.default)).toContain("bidi");
+    expect(JSON.stringify(rtlHeaderSec.footers?.default)).toContain("bidi");
   });
 });

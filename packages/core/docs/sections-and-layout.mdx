@@ -215,10 +215,10 @@ const docxBlob = await toDocx(mdast, {
 
 - **Full Plugin Preprocessing:** Images (`![logo](https://.../logo.png)`), links, formatting, and HTML inside headers/footers are preprocessed automatically by active plugins, with unhinted header/footer images automatically capped to `0.3 in` height.
 - **Dynamic Page Numbers (`%page%` / `%pages%`):** Automatically expanded to Word `PAGE` and `NUMPAGES` fields (`PageNumber.CURRENT` / `PageNumber.TOTAL_PAGES`).
-- **Tab-Stop Alignment (`\t`):** Separating header/footer content with `\t` automatically inserts `<w:tab/>` and right/center tab stops:
+- **Tab-Stop Alignment (`\t`):** Separating header/footer content with `\t` automatically inserts `<w:tab/>` and right/center tab stops sized to the section's printable width (portrait, landscape, A3, Letter, and custom margins):
   - **1 `\t`:** Left-aligned + Right-aligned (`Left\tRight`)
   - **2 `\t`s:** Left-aligned + Centered + Right-aligned (`Left\tCenter\tRight`)
-- **Configurable Spacing, Borders & Vertical Alignment (`headerStyle` / `footerStyle`):** Defaults to subtle spacing (`160` twips below headers / `120` above footers), a `0.5pt` `#E2E8F0` divider rule, and `8` half-point vertical text centering when paired with inline images. Customize any numeric/color field (set `spacing: 0`, `borderColor: ""`, `borderSize: 0`, or `textOffset: 0` to disable individually) or pass `headerStyle: false` / `footerStyle: false` to disable all default styling:
+- **Configurable Spacing, Borders, RTL & Vertical Alignment (`headerStyle` / `footerStyle`):** Defaults to subtle spacing (`160` twips below headers / `120` above footers), a `0.5pt` `#E2E8F0` divider rule, `8` half-point vertical text centering when paired with inline images, and LTR direction (`rtl: false` even on RTL body sections unless `rtl: true` is passed on `headerStyle`/`footerStyle`). Customize any field (set `spacing: 0`, `borderColor: ""`, `borderSize: 0`, or `textOffset: 0` to disable individually) or pass `headerStyle: false` / `footerStyle: false` to disable all default styling:
 
 ```typescript
 await toDocx(mdast, {

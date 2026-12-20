@@ -12,7 +12,6 @@ import {
   TableCell,
   TableOfContents,
   TableRow,
-  TabStopPosition,
   TabStopType,
   TextRun,
   WidthType,
@@ -39,6 +38,7 @@ import type {
 import {
   DEFAULT_HR_BORDER,
   DOCX_METADATA_MAP,
+  getSectionPrintableWidth,
   getTextContent,
   resolveThematicBreakConfig,
   warnOnce,
@@ -240,6 +240,8 @@ export const createBlockProcessor = (
           const tabCount = headerFooterKind
             ? (getTextContent(node).match(/\t/g)?.length ?? 0)
             : 0;
+          const hfPrintableWidth =
+            tabCount > 0 ? getSectionPrintableWidth(sectionProps) : 0;
           const autoTabStops =
             tabCount > 0 && !newParaProps.tabStops
               ? {
@@ -248,17 +250,17 @@ export const createBlockProcessor = (
                       ? [
                           {
                             type: TabStopType.CENTER,
-                            position: Math.round(TabStopPosition.MAX / 2),
+                            position: Math.round(hfPrintableWidth / 2),
                           },
                           {
                             type: TabStopType.RIGHT,
-                            position: TabStopPosition.MAX,
+                            position: hfPrintableWidth,
                           },
                         ]
                       : [
                           {
                             type: TabStopType.RIGHT,
-                            position: TabStopPosition.MAX,
+                            position: hfPrintableWidth,
                           },
                         ],
                 }

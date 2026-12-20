@@ -61,7 +61,8 @@ export const DocxDemo = () => {
     resetPluginOptions,
     handleClearCache,
     handleResetText,
-    handleExportDocx,
+    handleCompileDocx,
+    handleDownloadDocx,
     generatedCode,
     previewAstRef,
     liveBlob,
@@ -183,12 +184,14 @@ export const DocxDemo = () => {
             clientLoading={clientLoading}
             serverLoading={serverLoading}
             hasMarkdown={Boolean(markdown.trim())}
+            hasDocx={Boolean(liveBlob)}
             errorMsg={errorMsg}
             authState={authState}
             onGitHubLogin={handleGitHubLogin}
             onGitHubLogout={handleGitHubLogout}
             onSelectExecutionMode={setExecutionMode}
-            onExportDocx={handleExportDocx}
+            onCompileDocx={handleCompileDocx}
+            onDownloadDocx={handleDownloadDocx}
           />
         </div>
       </div>

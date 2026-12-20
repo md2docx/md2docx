@@ -8,6 +8,7 @@ import {
   FileText,
   Layers,
   Loader2,
+  Play,
   RotateCcw,
   ShieldCheck,
   Sliders,
@@ -70,7 +71,8 @@ export default function PlaygroundPage() {
     resetPluginOptions,
     handleClearCache,
     handleResetText,
-    handleExportDocx,
+    handleCompileDocx,
+    handleDownloadDocx,
     generatedCode,
     liveBlob,
     liveBlobLoading,
@@ -255,25 +257,37 @@ export default function PlaygroundPage() {
             </Link>
           </Button>
 
-          {/* Primary Export Button */}
+          {/* Compile & Download Buttons */}
           <Button
             size="sm"
-            onClick={handleExportDocx}
+            onClick={handleCompileDocx}
             disabled={clientLoading || serverLoading || !markdown.trim()}
             className="h-8 text-xs font-semibold shadow-xs"
           >
             {clientLoading || serverLoading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                Exporting...
+                Compiling...
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5 mr-1.5" />
-                Export .docx
+                <Play className="w-3.5 h-3.5 mr-1.5" />
+                Compile DOCX
               </>
             )}
           </Button>
+
+          {liveBlob && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleDownloadDocx}
+              className="h-8 text-xs font-medium border border-border"
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5" />
+              Download
+            </Button>
+          )}
         </div>
       </header>
 
@@ -455,7 +469,7 @@ description: "Comprehensive system architecture overview and engineering roadmap
             error={liveBlobError}
             renderTimeMs={liveBlobRenderTimeMs}
             className="h-full"
-            onRetry={handleExportDocx}
+            onRetry={handleCompileDocx}
           />
         </section>
       </main>

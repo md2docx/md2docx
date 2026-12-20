@@ -417,11 +417,6 @@ export const useDocxDemo = () => {
         renderTimeMs,
       });
 
-      downloadBlob(
-        docxBlob,
-        getPresetDocxFilename(selectedPreset, selectedTarget, "client"),
-      );
-
       const targetLabel =
         TARGETS.find((t) => t.id === selectedTarget)?.name || "Client Engine";
 
@@ -487,10 +482,12 @@ export const useDocxDemo = () => {
       const networkTimeMs = Math.max(0, totalTimeMs - serverRenderMs);
       const sizeKb = Number((blob.size / 1024).toFixed(1));
 
-      downloadBlob(
+      setLiveBlobState({
+        key: previewConfigKey,
         blob,
-        getPresetDocxFilename(selectedPreset, selectedTarget, "server"),
-      );
+        error: null,
+        renderTimeMs: serverRenderMs,
+      });
 
       const targetLabel =
         TARGETS.find((t) => t.id === selectedTarget)?.name || "Server API";
@@ -535,12 +532,20 @@ export const useDocxDemo = () => {
     ],
   );
 
-  const handleExportDocx = () => {
+  const handleCompileDocx = () => {
     if (executionMode === "client") {
       handleClientGenerate();
     } else {
       handleServerGenerate();
     }
+  };
+
+  const handleDownloadDocx = () => {
+    if (!liveBlob) return;
+    downloadBlob(
+      liveBlob,
+      getPresetDocxFilename(selectedPreset, selectedTarget, executionMode),
+    );
   };
 
   return {
@@ -599,7 +604,8 @@ export const useDocxDemo = () => {
     handleResetText,
     handleClientGenerate,
     handleServerGenerate,
-    handleExportDocx,
+    handleCompileDocx,
+    handleDownloadDocx,
     generatedCode,
     previewAstRef,
     liveBlob,

@@ -2,14 +2,14 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
-  FileDown,
+  Download,
   Loader2,
   LogOut,
+  Play,
   Server,
   Sparkles,
   Zap,
 } from "lucide-react";
-import { Button } from "../ui/button";
 import type { ExecutionMode, TimingResult } from "./types";
 import type { GitHubAuthState } from "./use-docx-demo";
 
@@ -30,12 +30,14 @@ interface ActionBarProps {
   clientLoading: boolean;
   serverLoading: boolean;
   hasMarkdown: boolean;
+  hasDocx: boolean;
   errorMsg: string | null;
   authState: GitHubAuthState;
   onGitHubLogin: () => void;
   onGitHubLogout: () => void;
   onSelectExecutionMode: (mode: ExecutionMode) => void;
-  onExportDocx: () => void;
+  onCompileDocx: () => void;
+  onDownloadDocx: () => void;
 }
 
 export const ActionBar = ({
@@ -44,12 +46,14 @@ export const ActionBar = ({
   clientLoading,
   serverLoading,
   hasMarkdown,
+  hasDocx,
   errorMsg,
   authState,
   onGitHubLogin,
   onGitHubLogout,
   onSelectExecutionMode,
-  onExportDocx,
+  onCompileDocx,
+  onDownloadDocx,
 }: ActionBarProps) => {
   const loading = clientLoading || serverLoading;
 
@@ -104,7 +108,8 @@ export const ActionBar = ({
             <div className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               <span>
-                Click compile below to execute with selected target & plugins
+                Manual compile — select target, runtime & plugins, then click{" "}
+                <strong>Compile DOCX</strong>
               </span>
             </div>
           )}
@@ -167,45 +172,41 @@ export const ActionBar = ({
                 </button>
               </div>
             ) : (
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={onGitHubLogin}
-                className="text-xs h-9 px-3 gap-1.5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:bg-muted transition-colors cursor-pointer"
                 title="Sign in with GitHub for Sponsor priority queue and higher limits"
               >
                 <GitHubIcon className="w-3.5 h-3.5" />
                 <span>Sponsor Login</span>
-              </Button>
+              </button>
             ))}
 
-          {/* Unified Export Button */}
-          <Button
-            size="sm"
-            onClick={onExportDocx}
+          <button
+            type="button"
+            onClick={onCompileDocx}
             disabled={loading || !hasMarkdown}
-            className="text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 h-9 cursor-pointer shadow-xs gap-1.5"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>
-                  {executionMode === "client"
-                    ? "Compiling in Browser..."
-                    : "Rendering on Server..."}
-                </span>
-              </>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <>
-                <FileDown className="w-4 h-4" />
-                <span>
-                  Export DOCX (
-                  {executionMode === "client" ? "Browser" : "Node.js"})
-                </span>
-              </>
+              <Play className="w-3.5 h-3.5" />
             )}
-          </Button>
+            <span>{loading ? "Compiling..." : "Compile DOCX"}</span>
+          </button>
+
+          {hasDocx && (
+            <button
+              type="button"
+              onClick={onDownloadDocx}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download</span>
+            </button>
+          )}
         </div>
       </div>
     </>

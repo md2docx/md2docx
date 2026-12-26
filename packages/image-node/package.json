@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "docx": "^9.17.0",
+    "docx": "^9.21.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "sharp": "^0.35.6",

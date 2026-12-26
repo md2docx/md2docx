@@ -59,7 +59,7 @@
     "@m2d/remark-docx-node": "workspace:*",
     "@m2d/remark-section": "workspace:*",
     "@turboforge/cli-kit": "latest",
-    "docx": "^9.17.0",
+    "docx": "^9.21.0",
     "mdast2docx": "workspace:*",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",

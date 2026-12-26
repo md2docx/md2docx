@@ -39,6 +39,9 @@ const findHyperlinkUrl = (paragraphs: any[]): string | undefined => {
   for (const p of paragraphs || []) {
     if (Array.isArray(p.root)) {
       for (const child of p.root) {
+        if (child.rootKey === "w:externalHyperlink" && child.options?.link) {
+          return child.options.link;
+        }
         if (child.rootKey === "w:hyperlink" && child.linkId) {
           const rels =
             lastDocumentInstance?.documentWrapper?.Relationships?.root || [];

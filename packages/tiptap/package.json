@@ -55,7 +55,7 @@
     }
   },
   "devDependencies": {
-    "@tiptap/core": "^3.35.2",
+    "@tiptap/core": "^3.35.3",
     "@types/node": "latest",
     "tsup": "latest",
     "typescript": "latest"

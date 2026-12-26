@@ -68,8 +68,8 @@
   "devDependencies": {
     "@types/node": "latest",
     "@types/unist": "^3.0.3",
-    "docx": "^9.17.0",
-    "mermaid": "^13.0.0-beta.6",
+    "docx": "^9.21.0",
+    "mermaid": "^13.0.0",
     "tsup": "latest",
     "typescript": "latest"
   },

@@ -15,7 +15,7 @@
     "@m2d/code-shiki": "workspace:*",
     "@m2d/remark-docx-node": "workspace:*",
     "@m2d/remark-section": "workspace:*",
-    "hono": "^5.0.3",
+    "hono": "^5.0.5",
     "mdast": "^3.0.0",
     "mdast2docx": "workspace:*",
     "remark-frontmatter": "^5.0.0",
@@ -25,7 +25,7 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "tsx": "^4.23.16",

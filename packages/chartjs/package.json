@@ -45,7 +45,7 @@
   "dependencies": {
     "@m2d/cache": "workspace:*",
     "@m2d/core": "workspace:*",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "smol-toml": "^1.9.1"
   },
   "peerDependencies": {
@@ -54,7 +54,7 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
-    "docx": "^9.17.0",
+    "docx": "^9.21.0",
     "tsup": "latest",
     "typescript": "latest"
   },

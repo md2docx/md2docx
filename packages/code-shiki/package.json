@@ -53,8 +53,8 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
-    "docx": "^9.17.0",
-    "shiki": "^4.6.1",
+    "docx": "^9.21.0",
+    "shiki": "^4.8.2",
     "tsup": "latest",
     "typescript": "latest"
   },

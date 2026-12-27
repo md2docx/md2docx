@@ -287,6 +287,7 @@ app.use(
     origin: allowedOrigins,
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
+    maxAge: 86400,
     exposeHeaders: [
       "X-Render-Time",
       "X-Render-Queue-Wait",

@@ -1,5 +1,13 @@
 # @m2d/html-node
 
+## 2.0.8
+
+### Patch Changes
+
+- Updated dependencies [[`bd8941a`](https://github.com/md2docx/md2docx/commit/bd8941ae69f77eba84fd02245acfd7d18b4704de), [`b0dff54`](https://github.com/md2docx/md2docx/commit/b0dff54440d10681c26e6231282ff08d3e4a3593), [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346)]:
+  - @m2d/core@2.6.0
+  - @m2d/html@2.0.8
+
 ## 2.0.7
 
 ### Patch Changes

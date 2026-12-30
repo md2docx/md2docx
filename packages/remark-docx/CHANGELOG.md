@@ -1,5 +1,29 @@
 # @m2d/remark-docx
 
+## 2.3.0
+
+### Minor Changes
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346) Thanks [@mayank1513](https://github.com/mayank1513)! - Support `thematicBreak: "none"` to ignore/omit Markdown thematic breaks (`---`) during DOCX compilation and in `~~~section` directives.
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`8b5bcde`](https://github.com/md2docx/md2docx/commit/8b5bcded69992d28b290e4ddbaab330593df4559) Thanks [@mayank1513](https://github.com/mayank1513)! - Re-export `@m2d/editorial` from `mdast2docx/plugins` and wire opt-in `pluginProps.editorial` (`boolean | EditorialPluginOptions`) through `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/md2docx`, and `@m2d/cli`.
+
+### Patch Changes
+
+- Updated dependencies [[`853afed`](https://github.com/md2docx/md2docx/commit/853afed0395ff8234263432c95dd39567c99dacc), [`3f2f3b8`](https://github.com/md2docx/md2docx/commit/3f2f3b8362cc6bc977c36d0fd6ef4fc59922c20e), [`bd8941a`](https://github.com/md2docx/md2docx/commit/bd8941ae69f77eba84fd02245acfd7d18b4704de), [`f39118a`](https://github.com/md2docx/md2docx/commit/f39118a2cd9e09fa2b437d1e063d2bff97e0af36), [`b0dff54`](https://github.com/md2docx/md2docx/commit/b0dff54440d10681c26e6231282ff08d3e4a3593), [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346)]:
+  - @m2d/chartjs@0.1.3
+  - @m2d/editorial@0.1.0
+  - @m2d/frontmatter@2.1.0
+  - @m2d/core@2.6.0
+  - @m2d/table@2.0.8
+  - @m2d/list@2.1.0
+  - @m2d/code@2.1.7
+  - @m2d/emoji@2.0.8
+  - @m2d/html@2.0.8
+  - @m2d/image@2.1.7
+  - @m2d/math@2.0.8
+  - @m2d/mermaid-pele@0.1.3
+
 ## 2.2.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # @m2d/core
 
+## 2.6.0
+
+### Minor Changes
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346) Thanks [@mayank1513](https://github.com/mayank1513)! - Support `thematicBreak: "none"` to ignore/omit Markdown thematic breaks (`---`) during DOCX compilation and in `~~~section` directives.
+
+### Patch Changes
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`bd8941a`](https://github.com/md2docx/md2docx/commit/bd8941ae69f77eba84fd02245acfd7d18b4704de) Thanks [@mayank1513](https://github.com/mayank1513)! - Default header and footer font size to `0.6x` the document default run size when no explicit `size` is provided, and fix the duplicate `data` destructure in `@m2d/table`.
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`b0dff54`](https://github.com/md2docx/md2docx/commit/b0dff54440d10681c26e6231282ff08d3e4a3593) Thanks [@mayank1513](https://github.com/mayank1513)! - Fix solid black table header backgrounds by using `ShadingType.CLEAR` instead of `ShadingType.SOLID` (with a neutral `#F1F5F9` default header fill and `#CBD5E1` borders), and render tables inside document headers/footers as borderless, unshaded layout tables without inner-cell divider borders.
+
 ## 2.5.0
 
 ### Minor Changes

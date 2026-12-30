@@ -450,7 +450,6 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
                 : undefined);
 
             const {
-              data: _firstRowCellData,
               shading: _firstRowCellShading,
               borders: _firstRowCellBorders,
               ...restFirstRowCellProps

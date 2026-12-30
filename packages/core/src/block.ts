@@ -204,6 +204,14 @@ export const createBlockProcessor = (
   const thematicBreak = resolveThematicBreakConfig(sectionProps?.thematicBreak);
   const { paraOptions: hfParaOptions, textOffset: hfTextOffset } =
     resolveHeaderFooterParaOptions(headerFooterKind, sectionProps);
+  const rawDocRunSize = docxProps?.styles?.default?.document?.run?.size;
+  const hfBaseSize =
+    typeof rawDocRunSize === "number" && Number.isFinite(rawDocRunSize)
+      ? rawDocRunSize
+      : 24;
+  const hfDefaultFontSize = headerFooterKind
+    ? Math.round(hfBaseSize * 0.6)
+    : undefined;
 
   const processBlockNodeChildren: BlockNodeChildrenProcessor = (
     parent,
@@ -277,9 +285,11 @@ export const createBlockProcessor = (
                 (c as { type?: string; _type?: string })._type ?? c.type;
               return t === "image" || t === "svg" || t === "imageReference";
             });
-          const inlineRunProps = hasInlineImage
-            ? { position: hfTextOffset, ...newParaProps }
-            : newParaProps;
+          const inlineRunProps = {
+            ...(hfDefaultFontSize ? { size: hfDefaultFontSize } : {}),
+            ...(hasInlineImage ? { position: hfTextOffset } : {}),
+            ...newParaProps,
+          };
           const templateParaStyle = !preStyles.style
             ? newParaProps.bullet
               ? styleMap?.listParagraph

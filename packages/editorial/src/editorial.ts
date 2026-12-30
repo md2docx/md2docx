@@ -135,8 +135,10 @@ export interface EditorialPluginOptions {
   useFrontmatter?: boolean;
 }
 
+/** Strips an optional leading `#` from a hex color string. */
 const stripHexHash = (color: string): string => color.replace(/^#/, "");
 
+/** Extracts concatenated plain text from an MDAST node tree. */
 const getPlainText = (node: RootContent): string => {
   if ("value" in node && typeof node.value === "string") return node.value;
   if ("children" in node && Array.isArray(node.children)) {
@@ -145,15 +147,22 @@ const getPlainText = (node: RootContent): string => {
   return "";
 };
 
+/** Returns `true` when a paragraph contains only visual nodes (image/SVG) and no text. */
 const isVisualOnlyParagraph = (node: RootContent): boolean => {
   if (node.type !== "paragraph" || !Array.isArray(node.children)) return false;
-  const hasVisual = node.children.some((c) => {
-    const t = (c as { type?: string; _type?: string })._type ?? c.type;
-    return t === "image" || t === "svg" || t === "imageReference";
+  const hasVisual = node.children.some((child) => {
+    const childType =
+      (child as { type?: string; _type?: string })._type ?? child.type;
+    return (
+      childType === "image" ||
+      childType === "svg" ||
+      childType === "imageReference"
+    );
   });
   return hasVisual && !getPlainText(node).trim();
 };
 
+/** Creates a single-text-run MDAST `paragraph` node with attached DOCX styling data. */
 const createStyledParagraph = (
   text: string,
   data: Record<string, unknown>,
@@ -163,6 +172,7 @@ const createStyledParagraph = (
   data: data as Paragraph["data"],
 });
 
+/** Resolves effective kicker text and style options from config or frontmatter. */
 const resolveKicker = (
   opt: EditorialPluginOptions["kicker"],
   fm?: Record<string, unknown>,
@@ -181,6 +191,7 @@ const resolveKicker = (
   return text ? { text, opts } : undefined;
 };
 
+/** Resolves effective subtitle text and style options from config or frontmatter. */
 const resolveSubtitle = (
   opt: EditorialPluginOptions["subtitle"],
   fm?: Record<string, unknown>,
@@ -194,6 +205,7 @@ const resolveSubtitle = (
   return text ? { text, opts } : undefined;
 };
 
+/** Resolves effective byline metadata text and style options from config or frontmatter. */
 const resolveByline = (
   opt: EditorialPluginOptions["byline"],
   fm?: Record<string, unknown>,
@@ -240,6 +252,102 @@ const resolveByline = (
   return { text: parts.join(opts.separator ?? " · "), opts };
 };
 
+/** Builds the title block sequence (`kicker` → `Title` → `subtitle` → `byline`). */
+const buildTitleNodes = (
+  titleNode: RootContent,
+  options: EditorialPluginOptions,
+  fm?: Record<string, unknown>,
+): RootContent[] => {
+  const nodes: RootContent[] = [];
+  const kicker = resolveKicker(options.kicker, fm);
+  const subtitle = resolveSubtitle(options.subtitle, fm);
+  const byline = resolveByline(options.byline, fm);
+
+  if (kicker) {
+    nodes.push(
+      createStyledParagraph(kicker.text, {
+        keepNext: true,
+        spacing: { before: 0, after: 40 },
+        ...kicker.opts.paragraph,
+        size: kicker.opts.size ?? 18,
+        color: stripHexHash(kicker.opts.color ?? "2563EB"),
+        bold: kicker.opts.bold !== false,
+        allCaps: kicker.opts.allCaps !== false,
+        characterSpacing: kicker.opts.characterSpacing ?? 40,
+      }),
+    );
+  }
+
+  nodes.push(titleNode);
+
+  if (subtitle) {
+    nodes.push(
+      createStyledParagraph(subtitle.text, {
+        style: "Subtitle",
+        keepNext: true,
+        spacing: { before: 40, after: 120 },
+        ...subtitle.opts.paragraph,
+        size: subtitle.opts.size ?? 28,
+        color: stripHexHash(subtitle.opts.color ?? "475569"),
+        ...(subtitle.opts.italic ? { italics: true } : {}),
+      }),
+    );
+  }
+
+  if (byline) {
+    nodes.push(
+      createStyledParagraph(byline.text, {
+        spacing: { before: 40, after: byline.opts.spacingAfter ?? 200 },
+        ...byline.opts.paragraph,
+        size: byline.opts.size ?? 20,
+        color: stripHexHash(byline.opts.color ?? "64748B"),
+      }),
+    );
+  }
+
+  return nodes;
+};
+
+/** Applies lead-paragraph styling data while preserving existing spacing overrides. */
+const applyLeadData = (
+  node: Paragraph,
+  leadOpts: LeadParagraphStyleOptions,
+): void => {
+  const existingData = (node.data ?? {}) as Record<string, unknown>;
+  const { spacing: existingSpacing, ...restExistingData } = existingData;
+  node.data = {
+    ...leadOpts.paragraph,
+    size: leadOpts.size ?? 26,
+    color: stripHexHash(leadOpts.color ?? "475569"),
+    ...(leadOpts.italic ? { italics: true } : {}),
+    ...restExistingData,
+    spacing: {
+      after: leadOpts.spacingAfter ?? 200,
+      ...(typeof existingSpacing === "object" && existingSpacing
+        ? (existingSpacing as Record<string, unknown>)
+        : {}),
+    },
+  } as Paragraph["data"];
+};
+
+/** Applies caption styling data to a paragraph immediately following a visual or table. */
+const applyCaptionData = (
+  node: Paragraph,
+  captionOpts: CaptionStyleOptions,
+): void => {
+  const existingData = (node.data ?? {}) as Record<string, unknown>;
+  node.data = {
+    style: "Caption",
+    alignment: captionOpts.alignment ?? "center",
+    spacing: captionOpts.spacing ?? { before: 40, after: 160 },
+    ...captionOpts.paragraph,
+    size: captionOpts.size ?? 20,
+    color: stripHexHash(captionOpts.color ?? "64748B"),
+    ...(captionOpts.italic !== false ? { italics: true } : {}),
+    ...existingData,
+  } as Paragraph["data"];
+};
+
 /**
  * Transforms a list of block children in place to apply editorial constructs
  * (`kicker`, `subtitle`, `byline`, `leadParagraph`, and `caption`).
@@ -281,52 +389,7 @@ const applyEditorialToChildren = (
 
     if (node.type === "heading" && node.depth === 1 && !state.titleHandled) {
       state.titleHandled = true;
-      const kicker = resolveKicker(options.kicker, fm);
-      const subtitle = resolveSubtitle(options.subtitle, fm);
-      const byline = resolveByline(options.byline, fm);
-
-      if (kicker) {
-        out.push(
-          createStyledParagraph(kicker.text, {
-            keepNext: true,
-            spacing: { before: 0, after: 40 },
-            ...kicker.opts.paragraph,
-            size: kicker.opts.size ?? 18,
-            color: stripHexHash(kicker.opts.color ?? "2563EB"),
-            bold: kicker.opts.bold !== false,
-            allCaps: kicker.opts.allCaps !== false,
-            characterSpacing: kicker.opts.characterSpacing ?? 40,
-          }),
-        );
-      }
-
-      out.push(node);
-
-      if (subtitle) {
-        out.push(
-          createStyledParagraph(subtitle.text, {
-            style: "Subtitle",
-            keepNext: true,
-            spacing: { before: 40, after: 120 },
-            ...subtitle.opts.paragraph,
-            size: subtitle.opts.size ?? 28,
-            color: stripHexHash(subtitle.opts.color ?? "475569"),
-            ...(subtitle.opts.italic ? { italics: true } : {}),
-          }),
-        );
-      }
-
-      if (byline) {
-        out.push(
-          createStyledParagraph(byline.text, {
-            spacing: { before: 40, after: byline.opts.spacingAfter ?? 200 },
-            ...byline.opts.paragraph,
-            size: byline.opts.size ?? 20,
-            color: stripHexHash(byline.opts.color ?? "64748B"),
-          }),
-        );
-      }
-
+      out.push(...buildTitleNodes(node, options, fm));
       expectLead = leadEnabled;
       expectCaption = false;
       continue;
@@ -335,35 +398,11 @@ const applyEditorialToChildren = (
     if (node.type === "paragraph") {
       const isVisualOnly = isVisualOnlyParagraph(node);
       if (expectLead && !isVisualOnly && leadEnabled) {
-        const existingData = (node.data ?? {}) as Record<string, unknown>;
-        const { spacing: existingSpacing, ...restExistingData } = existingData;
-        node.data = {
-          ...leadOpts.paragraph,
-          size: leadOpts.size ?? 26,
-          color: stripHexHash(leadOpts.color ?? "475569"),
-          ...(leadOpts.italic ? { italics: true } : {}),
-          ...restExistingData,
-          spacing: {
-            after: leadOpts.spacingAfter ?? 200,
-            ...(typeof existingSpacing === "object" && existingSpacing
-              ? (existingSpacing as Record<string, unknown>)
-              : {}),
-          },
-        } as Paragraph["data"];
+        applyLeadData(node, leadOpts);
         expectLead = false;
         expectCaption = false;
       } else if (expectCaption && !isVisualOnly && captionEnabled) {
-        const existingData = (node.data ?? {}) as Record<string, unknown>;
-        node.data = {
-          style: "Caption",
-          alignment: captionOpts.alignment ?? "center",
-          spacing: captionOpts.spacing ?? { before: 40, after: 160 },
-          ...captionOpts.paragraph,
-          size: captionOpts.size ?? 20,
-          color: stripHexHash(captionOpts.color ?? "64748B"),
-          ...(captionOpts.italic !== false ? { italics: true } : {}),
-          ...existingData,
-        } as Paragraph["data"];
+        applyCaptionData(node, captionOpts);
         expectLead = false;
         expectCaption = false;
       } else {
@@ -374,15 +413,8 @@ const applyEditorialToChildren = (
       continue;
     }
 
-    if (node.type === "table") {
-      expectLead = false;
-      expectCaption = captionEnabled;
-      out.push(node);
-      continue;
-    }
-
     expectLead = false;
-    expectCaption = false;
+    expectCaption = node.type === "table" && captionEnabled;
     out.push(node);
   }
 

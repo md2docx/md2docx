@@ -1,0 +1,91 @@
+{
+  "name": "@m2d/editorial",
+  "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
+  "private": false,
+  "version": "0.0.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Opt-in editorial typography plugin for @m2d/core: kicker/eyebrow, subtitle, byline/meta line (config + frontmatter), lead paragraph, and figure/table captions.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/md2docx/md2docx.git",
+    "directory": "packages/editorial"
+  },
+  "bugs": "https://github.com/md2docx/md2docx/issues",
+  "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/editorial/README.md",
+  "sideEffects": false,
+  "files": [
+    "dist/**",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup && gzip -c dist/index.js | wc -c",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch"
+  },
+  "peerDependencies": {
+    "@m2d/core": "workspace:*",
+    "docx": "^9.0.0"
+  },
+  "devDependencies": {
+    "@m2d/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "latest",
+    "docx": "^9.21.0",
+    "jszip": "^3.10.2",
+    "remark-parse": "^11.0.0",
+    "tsup": "latest",
+    "typescript": "latest",
+    "unified": "^11.0.5"
+  },
+  "forge": {
+    "aliases": [
+      "@md2docx/editorial",
+      "@mdast2docx/editorial"
+    ],
+    "icon": "LibraryBig",
+    "description": "Editorial typography plugin (kicker, subtitle, byline, lead paragraph, captions)"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/md2docx"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/mayank1513"
+    }
+  ],
+  "keywords": [
+    "@m2d/editorial",
+    "md2docx",
+    "mdast",
+    "docx",
+    "editorial",
+    "typography",
+    "kicker",
+    "subtitle",
+    "byline",
+    "lead-paragraph",
+    "caption"
+  ]
+}

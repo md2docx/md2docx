@@ -25,6 +25,7 @@ export type {
   RemarkSectionProps,
 };
 
+import { editorialPlugin } from "@m2d/editorial";
 import { emojiPlugin } from "@m2d/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2d/frontmatter";
 import { htmlPlugin } from "@m2d/html";
@@ -48,6 +49,7 @@ export interface Mdast2DocxPluginProps {
   html?: false;
   math?: Parameters<typeof mathPlugin>[0] | false;
   frontmatter?: Parameters<typeof frontmatterPlugin>[0] | false;
+  editorial?: Parameters<typeof editorialPlugin>[0] | boolean;
   /** Additional custom plugins appended after the built-in plugins. */
   plugins?: Array<Optional<IPlugin>>;
   /** Adaptive layout / auto-scaling configuration shared across plugins. */
@@ -102,6 +104,12 @@ export const remarkDocx: Plugin<
     (
       [
         [pluginProps?.frontmatter, frontmatterPlugin],
+        [
+          pluginProps?.editorial === true
+            ? {}
+            : (pluginProps?.editorial ?? false),
+          editorialPlugin,
+        ],
         [pluginProps?.code, codePlugin],
         [pluginProps?.list, listPlugin],
         [pluginProps?.math, mathPlugin],

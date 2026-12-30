@@ -196,6 +196,7 @@ export const useDocxDemo = () => {
     setEnabledPlugins({
       code: enable,
       frontmatter: enable,
+      editorial: enable,
       math: enable,
       mermaid: enable,
       chartjs: enable,

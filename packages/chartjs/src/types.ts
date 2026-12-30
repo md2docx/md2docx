@@ -66,8 +66,8 @@ export interface IChartJsPluginOptions {
   chartConfig?: Partial<ChartConfiguration>;
 
   /**
-   * Automatically rotate wide or dense charts (`width >= 750 && height / width <= 0.6`,
-   * or dense category/bar charts) to a landscape section when the current section is portrait.
+   * Automatically rotate wide or dense charts (`width >= 900 && height / width <= 0.5`,
+   * or dense category/unstacked grouped bar charts) to a landscape section when the current section is portrait.
    * @default true
    */
   autoRotate?: boolean;

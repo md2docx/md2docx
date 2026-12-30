@@ -204,13 +204,24 @@ export const createBlockProcessor = (
   const thematicBreak = resolveThematicBreakConfig(sectionProps?.thematicBreak);
   const { paraOptions: hfParaOptions, textOffset: hfTextOffset } =
     resolveHeaderFooterParaOptions(headerFooterKind, sectionProps);
+  const rawDocRunSize = docxProps?.styles?.default?.document?.run?.size;
+  const hfBaseSize =
+    typeof rawDocRunSize === "number" && Number.isFinite(rawDocRunSize)
+      ? rawDocRunSize
+      : 24;
+  const hfDefaultFontSize = headerFooterKind
+    ? Math.round(hfBaseSize * 0.6)
+    : undefined;
 
   const processBlockNodeChildren: BlockNodeChildrenProcessor = (
     parent,
     paraProps,
   ) =>
     parent.children?.flatMap((node) => {
-      const newParaProps = { ...paraProps };
+      const newParaProps = {
+        ...paraProps,
+        ...(headerFooterKind ? { headerFooterKind } : {}),
+      };
       const docxNodes = plugins.flatMap(
         (plugin) =>
           plugin.block?.(
@@ -274,9 +285,11 @@ export const createBlockProcessor = (
                 (c as { type?: string; _type?: string })._type ?? c.type;
               return t === "image" || t === "svg" || t === "imageReference";
             });
-          const inlineRunProps = hasInlineImage
-            ? { position: hfTextOffset, ...newParaProps }
-            : newParaProps;
+          const inlineRunProps = {
+            ...(hfDefaultFontSize ? { size: hfDefaultFontSize } : {}),
+            ...(hasInlineImage ? { position: hfTextOffset } : {}),
+            ...newParaProps,
+          };
           const templateParaStyle = !preStyles.style
             ? newParaProps.bullet
               ? styleMap?.listParagraph
@@ -284,12 +297,16 @@ export const createBlockProcessor = (
                 ? styleMap?.normal
                 : undefined
             : undefined;
+          const inHfTable = Boolean(
+            (newParaProps as { inHeaderFooterTable?: boolean })
+              .inHeaderFooterTable,
+          );
           return [
             ...docxNodes,
             new Paragraph({
               ...(templateParaStyle ? { style: templateParaStyle } : {}),
               ...preStyles,
-              ...hfParaOptions,
+              ...(inHfTable ? {} : hfParaOptions),
               ...autoTabStops,
               ...newParaProps,
               ...(isRtl && newParaProps.bidirectional === undefined
@@ -543,6 +560,9 @@ export const createBlockProcessor = (
           ];
         }
         case "thematicBreak": {
+          if (thematicBreak.mode === "none") {
+            return docxNodes;
+          }
           if (thematicBreak.mode === "pageBreak") {
             const { mode: _m, to: _to, ...paraOverrides } = thematicBreak;
             return [

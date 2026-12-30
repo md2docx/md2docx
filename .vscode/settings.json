@@ -21,6 +21,7 @@
     "@m2d/code-shiki",
     "@m2d/code-to-image",
     "@m2d/core",
+    "@m2d/editorial",
     "@m2d/emoji",
     "@m2d/frontmatter",
     "@m2d/html",

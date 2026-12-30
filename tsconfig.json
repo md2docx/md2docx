@@ -47,6 +47,10 @@
         "./packages/code-to-image/dist"
       ],
       "@m2d/core": ["./packages/core/src", "./packages/core/dist"],
+      "@m2d/editorial": [
+        "./packages/editorial/src",
+        "./packages/editorial/dist"
+      ],
       "@m2d/emoji": ["./packages/emoji/src", "./packages/emoji/dist"],
       "@m2d/frontmatter": [
         "./packages/frontmatter/src",

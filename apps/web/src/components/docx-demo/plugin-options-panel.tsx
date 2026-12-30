@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  BookOpen,
   Check,
   ChevronDown,
   Code2,
@@ -171,6 +172,28 @@ export const PluginOptionsPanel = ({
                 onChange({
                   ...options,
                   section: { ...options.section, orientation },
+                })
+              }
+            />
+
+            <OptionSelect
+              label="Page Numbering Start"
+              hint="Choose whether page numbers appear on the title page, start from page 2, or restart after the Table of Contents."
+              value={options.section?.pageNumberStart}
+              defaultLabel="Page 1 (Default)"
+              options={[
+                { value: "page1", label: "From Page 1" },
+                { value: "page2", label: "From Page 2 (Hide Title Page)" },
+                {
+                  value: "page2-reset",
+                  label: "From Page 2 as Page 1 (Hide Title Page)",
+                },
+                { value: "after-toc", label: "From After ToC (Restart at 1)" },
+              ]}
+              onChange={(pageNumberStart) =>
+                onChange({
+                  ...options,
+                  section: { ...options.section, pageNumberStart },
                 })
               }
             />
@@ -506,6 +529,117 @@ export const PluginOptionsPanel = ({
               checked={infoBox}
               onChange={onToggleInfoBox}
             />
+          </AccordionSection>
+
+          <AccordionSection
+            id="editorial"
+            title="Editorial (@m2d/editorial)"
+            icon={BookOpen}
+            isOpen={Boolean(openAccordions.editorial)}
+            onToggle={toggleAccordion}
+            disabled={!enabledPlugins.editorial}
+          >
+            <OptionTextInput
+              label="Kicker / Eyebrow"
+              placeholder="Falls back to frontmatter"
+              value={options.editorial?.kicker}
+              onChange={(kicker) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, kicker },
+                })
+              }
+            />
+            <OptionTextInput
+              label="Subtitle"
+              placeholder="Falls back to frontmatter"
+              value={options.editorial?.subtitle}
+              onChange={(subtitle) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, subtitle },
+                })
+              }
+            />
+            <OptionTextInput
+              label="Byline / Meta Line"
+              placeholder="Falls back to author · date · vX"
+              value={options.editorial?.byline}
+              onChange={(byline) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, byline },
+                })
+              }
+            />
+            <OptionNumberInput
+              label="Lead Font Size (half-pts)"
+              placeholder="26 (13pt)"
+              min={16}
+              max={48}
+              value={options.editorial?.leadSize}
+              onChange={(leadSize) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, leadSize },
+                })
+              }
+            />
+            <OptionTextInput
+              label="Lead Color (hex)"
+              placeholder="#475569"
+              value={options.editorial?.leadColor}
+              onChange={(leadColor) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, leadColor },
+                })
+              }
+            />
+            <OptionSelect
+              label="Caption Alignment"
+              value={options.editorial?.captionAlignment}
+              defaultLabel="Center (Default)"
+              options={ALIGN_OPTIONS}
+              onChange={(captionAlignment) =>
+                onChange({
+                  ...options,
+                  editorial: { ...options.editorial, captionAlignment },
+                })
+              }
+            />
+            <div className="col-span-full flex flex-wrap gap-x-5 gap-y-2 pt-1">
+              <OptionCheckbox
+                label="Style Lead Paragraph"
+                checked={options.editorial?.leadParagraph ?? true}
+                onChange={(leadParagraph) =>
+                  onChange({
+                    ...options,
+                    editorial: { ...options.editorial, leadParagraph },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Style Figure/Table Captions"
+                checked={options.editorial?.caption ?? true}
+                onChange={(caption) =>
+                  onChange({
+                    ...options,
+                    editorial: { ...options.editorial, caption },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Use Frontmatter Fallbacks"
+                checked={options.editorial?.useFrontmatter ?? true}
+                onChange={(useFrontmatter) =>
+                  onChange({
+                    ...options,
+                    editorial: { ...options.editorial, useFrontmatter },
+                  })
+                }
+              />
+            </div>
           </AccordionSection>
         </div>
       ) : null}

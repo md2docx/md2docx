@@ -4,6 +4,8 @@ import {
   convertInchesToTwip,
   type ILevelsOptions,
   LevelFormat,
+  LevelSuffix,
+  TabStopType,
 } from "docx";
 
 /**
@@ -21,6 +23,10 @@ interface IDefaultListPluginOptions {
   bullets: string[];
   /** If true, uses Word's default bullet styles instead of custom ones. */
   defaultBullets: boolean;
+  /** Base text indentation in inches for the first list level. @default 0.5 */
+  indent: number;
+  /** Additional indentation in inches per nested list level. @default 0.25 */
+  indentStep: number;
 }
 
 /** Type representing optional list plugin options. */
@@ -54,29 +60,44 @@ const levelFormats: (typeof LevelFormat)[keyof typeof LevelFormat][] = [
  */
 export const createLevels = (
   levelFormats: (typeof LevelFormat)[keyof typeof LevelFormat][],
-  indent = 0.4, // Base indentation for the first level (in inches)
+  indent = 0.5, // Base text indent in inches (720 twips, matches Word default)
   indentStep = 0.25, // Additional indentation per level
-) =>
-  levelFormats.map((format, i) => ({
-    level: i,
-    format,
-    text:
-      // skipcq: JS-0246
-      `${
-        format === LevelFormat.DECIMAL
-          ? Array(i + 1)
-              .fill(0)
-              .map((_, i) => `%${i + 1}`)
-              .join(".") // Generates hierarchical decimal numbering (e.g., "1.1.1")
-          : `%${i + 1}`
-      }.`,
-    alignment: AlignmentType.START,
-    style: {
-      paragraph: {
-        indent: { left: convertInchesToTwip(indent + i * indentStep) }, // Ensures consistent indentation
+) => {
+  let cumulativeLeft = indent;
+  return levelFormats.map((format, i) => {
+    const isBullet = format === LevelFormat.BULLET;
+    const isDecimal = format === LevelFormat.DECIMAL;
+    if (i > 0) {
+      cumulativeLeft += isDecimal ? Math.max(indentStep, 0.35) : indentStep;
+    }
+    const left = convertInchesToTwip(cumulativeLeft);
+    const hanging = convertInchesToTwip(
+      isBullet || !isDecimal ? 0.25 : Math.min(0.25 + i * 0.12, 0.65),
+    );
+    return {
+      level: i,
+      format,
+      text:
+        // skipcq: JS-0246
+        `${
+          isDecimal
+            ? Array(i + 1)
+                .fill(0)
+                .map((_, i) => `%${i + 1}`)
+                .join(".") // Generates hierarchical decimal numbering (e.g., "1.1.1")
+            : `%${i + 1}`
+        }.`,
+      alignment: AlignmentType.START,
+      suffix: LevelSuffix.TAB,
+      style: {
+        paragraph: {
+          indent: { left, hanging },
+          tabStops: [{ type: TabStopType.LEFT, position: left }],
+        },
       },
-    },
-  }));
+    };
+  });
+};
 
 /** Default numbering levels for ordered lists (1., 1.1, A) */
 const levels = createLevels(levelFormats);
@@ -89,6 +110,8 @@ const defaultListPluginOptions: IDefaultListPluginOptions = {
   levels,
   bullets,
   defaultBullets: false,
+  indent: 0.5,
+  indentStep: 0.25,
 };
 
 /**
@@ -103,10 +126,14 @@ export const listPlugin: (options?: IListPluginOptions) => IPlugin = (
   const uId = crypto.randomUUID();
   const numReference = `numbering-${uId}`;
   const bulletReference = `bullet-${uId}`;
-  const { levels, bulletLevels, bullets, defaultBullets } = {
+  const { bullets, defaultBullets, indent, indentStep } = {
     ...defaultListPluginOptions,
     ...options,
   } as IDefaultListPluginOptions;
+  const resolvedLevels: ILevelsOptions[] =
+    (options?.levels as ILevelsOptions[] | undefined) ??
+    createLevels(levelFormats, indent, indentStep);
+  const bulletLevels = options?.bulletLevels as ILevelsOptions[] | undefined;
 
   let instance = 0;
 
@@ -158,17 +185,30 @@ export const listPlugin: (options?: IListPluginOptions) => IPlugin = (
           ...existing,
           {
             reference: numReference,
-            levels,
+            levels: resolvedLevels,
           },
           {
             reference: bulletReference,
             levels:
               bulletLevels ??
-              levels.map((level, i) => ({
-                ...level,
-                text: bullets[i] ?? "•",
-                format: LevelFormat.BULLET,
-              })),
+              resolvedLevels.map((level, i) => {
+                const left = convertInchesToTwip(indent + i * indentStep);
+                const hanging = convertInchesToTwip(0.25);
+                return {
+                  ...level,
+                  text: bullets[i] ?? "•",
+                  format: LevelFormat.BULLET,
+                  suffix: LevelSuffix.TAB,
+                  style: {
+                    ...level.style,
+                    paragraph: {
+                      ...level.style?.paragraph,
+                      indent: { left, hanging },
+                      tabStops: [{ type: TabStopType.LEFT, position: left }],
+                    },
+                  },
+                };
+              }),
           },
         ],
       };

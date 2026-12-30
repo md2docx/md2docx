@@ -94,7 +94,7 @@ interface IDefaultTablePluginProps {
 
 type ITablePluginProps = Optional<IDefaultTablePluginProps>;
 
-const border = { style: BorderStyle.SINGLE, color: "auto", size: 1 };
+const border = { style: BorderStyle.SINGLE, color: "CBD5E1", size: 4 };
 
 /**
  * default table options
@@ -121,7 +121,7 @@ export const defaultTableOptions: IDefaultTablePluginProps = {
   cellProps: { width: { size: 100 } },
   firstRowProps: { tableHeader: true },
   firstRowCellProps: {
-    shading: { type: ShadingType.SOLID, fill: "b79c2f" },
+    shading: { type: ShadingType.CLEAR, fill: "F1F5F9" },
     data: {
       alignment: AlignmentType.CENTER,
       bold: true,
@@ -322,11 +322,15 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
       };
       const tData =
         (node.data as
-          | {
+          | (Record<string, unknown> & {
               alignment?: (typeof AlignmentType)[keyof typeof AlignmentType];
               border?: ITableOptions["borders"];
               borders?: ITableOptions["borders"];
-            }
+              margins?: ITableOptions["margins"];
+              margin?: ITableOptions["margins"];
+              noHeaderStyle?: boolean;
+              isLayout?: boolean;
+            })
           | undefined) ?? {};
       const rawScale = autoFontScales.get(node);
       const autoFontScale =
@@ -353,7 +357,39 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
           ),
         };
       };
-      const tableBorders = tData.border ?? tData.borders ?? tableProps.borders;
+      const isLayoutTable = Boolean(
+        tData.noHeaderStyle ||
+          tData.isLayout ||
+          (_paraProps as { headerFooterKind?: string } | undefined)
+            ?.headerFooterKind,
+      );
+      const tableBorders =
+        tData.border ??
+        tData.borders ??
+        (isLayoutTable
+          ? {
+              top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+              right: { style: BorderStyle.NONE, size: 0, color: "auto" },
+              bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
+              left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+              insideHorizontal: {
+                style: BorderStyle.NONE,
+                size: 0,
+                color: "auto",
+              },
+              insideVertical: {
+                style: BorderStyle.NONE,
+                size: 0,
+                color: "auto",
+              },
+            }
+          : tableProps.borders);
+      const tableMargins =
+        tData.margins ??
+        tData.margin ??
+        (isLayoutTable
+          ? { top: 0, right: 0, bottom: 0, left: 0 }
+          : tableProps.margins);
 
       /**
        * Create table row
@@ -361,7 +397,7 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
       const createRow = (row: MdTableRow, rowIndex: number) =>
         new TableRow({
           ...rowProps,
-          ...(rowIndex === 0 ? firstRowProps : {}),
+          ...(rowIndex === 0 && !isLayoutTable ? firstRowProps : {}),
           children: row.children.map((cell, cellIndex) => {
             wrapInBlockNodeIfNeeded(cell);
             const cData =
@@ -375,15 +411,26 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
                     margin?: ITableCellOptions["margins"];
                   })
                 | undefined) ?? {};
+            const useHeaderCellStyle = rowIndex === 0 && !isLayoutTable;
             const cellShading =
               cData.shading ??
-              (rowIndex === 0 ? firstRowCellProps.shading : cellProps.shading);
+              (useHeaderCellStyle
+                ? firstRowCellProps.shading
+                : isLayoutTable
+                  ? undefined
+                  : cellProps.shading);
             const cellBorders =
               cData.border ??
               cData.borders ??
-              (rowIndex === 0 ? firstRowCellProps.borders : cellProps.borders);
+              (useHeaderCellStyle
+                ? firstRowCellProps.borders
+                : cellProps.borders);
             const cellMargins =
-              cData.margins ?? cData.margin ?? cellProps.margins;
+              cData.margins ??
+              cData.margin ??
+              (isLayoutTable
+                ? { top: 0, right: 0, bottom: 0, left: 0 }
+                : cellProps.margins);
 
             const {
               border: _cellBorder,
@@ -396,14 +443,22 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
 
             const effectiveCellBorders =
               cellBorders ??
-              (rowIndex === node.children.length - 1 && tableBorders?.bottom
+              (!isLayoutTable &&
+              rowIndex === node.children.length - 1 &&
+              tableBorders?.bottom
                 ? { bottom: tableBorders.bottom }
                 : undefined);
+
+            const {
+              shading: _firstRowCellShading,
+              borders: _firstRowCellBorders,
+              ...restFirstRowCellProps
+            } = firstRowCellProps;
 
             return new TableCell({
               verticalAlign: alignments.defaultVerticalAlign,
               ...cellProps,
-              ...(rowIndex === 0 ? firstRowCellProps : {}),
+              ...(useHeaderCellStyle ? restFirstRowCellProps : {}),
               ...(effectiveCellBorders
                 ? { borders: effectiveCellBorders }
                 : {}),
@@ -414,12 +469,13 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
                 scaleFontSize({
                   alignment:
                     cData.alignment ??
-                    (rowIndex === 0 && alignment1
+                    (useHeaderCellStyle && alignment1
                       ? alignment1
                       : alignments.preferMdData
                         ? align?.[cellIndex]
                         : alignments.defaultHorizontalAlign),
-                  ...(rowIndex === 0 ? data : cellData),
+                  ...(useHeaderCellStyle ? data : cellData),
+                  ...(isLayoutTable ? { inHeaderFooterTable: true } : {}),
                   ...cellParaData,
                 }),
               ),
@@ -434,6 +490,7 @@ export const tablePlugin: (options?: ITablePluginProps) => IPlugin = (
       return [
         new Table({
           ...tableProps,
+          ...(tableMargins ? { margins: tableMargins } : {}),
           ...(tableBorders ? { borders: tableBorders } : {}),
           rows,
         }),

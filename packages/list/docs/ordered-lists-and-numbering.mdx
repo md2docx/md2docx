@@ -26,6 +26,23 @@ This prevents nested lists in complex reports from resetting ambiguously to `1.`
 
 ---
 
+## Customizing Indentation (`indent` & `indentStep`)
+
+By default, every list level uses a `0.5in` base text indent (`720` twips, matching Microsoft Word), a `0.25in` step per nested level, an explicit `hanging` indent, `LevelSuffix.TAB`, and a matching `tabStops` entry at `indent.left`. This ensures numbers, bullets, and wrapped continuation lines align consistently across Word, LibreOffice, Google Docs, and Pages regardless of font metrics.
+
+To adjust indentation globally without replacing `levels`:
+
+```typescript
+import { listPlugin } from "@m2d/list";
+
+const plugin = listPlugin({
+  indent: 0.4,     // Base text indent for level 0 in inches (default: 0.5)
+  indentStep: 0.2, // Additional indent per nested level in inches (default: 0.25)
+});
+```
+
+---
+
 ## Custom Numbering Schemes with `createLevels`
 
 You can customize the numbering formats, base indentation, and indentation increments per level using the exported `createLevels` helper:
@@ -42,7 +59,7 @@ const customLevels = createLevels(
     LevelFormat.LOWER_LETTER, // Level 3: a.
     LevelFormat.LOWER_ROMAN,  // Level 4: i.
   ],
-  0.5,  // Base indentation for first level in inches (default: 0.4)
+  0.5,  // Base indentation for first level in inches (default: 0.5)
   0.3   // Additional indentation added per level in inches (default: 0.25)
 );
 

@@ -11,6 +11,7 @@ import type { OutputByType, PatchDocumentOutputType } from "docx";
 import {
   chartjsPlugin,
   codePlugin,
+  editorialPlugin,
   emojiPlugin,
   frontmatterPlugin,
   htmlPlugin,
@@ -59,6 +60,10 @@ const buildDefaultBrowserPlugins = (
 ): IPlugin[] => {
   const entries = [
     [pluginProps?.frontmatter, frontmatterPlugin],
+    [
+      pluginProps?.editorial === true ? {} : (pluginProps?.editorial ?? false),
+      editorialPlugin,
+    ],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, htmlPlugin],
     [pluginProps?.mermaid, mermaidPelePlugin],

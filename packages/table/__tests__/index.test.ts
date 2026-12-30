@@ -218,4 +218,78 @@ describe("toDocx integration with tablePlugin", () => {
       PageOrientation.LANDSCAPE,
     );
   });
+
+  it("renders header/footer and layout tables borderless and unshaded", async () => {
+    const plugin = tablePlugin();
+    const makeTable = (data?: Record<string, unknown>) => ({
+      type: "table",
+      align: ["left", "right"],
+      ...(data ? { data } : {}),
+      children: [
+        {
+          type: "tableRow",
+          children: [
+            {
+              type: "tableCell",
+              data: { margins: { top: 0, right: 0, bottom: 0, left: 0 } },
+              children: [{ type: "text", value: "L" }],
+            },
+            {
+              type: "tableCell",
+              children: [{ type: "text", value: "R" }],
+            },
+          ],
+        },
+      ],
+    });
+
+    // Via headerFooterKind propagated from @m2d/core
+    const hfProc = vi.fn().mockReturnValue([]);
+    const hfRes = plugin.block?.(
+      makeTable() as any,
+      { headerFooterKind: "header" } as any,
+      hfProc,
+      vi.fn(),
+    );
+    expect(hfRes).toHaveLength(1);
+    expect(hfRes?.[0]).toBeInstanceOf(Table);
+    expect(hfProc).toHaveBeenCalledTimes(2);
+    expect(hfProc.mock.calls[0][1]).toMatchObject({
+      alignment: AlignmentType.LEFT,
+      inHeaderFooterTable: true,
+    });
+    expect(hfProc.mock.calls[1][1]).toMatchObject({
+      alignment: AlignmentType.RIGHT,
+      inHeaderFooterTable: true,
+    });
+
+    // Via explicit isLayout + margins on table.data
+    const layoutProc = vi.fn().mockReturnValue([]);
+    const layoutRes = plugin.block?.(
+      makeTable({
+        isLayout: true,
+        margins: { top: 10, right: 10, bottom: 10, left: 10 },
+      }) as any,
+      {},
+      layoutProc,
+      vi.fn(),
+    );
+    expect(layoutRes).toHaveLength(1);
+    expect(layoutRes?.[0]).toBeInstanceOf(Table);
+    expect(layoutProc.mock.calls[0][1]).toMatchObject({
+      inHeaderFooterTable: true,
+    });
+
+    // Also verify end-to-end compilation of headerAst table succeeds
+    const bodyMdast = unified().use(remarkParse).parse("Body content") as any;
+    const headerMdast = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .parse("| Left | Right |\n| :--- | ---: |") as any;
+    const bytes = await toDocx(bodyMdast, {
+      plugins: [tablePlugin()],
+      sectionProps: { headerAst: headerMdast },
+    });
+    expect((bytes as Uint8Array).byteLength).toBeGreaterThan(0);
+  });
 });

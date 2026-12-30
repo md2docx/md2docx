@@ -30,18 +30,21 @@ describe("createLevels", () => {
     expect(levels[0].alignment).toBe(AlignmentType.START);
     expect(levels[0].style?.paragraph?.indent).toEqual({
       left: convertInchesToTwip(0.5),
+      hanging: convertInchesToTwip(0.25),
     });
 
     expect(levels[1].level).toBe(1);
     expect(levels[1].text).toBe("%1.%2.");
     expect(levels[1].style?.paragraph?.indent).toEqual({
-      left: convertInchesToTwip(0.75),
+      left: convertInchesToTwip(0.85),
+      hanging: convertInchesToTwip(0.37),
     });
 
     expect(levels[2].level).toBe(2);
     expect(levels[2].text).toBe("%1.%2.%3.");
     expect(levels[2].style?.paragraph?.indent).toEqual({
-      left: convertInchesToTwip(1.0),
+      left: convertInchesToTwip(1.2),
+      hanging: convertInchesToTwip(0.49),
     });
   });
 

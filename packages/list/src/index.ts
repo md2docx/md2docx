@@ -130,9 +130,10 @@ export const listPlugin: (options?: IListPluginOptions) => IPlugin = (
     ...defaultListPluginOptions,
     ...options,
   } as IDefaultListPluginOptions;
-  const resolvedLevels =
-    options?.levels ?? createLevels(levelFormats, indent, indentStep);
-  const bulletLevels = options?.bulletLevels;
+  const resolvedLevels: ILevelsOptions[] =
+    (options?.levels as ILevelsOptions[] | undefined) ??
+    createLevels(levelFormats, indent, indentStep);
+  const bulletLevels = options?.bulletLevels as ILevelsOptions[] | undefined;
 
   let instance = 0;
 

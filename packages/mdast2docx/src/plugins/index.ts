@@ -1,5 +1,6 @@
 export * from "@m2d/chartjs";
 export * from "@m2d/code";
+export * from "@m2d/editorial";
 export * from "@m2d/emoji";
 export * from "@m2d/frontmatter";
 export * from "@m2d/html";

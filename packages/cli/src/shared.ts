@@ -22,6 +22,7 @@ import { createLogger, deepMerge, type LogLevel } from "@turboforge/cli-kit";
 import type { OutputByType, OutputType, PatchDocumentOutputType } from "docx";
 import {
   codePlugin,
+  editorialPlugin,
   emojiPlugin,
   frontmatterPlugin,
   listPlugin,
@@ -102,6 +103,10 @@ const buildDefaultNodePlugins = (
 ): IPlugin[] => {
   const entries = [
     [pluginProps?.frontmatter, frontmatterPlugin],
+    [
+      pluginProps?.editorial === true ? {} : (pluginProps?.editorial ?? false),
+      editorialPlugin,
+    ],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, nodeHtmlPlugin],
     [pluginProps?.mermaid, mermaidPelePlugin],

@@ -51,6 +51,7 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "docx": "^9.21.0",
+    "jszip": "^3.10.2",
     "remark-parse": "^11.0.0",
     "tsup": "latest",
     "typescript": "latest",

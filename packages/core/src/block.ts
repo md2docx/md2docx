@@ -210,7 +210,10 @@ export const createBlockProcessor = (
     paraProps,
   ) =>
     parent.children?.flatMap((node) => {
-      const newParaProps = { ...paraProps };
+      const newParaProps = {
+        ...paraProps,
+        ...(headerFooterKind ? { headerFooterKind } : {}),
+      };
       const docxNodes = plugins.flatMap(
         (plugin) =>
           plugin.block?.(
@@ -284,12 +287,16 @@ export const createBlockProcessor = (
                 ? styleMap?.normal
                 : undefined
             : undefined;
+          const inHfTable = Boolean(
+            (newParaProps as { inHeaderFooterTable?: boolean })
+              .inHeaderFooterTable,
+          );
           return [
             ...docxNodes,
             new Paragraph({
               ...(templateParaStyle ? { style: templateParaStyle } : {}),
               ...preStyles,
-              ...hfParaOptions,
+              ...(inHfTable ? {} : hfParaOptions),
               ...autoTabStops,
               ...newParaProps,
               ...(isRtl && newParaProps.bidirectional === undefined

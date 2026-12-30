@@ -37,17 +37,21 @@ When nesting unordered lists in Markdown:
 
 ---
 
-## Customizing Bullet Characters
+## Customizing Bullet Characters & Indentation
 
-You can supply your own array of bullet glyphs:
+You can supply your own array of bullet glyphs and customize indentation directly on `listPlugin`:
 
 ```typescript
 import { listPlugin } from "@m2d/list";
 
 const plugin = listPlugin({
   bullets: ["—", "•", "›", "·"],
+  indent: 0.4,     // Base text indent in inches (default: 0.5)
+  indentStep: 0.2, // Per-level indent step in inches (default: 0.25)
 });
 ```
+
+Default bullet levels always use a `0.25in` hanging indent, `LevelSuffix.TAB`, and a matching tab stop at `indent.left` so wrapped lines align beneath the item text across viewers.
 
 ---
 

@@ -6,7 +6,7 @@
 
 # Interface: ToDocxOptions
 
-Defined in: [packages/core/src/types.ts:240](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L240)
+Defined in: [packages/core/src/types.ts:242](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L242)
 
 Configuration options for `toDocx` and `toSections`.
 
@@ -16,7 +16,7 @@ Configuration options for `toDocx` and `toSections`.
 
 > `optional` **autoLayout?**: [`AutoLayoutConfig`](../type-aliases/AutoLayoutConfig.mdx)\<[`RootContent`](../type-aliases/RootContent.mdx)\>
 
-Defined in: [packages/core/src/types.ts:248](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L248)
+Defined in: [packages/core/src/types.ts:250](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L250)
 
 Default adaptive layout / auto-scaling configuration shared across plugins.
 
@@ -26,7 +26,7 @@ Default adaptive layout / auto-scaling configuration shared across plugins.
 
 > `optional` **docxProps?**: [`IDocxProps`](../type-aliases/IDocxProps.mdx)
 
-Defined in: [packages/core/src/types.ts:244](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L244)
+Defined in: [packages/core/src/types.ts:246](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L246)
 
 Pure `docx.Document` options (`title`, `creator`, `styles`, `numbering`, etc.). Deep-merged over DEFAULT\_DOCX\_PROPS.
 
@@ -42,7 +42,7 @@ DEFAULT_DOCX_PROPS
 
 > `optional` **onWarn?**: [`WarnHandler`](../type-aliases/WarnHandler.mdx)
 
-Defined in: [packages/core/src/types.ts:256](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L256)
+Defined in: [packages/core/src/types.ts:258](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L258)
 
 Optional non-fatal warning callback (used by VFile integrations).
 
@@ -52,7 +52,7 @@ Optional non-fatal warning callback (used by VFile integrations).
 
 > `optional` **outputType?**: keyof OutputByType
 
-Defined in: [packages/core/src/types.ts:250](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L250)
+Defined in: [packages/core/src/types.ts:252](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L252)
 
 Desired output format (`"uint8array"`, `"blob"`, `"buffer"`, `"base64"`, etc.).
 
@@ -68,7 +68,7 @@ Desired output format (`"uint8array"`, `"blob"`, `"buffer"`, `"base64"`, etc.).
 
 > `optional` **plugins?**: [`Optional`](../type-aliases/Optional.mdx)\<[`IPlugin`](IPlugin.mdx)\<`never`\>\>[]
 
-Defined in: [packages/core/src/types.ts:242](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L242)
+Defined in: [packages/core/src/types.ts:244](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L244)
 
 Plugins to extend MDAST-to-DOCX conversion.
 
@@ -78,7 +78,7 @@ Plugins to extend MDAST-to-DOCX conversion.
 
 > `optional` **preferFrontmatter?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:254](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L254)
+Defined in: [packages/core/src/types.ts:256](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L256)
 
 When `true`, YAML/TOML frontmatter metadata and section settings override caller-provided `docxProps` / `sectionProps`.
 
@@ -94,7 +94,7 @@ false
 
 > `optional` **sectionProps?**: [`Optional`](../type-aliases/Optional.mdx)\<[`IDefaultMdastToDocxSectionProps`](IDefaultMdastToDocxSectionProps.mdx)\>
 
-Defined in: [packages/core/src/types.ts:246](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L246)
+Defined in: [packages/core/src/types.ts:248](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L248)
 
 Base section properties applied to each section (overridden by `SectionNode.data`). Deep-merged over DEFAULT\_SECTION\_PROPS.
 
@@ -110,6 +110,6 @@ DEFAULT_SECTION_PROPS
 
 > `optional` **toc?**: `boolean` \| [`TocOptions`](TocOptions.mdx)
 
-Defined in: [packages/core/src/types.ts:252](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L252)
+Defined in: [packages/core/src/types.ts:254](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L254)
 
 Insert a native Word Table of Contents at the beginning of the document.

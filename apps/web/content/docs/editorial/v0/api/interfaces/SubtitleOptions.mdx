@@ -1,0 +1,79 @@
+[**@m2d/editorial**](../index.mdx)
+
+***
+
+[@m2d/editorial](../index.mdx) / SubtitleOptions
+
+# Interface: SubtitleOptions
+
+Defined in: [editorial.ts:62](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L62)
+
+Options for a subtitle rendered immediately below the document Title.
+
+## Properties
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:68](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L68)
+
+Hex color (e.g. `"475569"` or `"#475569"`).
+
+#### Default
+
+```ts
+"475569"
+```
+
+***
+
+### italic?
+
+> `optional` **italic?**: `boolean`
+
+Defined in: [editorial.ts:70](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L70)
+
+Render subtitle text in italics.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### paragraph?
+
+> `optional` **paragraph?**: `Omit`\<`IParagraphOptions`, `"children"`\>
+
+Defined in: [editorial.ts:72](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L72)
+
+Additional paragraph-level overrides.
+
+***
+
+### size?
+
+> `optional` **size?**: `number`
+
+Defined in: [editorial.ts:66](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L66)
+
+Font size in half-points (e.g. `28` = 14pt).
+
+#### Default
+
+```ts
+28
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:64](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L64)
+
+Subtitle text (falls back to `frontmatter.subtitle`).

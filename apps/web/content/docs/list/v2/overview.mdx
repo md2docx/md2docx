@@ -28,7 +28,7 @@
 - 🔢 **Hierarchical Decimal Numbering**: Generates clear, multi-level outline numbering (`1.`, `1.1.`, `1.1.1.`, `A.`, `a.`, `i.`) that avoids resetting arbitrarily at sub-levels.
 - 🔲 **Multi-Tier Bullet Glyphs**: Automatically assigns distinct bullet characters (`●`, `○`, `■`, `◆`, `▶`, etc.) across nested list levels.
 - 📄 **Native Word OpenXML Numbering**: Registers genuine Word abstract numbering schemes in `numbering.xml`, ensuring list items update dynamically in Word.
-- ⚙️ **Fully Customizable Levels**: Use the exported `createLevels` utility to define custom indentation steps, start depths, and format sequences.
+- ⚙️ **Configurable Indentation & Hanging Alignment**: Every numbering level sets explicit `hanging` indents, `LevelSuffix.TAB`, and matching `tabStops` for consistent alignment across Word, LibreOffice, and Google Docs. Customize spacing with `indent` / `indentStep` or override levels via `createLevels`.
 - 🏢 **Word Preset Support**: Toggle `defaultBullets: true` to seamlessly match standard Word template bullet configurations.
 
 ---
@@ -100,6 +100,12 @@ export interface IListPluginOptions {
 
   /** If true, uses Word's default bullet styles instead of custom ones (default: false) */
   defaultBullets?: boolean;
+
+  /** Base text indentation in inches for the first list level (default: 0.5) */
+  indent?: number;
+
+  /** Additional indentation in inches per nested list level (default: 0.25) */
+  indentStep?: number;
 }
 ```
 

@@ -6,12 +6,16 @@
 
 # Function: analyzeChartDensity()
 
-> **analyzeChartDensity**(`raw`, `mergedOptions`): `object`
+> **analyzeChartDensity**(`raw`, `mergedOptions`, `canvasWidth?`): `object`
 
-Defined in: [parser.ts:153](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/parser.ts#L153)
+Defined in: [parser.ts:166](https://github.com/md2docx/md2docx/blob/main/packages/chartjs/src/parser.ts#L166)
 
 Infers whether a Chart.js configuration has high horizontal data density
-(many categories, grouped series, or long X-axis labels) that benefits from landscape rotation.
+(many categories, unstacked grouped series, or very crowded X-axis labels)
+that benefits from landscape rotation.
+
+Tilted Chart.js X-axis labels stack diagonally underneath neighboring labels,
+so single long labels on low-cardinality charts stay portrait.
 
 ## Parameters
 
@@ -22,6 +26,10 @@ Infers whether a Chart.js configuration has high horizontal data density
 ### mergedOptions
 
 `Record`\<`string`, `unknown`\>
+
+### canvasWidth?
+
+`number` = `DEFAULT_WIDTH`
 
 ## Returns
 

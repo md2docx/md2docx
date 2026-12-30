@@ -1,0 +1,111 @@
+[**@m2d/editorial**](../index.mdx)
+
+***
+
+[@m2d/editorial](../index.mdx) / KickerOptions
+
+# Interface: KickerOptions
+
+Defined in: [editorial.ts:42](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L42)
+
+Options for a kicker / eyebrow label rendered immediately above the document Title.
+
+## Properties
+
+### allCaps?
+
+> `optional` **allCaps?**: `boolean`
+
+Defined in: [editorial.ts:50](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L50)
+
+Uppercase the kicker text.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### bold?
+
+> `optional` **bold?**: `boolean`
+
+Defined in: [editorial.ts:52](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L52)
+
+Render kicker text bold.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### characterSpacing?
+
+> `optional` **characterSpacing?**: `number`
+
+Defined in: [editorial.ts:54](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L54)
+
+Character spacing in twentieths of a point.
+
+#### Default
+
+```ts
+40
+```
+
+***
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:48](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L48)
+
+Hex color (e.g. `"2563EB"` or `"#2563EB"`).
+
+#### Default
+
+```ts
+"2563EB"
+```
+
+***
+
+### paragraph?
+
+> `optional` **paragraph?**: `Omit`\<`IParagraphOptions`, `"children"`\>
+
+Defined in: [editorial.ts:56](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L56)
+
+Additional paragraph-level overrides.
+
+***
+
+### size?
+
+> `optional` **size?**: `number`
+
+Defined in: [editorial.ts:46](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L46)
+
+Font size in half-points (e.g. `18` = 9pt).
+
+#### Default
+
+```ts
+18
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:44](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L44)
+
+Kicker / eyebrow text (falls back to `frontmatter.kicker` / `frontmatter.eyebrow`).

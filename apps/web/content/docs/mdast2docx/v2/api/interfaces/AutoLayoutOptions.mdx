@@ -6,7 +6,7 @@
 
 # Interface: AutoLayoutOptions\<TNode\>
 
-Defined in: [packages/core/src/types.ts:395](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L395)
+Defined in: [packages/core/src/types.ts:397](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L397)
 
 Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
 
@@ -22,7 +22,7 @@ Uniform adaptive layout & scaling configuration supported by `@m2d/*` plugins.
 
 > `optional` **autoResize?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:405](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L405)
+Defined in: [packages/core/src/types.ts:407](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L407)
 
 Step up page dimensions (e.g. A4 → A3) if Landscape still overflows.
 
@@ -32,7 +32,7 @@ Step up page dimensions (e.g. A4 → A3) if Landscape still overflows.
 
 > `optional` **autoRotate?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:403](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L403)
+Defined in: [packages/core/src/types.ts:405](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L405)
 
 Wrap overflowing content in a Landscape `SectionNode`.
 
@@ -42,7 +42,7 @@ Wrap overflowing content in a Landscape `SectionNode`.
 
 > `optional` **autoScaleFont?**: `boolean` \| \{ `minScale?`: `number`; \}
 
-Defined in: [packages/core/src/types.ts:401](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L401)
+Defined in: [packages/core/src/types.ts:403](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L403)
 
 Scale font sizes down (default `minScale: 0.75`) when content overflows before rotating.
 
@@ -52,7 +52,7 @@ Scale font sizes down (default `minScale: 0.75`) when content overflows before r
 
 > `optional` **computeSectionProps?**: (`ctx`) => [`Optional`](../type-aliases/Optional.mdx)\<[`IDefaultMdastToDocxSectionProps`](IDefaultMdastToDocxSectionProps.mdx)\> \| `undefined`
 
-Defined in: [packages/core/src/types.ts:415](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L415)
+Defined in: [packages/core/src/types.ts:417](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L417)
 
 Custom hook to compute or override `ISectionProps` for the wrapped `SectionNode`.
 
@@ -72,7 +72,7 @@ Custom hook to compute or override `ISectionProps` for the wrapped `SectionNode`
 
 > `optional` **enabled?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:399](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L399)
+Defined in: [packages/core/src/types.ts:401](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L401)
 
 Master toggle (default: `false` to prevent unexpected page breaks).
 
@@ -82,7 +82,7 @@ Master toggle (default: `false` to prevent unexpected page breaks).
 
 > `optional` **footerAst?**: [`FooterAst`](../type-aliases/FooterAst.mdx)
 
-Defined in: [packages/core/src/types.ts:413](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L413)
+Defined in: [packages/core/src/types.ts:415](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L415)
 
 Override or suppress (`false`) the footer on any generated `SectionNode`.
 
@@ -92,7 +92,7 @@ Override or suppress (`false`) the footer on any generated `SectionNode`.
 
 > `optional` **headerAst?**: [`HeaderAst`](../type-aliases/HeaderAst.mdx)
 
-Defined in: [packages/core/src/types.ts:411](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L411)
+Defined in: [packages/core/src/types.ts:413](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L413)
 
 Override or suppress (`false`) the header on any generated `SectionNode`.
 
@@ -102,7 +102,7 @@ Override or suppress (`false`) the header on any generated `SectionNode`.
 
 > `optional` **keepWithPrevious?**: `boolean` \| \{ `maxChars?`: `number`; \}
 
-Defined in: [packages/core/src/types.ts:407](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L407)
+Defined in: [packages/core/src/types.ts:409](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L409)
 
 Keep preceding heading (and optional short intro paragraph/blockquote) on the same page as the rotated/resized element.
 
@@ -118,7 +118,7 @@ true
 
 > `optional` **mergeAdjacent?**: `boolean` \| \{ `maxCaptionChars?`: `number`; \}
 
-Defined in: [packages/core/src/types.ts:409](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L409)
+Defined in: [packages/core/src/types.ts:411](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L411)
 
 Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions (`maxCaptionChars` default `280`).
 
@@ -134,6 +134,6 @@ true
 
 > `optional` **preset?**: [`AutoLayoutPreset`](../type-aliases/AutoLayoutPreset.mdx)
 
-Defined in: [packages/core/src/types.ts:397](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L397)
+Defined in: [packages/core/src/types.ts:399](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L399)
 
 Optional base preset (`"fit" | "rotate" | "full" | false`) merged beneath explicit overrides.

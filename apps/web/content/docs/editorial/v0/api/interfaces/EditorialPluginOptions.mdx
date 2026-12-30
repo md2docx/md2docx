@@ -1,0 +1,95 @@
+[**@m2d/editorial**](../index.mdx)
+
+***
+
+[@m2d/editorial](../index.mdx) / EditorialPluginOptions
+
+# Interface: EditorialPluginOptions
+
+Defined in: [editorial.ts:102](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L102)
+
+Options for [editorialPlugin](../functions/editorialPlugin.mdx).
+
+## Properties
+
+### byline?
+
+> `optional` **byline?**: `string` \| `false` \| [`BylineOptions`](BylineOptions.mdx)
+
+Defined in: [editorial.ts:117](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L117)
+
+Byline / metadata strip rendered below the first H1 title (and optional subtitle).
+Pass a string, [BylineOptions](BylineOptions.mdx), or `false` to ignore frontmatter.
+
+***
+
+### caption?
+
+> `optional` **caption?**: `boolean` \| [`CaptionStyleOptions`](CaptionStyleOptions.mdx)
+
+Defined in: [editorial.ts:129](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L129)
+
+Style text paragraphs immediately after an image, diagram, chart, or table as captions.
+Pass `true` for defaults (10pt, italic, centered, `#64748B`), or customize with [CaptionStyleOptions](CaptionStyleOptions.mdx).
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### kicker?
+
+> `optional` **kicker?**: `string` \| `false` \| [`KickerOptions`](KickerOptions.mdx)
+
+Defined in: [editorial.ts:107](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L107)
+
+Kicker / eyebrow label rendered immediately above the first H1 title.
+Pass a string, [KickerOptions](KickerOptions.mdx), or `false` to ignore frontmatter.
+
+***
+
+### leadParagraph?
+
+> `optional` **leadParagraph?**: `boolean` \| [`LeadParagraphStyleOptions`](LeadParagraphStyleOptions.mdx)
+
+Defined in: [editorial.ts:123](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L123)
+
+Style the first text paragraph immediately after the first H1 title as a lead paragraph.
+Pass `true` for defaults (13pt, `#475569`, `spacing.after: 200`), or customize with [LeadParagraphStyleOptions](LeadParagraphStyleOptions.mdx).
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### subtitle?
+
+> `optional` **subtitle?**: `string` \| `false` \| [`SubtitleOptions`](SubtitleOptions.mdx)
+
+Defined in: [editorial.ts:112](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L112)
+
+Subtitle rendered immediately below the first H1 title using Word's `Subtitle` style.
+Pass a string, [SubtitleOptions](SubtitleOptions.mdx), or `false` to ignore frontmatter.
+
+***
+
+### useFrontmatter?
+
+> `optional` **useFrontmatter?**: `boolean`
+
+Defined in: [editorial.ts:135](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L135)
+
+Whether to automatically fall back to `root.data.frontmatter` (populated by `@m2d/frontmatter`)
+for `kicker`/`eyebrow`, `subtitle`, and `byline` (`author`, `date`, `version`).
+
+#### Default
+
+```ts
+true
+```

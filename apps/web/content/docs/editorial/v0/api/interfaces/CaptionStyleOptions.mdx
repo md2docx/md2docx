@@ -1,0 +1,101 @@
+[**@m2d/editorial**](../index.mdx)
+
+***
+
+[@m2d/editorial](../index.mdx) / CaptionStyleOptions
+
+# Interface: CaptionStyleOptions
+
+Defined in: [editorial.ts:24](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L24)
+
+Styling options for caption paragraphs immediately following an image, diagram, chart, or table.
+
+## Properties
+
+### alignment?
+
+> `optional` **alignment?**: `"center"` \| `"left"` \| `"right"` \| `"start"` \| `"end"` \| `"both"` \| `"mediumKashida"` \| `"distribute"` \| `"numTab"` \| `"highKashida"` \| `"lowKashida"` \| `"thaiDistribute"`
+
+Defined in: [editorial.ts:32](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L32)
+
+Paragraph alignment.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:28](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L28)
+
+Hex color (e.g. `"64748B"` or `"#64748B"`).
+
+#### Default
+
+```ts
+"64748B"
+```
+
+***
+
+### italic?
+
+> `optional` **italic?**: `boolean`
+
+Defined in: [editorial.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L30)
+
+Render caption text in italics.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### paragraph?
+
+> `optional` **paragraph?**: `Omit`\<`IParagraphOptions`, `"children"`\>
+
+Defined in: [editorial.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L36)
+
+Additional paragraph-level overrides.
+
+***
+
+### size?
+
+> `optional` **size?**: `number`
+
+Defined in: [editorial.ts:26](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L26)
+
+Font size in half-points (e.g. `20` = 10pt).
+
+#### Default
+
+```ts
+20
+```
+
+***
+
+### spacing?
+
+> `optional` **spacing?**: `ISpacingProperties`
+
+Defined in: [editorial.ts:34](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L34)
+
+Spacing before/after in twips.
+
+#### Default
+
+```ts
+{ before: 40, after: 160 }
+```

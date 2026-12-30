@@ -6,7 +6,7 @@
 
 # Interface: IPlugin\<T\>
 
-Defined in: [packages/core/src/types.ts:324](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L324)
+Defined in: [packages/core/src/types.ts:326](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L326)
 
 Interface for extending MDAST to DOCX conversion using plugins.
 
@@ -22,7 +22,7 @@ Interface for extending MDAST to DOCX conversion using plugins.
 
 > `optional` **block?**: (`node`, `paraProps`, `blockChildrenProcessor`, `inlineChildrenProcessor`) => (`Paragraph` \| `Table`)[]
 
-Defined in: [packages/core/src/types.ts:328](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L328)
+Defined in: [packages/core/src/types.ts:330](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L330)
 
 Processes block-level MDAST nodes and converts them to DOCX elements.
 
@@ -54,7 +54,7 @@ Processes block-level MDAST nodes and converts them to DOCX elements.
 
 > `optional` **inline?**: (`node`, `runProps`, `definitions`, `footnoteDefinitions`, `inlineChildrenProcessor`) => [`InlineDocxNodes`](../type-aliases/InlineDocxNodes.mdx)[]
 
-Defined in: [packages/core/src/types.ts:338](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L338)
+Defined in: [packages/core/src/types.ts:340](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L340)
 
 Processes inline-level MDAST nodes and converts them to DOCX runs.
 
@@ -90,7 +90,7 @@ Processes inline-level MDAST nodes and converts them to DOCX runs.
 
 > `optional` **postprocess?**: (`sections`) => `void` \| `Promise`\<`void`\>
 
-Defined in: [packages/core/src/types.ts:360](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L360)
+Defined in: [packages/core/src/types.ts:362](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L362)
 
 Post-processes the final DOCX document after conversion.
 Plugins can use this for cleanup or applying final transformations.
@@ -111,7 +111,7 @@ Plugins can use this for cleanup or applying final transformations.
 
 > `optional` **preprocess?**: (`tree`, `definitions`, `docxProps?`, `autoLayout?`) => `void` \| `Promise`\<`void`\>
 
-Defined in: [packages/core/src/types.ts:349](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L349)
+Defined in: [packages/core/src/types.ts:351](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L351)
 
 Preprocesses the MDAST tree before the DOCX conversion begins.
 

@@ -2,8 +2,8 @@
   "title": "mdast2docx",
   "description": "Complete Markdown to DOCX",
   "tagLine": "Convert Markdown Abstract Syntax Tree (MDAST) to DOCX seamlessly. Supports footnotes, images, links, and customizable document properties.",
-  "lastModified": "2026-12-30T07:19:09.910Z",
-  "version": "2.1.2",
+  "lastModified": "2026-12-30T12:55:06.424Z",
+  "version": "2.2.0",
   "root": true,
   "icon": "FileOutput",
   "pages": [

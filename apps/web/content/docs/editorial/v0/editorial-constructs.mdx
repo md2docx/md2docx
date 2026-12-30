@@ -1,0 +1,53 @@
+---
+title: Editorial Constructs
+description: Configuration reference and defaults for kicker, subtitle, byline, leadParagraph, and caption.
+---
+
+# Editorial Constructs
+
+Every construct can be customized independently or disabled by passing `false`.
+
+---
+
+## Default Styles
+
+| Construct | Style | Font Size | Color | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `kicker` | — | `18` (9pt) | `#2563EB` | Bold, uppercase, tracked (`characterSpacing: 40`), `keepNext: true`. |
+| `subtitle` | `Subtitle` | `28` (14pt) | `#475569` | Rendered below `# Title`, `keepNext: true`. |
+| `byline` | — | `20` (10pt) | `#64748B` | Joins `author`, `date`, `vX` with `" · "`. |
+| `leadParagraph` | — | `26` (13pt) | `#475569` | `spacing.after: 200`; applies only to the first text paragraph after `# Title`. |
+| `caption` | `Caption` | `20` (10pt) | `#64748B` | Italic, centered, `spacing: { before: 40, after: 160 }`; applies immediately after visual-only paragraphs or tables. |
+
+---
+
+## Config-Driven + Frontmatter Example
+
+```typescript
+editorialPlugin({
+  kicker: { text: "Architecture Brief", color: "#0F766E" },
+  subtitle: "2027 Platform Roadmap",
+  byline: {
+    author: "Jane Doe",
+    date: "2026-12-30",
+    version: "2.0",
+    separator: " | ",
+  },
+  leadParagraph: { size: 28, color: "#334155", spacingAfter: 240 },
+  caption: { alignment: "left", italic: true },
+});
+```
+
+---
+
+## High-Level Library Integration
+
+Pass `editorial: true` or `editorial: { ... }` in `pluginProps` when using `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/md2docx`, or `@m2d/cli`:
+
+```typescript
+import { md2docx } from "@m2d/md2docx";
+
+const blob = await md2docx(markdown, {}, undefined, "blob", {
+  editorial: true,
+});
+```

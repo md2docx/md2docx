@@ -2,8 +2,8 @@
   "title": "@m2d/remark-section",
   "description": "Remark plugin for multi-section & page layout boundaries",
   "tagLine": "Remark plugin to split MDAST into DOCX sections via ~~~section and ~~~layout fenced blocks (simple YAML & JSON).",
-  "lastModified": "2026-12-30T07:19:09.915Z",
-  "version": "2.3.0",
+  "lastModified": "2026-12-30T12:55:06.431Z",
+  "version": "2.4.0",
   "root": true,
   "icon": "LayoutTemplate",
   "pages": [

@@ -2,8 +2,8 @@
   "title": "@m2d/remark-docx",
   "description": "Remark DOCX Compiler Plugin",
   "tagLine": "A unified plugin to prepare MDAST trees for DOCX conversion using mdast2docx.",
-  "lastModified": "2026-12-30T07:19:09.914Z",
-  "version": "2.2.0",
+  "lastModified": "2026-12-30T12:55:06.430Z",
+  "version": "2.3.0",
   "root": true,
   "icon": "FileCheck",
   "pages": [

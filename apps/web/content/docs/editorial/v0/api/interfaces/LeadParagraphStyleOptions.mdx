@@ -1,0 +1,85 @@
+[**@m2d/editorial**](../index.mdx)
+
+***
+
+[@m2d/editorial](../index.mdx) / LeadParagraphStyleOptions
+
+# Interface: LeadParagraphStyleOptions
+
+Defined in: [editorial.ts:8](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L8)
+
+Styling options for the first text paragraph immediately after a document Title (`# Heading`).
+
+## Properties
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:12](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L12)
+
+Hex color (e.g. `"475569"` or `"#475569"`).
+
+#### Default
+
+```ts
+"475569"
+```
+
+***
+
+### italic?
+
+> `optional` **italic?**: `boolean`
+
+Defined in: [editorial.ts:16](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L16)
+
+Render the lead paragraph in italics.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### paragraph?
+
+> `optional` **paragraph?**: `Omit`\<`IParagraphOptions`, `"children"`\>
+
+Defined in: [editorial.ts:18](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L18)
+
+Additional paragraph-level overrides (alignment, borders, etc.).
+
+***
+
+### size?
+
+> `optional` **size?**: `number`
+
+Defined in: [editorial.ts:10](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L10)
+
+Font size in half-points (e.g. `26` = 13pt).
+
+#### Default
+
+```ts
+26
+```
+
+***
+
+### spacingAfter?
+
+> `optional` **spacingAfter?**: `number`
+
+Defined in: [editorial.ts:14](https://github.com/md2docx/md2docx/blob/main/packages/editorial/src/editorial.ts#L14)
+
+Spacing below the lead paragraph in twips.
+
+#### Default
+
+```ts
+200
+```

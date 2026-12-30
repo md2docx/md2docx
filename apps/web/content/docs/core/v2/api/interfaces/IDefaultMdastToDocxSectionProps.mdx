@@ -6,7 +6,7 @@
 
 # Interface: IDefaultMdastToDocxSectionProps
 
-Defined in: [packages/core/src/types.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L140)
+Defined in: [packages/core/src/types.ts:141](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L141)
 
 Default configuration for converting MDAST to DOCX, including title handling.
 
@@ -20,7 +20,7 @@ Default configuration for converting MDAST to DOCX, including title handling.
 
 > `optional` **blockquoteStyle?**: [`BlockquoteStyleOptions`](BlockquoteStyleOptions.mdx)
 
-Defined in: [packages/core/src/types.ts:206](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L206)
+Defined in: [packages/core/src/types.ts:208](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L208)
 
 Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
 
@@ -30,7 +30,7 @@ Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
 
 > `optional` **columns?**: `number`
 
-Defined in: [packages/core/src/types.ts:176](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L176)
+Defined in: [packages/core/src/types.ts:178](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L178)
 
 Number of page columns in the section.
 
@@ -40,7 +40,7 @@ Number of page columns in the section.
 
 > `optional` **direction?**: [`TextDirectionMode`](../type-aliases/TextDirectionMode.mdx)
 
-Defined in: [packages/core/src/types.ts:166](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L166)
+Defined in: [packages/core/src/types.ts:168](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L168)
 
 Text direction for the section (`"ltr"`, `"rtl"`, or `"vertical"`).
 
@@ -50,7 +50,7 @@ Text direction for the section (`"ltr"`, `"rtl"`, or `"vertical"`).
 
 > `optional` **footerAst?**: [`FooterAst`](../type-aliases/FooterAst.mdx)
 
-Defined in: [packages/core/src/types.ts:191](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L191)
+Defined in: [packages/core/src/types.ts:193](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L193)
 
 Pre-parsed MDAST Root for section footers.
 
@@ -92,7 +92,7 @@ Footer for the first page of the section.
 
 > `optional` **footerStyle?**: `false` \| [`HeaderFooterStyleOptions`](HeaderFooterStyleOptions.mdx)
 
-Defined in: [packages/core/src/types.ts:201](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L201)
+Defined in: [packages/core/src/types.ts:203](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L203)
 
 Styling options for `footerAst`, or `false` to disable default footer spacing/border.
 
@@ -102,7 +102,7 @@ Styling options for `footerAst`, or `false` to disable default footer spacing/bo
 
 > `optional` **footnoteProps?**: `Omit`\<[`Mutable`](../type-aliases/Mutable.mdx)\<`IParagraphOptions`\>, `"children"`\> & `object` & [`Mutable`](../type-aliases/Mutable.mdx)\<`Omit`\<`IRunOptions`, `"children"`\>\> & `object`
 
-Defined in: [packages/core/src/types.ts:181](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L181)
+Defined in: [packages/core/src/types.ts:183](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L183)
 
 Configures paragraph and run styling options specifically for footnote content rendering
 
@@ -126,7 +126,7 @@ Configures paragraph and run styling options specifically for footnote content r
 
 > `optional` **headerAst?**: [`HeaderAst`](../type-aliases/HeaderAst.mdx)
 
-Defined in: [packages/core/src/types.ts:186](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L186)
+Defined in: [packages/core/src/types.ts:188](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L188)
 
 Pre-parsed MDAST Root for section headers.
 
@@ -168,7 +168,7 @@ Header for the first page of the section.
 
 > `optional` **headerStyle?**: `false` \| [`HeaderFooterStyleOptions`](HeaderFooterStyleOptions.mdx)
 
-Defined in: [packages/core/src/types.ts:196](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L196)
+Defined in: [packages/core/src/types.ts:198](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L198)
 
 Styling options for `headerAst`, or `false` to disable default header spacing/border.
 
@@ -178,7 +178,7 @@ Styling options for `headerAst`, or `false` to disable default header spacing/bo
 
 > `optional` **inheritStyles?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:212](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L212)
+Defined in: [packages/core/src/types.ts:214](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L214)
 
 When `true`, omits hardcoded inline font/color/spacing overrides (e.g. `Consolas` on code)
 so an external `.docx` template's `styles.xml` takes precedence.
@@ -203,7 +203,7 @@ Section properties such as page size, margins, and orientation.
 
 > `optional` **rtl?**: `boolean`
 
-Defined in: [packages/core/src/types.ts:171](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L171)
+Defined in: [packages/core/src/types.ts:173](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L173)
 
 Shorthand to enable right-to-left (`bidirectional: true`) on paragraphs and runs.
 
@@ -213,7 +213,7 @@ Shorthand to enable right-to-left (`bidirectional: true`) on paragraphs and runs
 
 > `optional` **styleMap?**: `Partial`\<`Record`\<[`TemplateStyleRole`](../type-aliases/TemplateStyleRole.mdx), `string`\>\>
 
-Defined in: [packages/core/src/types.ts:217](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L217)
+Defined in: [packages/core/src/types.ts:219](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L219)
 
 Optional semantic role-to-`w:styleId` map resolved from a template's `word/styles.xml`.
 
@@ -223,12 +223,13 @@ Optional semantic role-to-`w:styleId` map resolved from a template's `word/style
 
 > `optional` **thematicBreak?**: [`ThematicBreakConfig`](../type-aliases/ThematicBreakConfig.mdx)
 
-Defined in: [packages/core/src/types.ts:161](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L161)
+Defined in: [packages/core/src/types.ts:163](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L163)
 
 How Markdown `thematicBreak` (`---`) is rendered.
 - `"hr"`: Horizontal rule paragraph (default: `1pt` `#334155` top border)
 - `"pageBreak"`: Page break paragraph
 - `"sectionBreak"`: Splits into a new Word section
+- `"none"`: Ignores/omits the thematic break
 - Or an object extending `IParagraphOptions` (`mode: "hr" | "pageBreak"`) or `ISectionProps` (`mode: "sectionBreak"`).
 
 #### Default
@@ -243,7 +244,7 @@ How Markdown `thematicBreak` (`---`) is rendered.
 
 > **trimInnerSpaces**: `boolean`
 
-Defined in: [packages/core/src/types.ts:151](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L151)
+Defined in: [packages/core/src/types.ts:152](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L152)
 
 Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
@@ -253,7 +254,7 @@ Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
 
 > **useTitle**: `boolean`
 
-Defined in: [packages/core/src/types.ts:146](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L146)
+Defined in: [packages/core/src/types.ts:147](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L147)
 
 If true, H1 corresponds to the title, H2 to Heading1, etc.
 

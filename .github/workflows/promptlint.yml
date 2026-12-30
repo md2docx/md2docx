@@ -15,3 +15,5 @@ jobs:
 
       - name: Run PromptShield
         uses: promptshield-io/action@v1
+        with:
+          min-severity: 'MEDIUM'

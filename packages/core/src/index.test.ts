@@ -653,10 +653,13 @@ describe("definitions and footnotes across sections", () => {
 });
 
 describe("Phase 2 OpenXML ergonomics", () => {
-  const readDocXml = async (bytes: Uint8Array): Promise<string> => {
+  const readDocXml = async (
+    bytes: Uint8Array,
+    entryName = "word/document.xml",
+  ): Promise<string> => {
     const { inflateRawSync } = await import("node:zlib");
     const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const target = Buffer.from("word/document.xml");
+    const target = Buffer.from(entryName);
     let offset = 0;
     while (offset < buf.length - 30) {
       if (buf.readUInt32LE(offset) === 0x04034b50) {
@@ -806,5 +809,36 @@ describe("Phase 2 OpenXML ergonomics", () => {
     expect(noneXml).not.toContain('w:color="334155"');
     expect(noneXml).not.toContain('<w:br w:type="page"/>');
     expect((noneXml.match(/<w:sectPr\b/g) ?? []).length).toBe(1);
+  });
+
+  it("defaults header/footer font size to 0.6x document default run size", async ({
+    expect,
+  }) => {
+    const ast = unified().use(remarkParse).parse("Body");
+    const headerAst = unified().use(remarkParse).parse("Header text");
+
+    const bytes = (await toDocx(ast, {
+      docxProps: {
+        styles: { default: { document: { run: { size: 20 } } } },
+      },
+      sectionProps: { headerAst },
+    })) as Uint8Array;
+
+    const headerXml = await readDocXml(bytes, "word/header1.xml");
+    expect(headerXml).toContain('w:sz w:val="12"');
+
+    // Fallback when run.size is non-numeric -> 24 * 0.6 = 14
+    const fallbackBytes = (await toDocx(ast, {
+      docxProps: {
+        styles: {
+          default: {
+            document: { run: { size: undefined as unknown as number } },
+          },
+        },
+      },
+      sectionProps: { headerAst },
+    })) as Uint8Array;
+    const fbXml = await readDocXml(fallbackBytes, "word/header1.xml");
+    expect(fbXml).toContain('w:sz w:val="14"');
   });
 });

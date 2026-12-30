@@ -197,6 +197,44 @@ describe("@m2d/chartjs parser", () => {
         {},
       ),
     ).toEqual({ isDense: true, isUltraDense: false });
+
+    // Stacked on y-axis stays portrait; narrow canvasWidth rotates 8 labels; empty labels stay portrait
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"],
+            datasets: [{ data: [] }, { data: [] }, { data: [] }, { data: [] }],
+          },
+        },
+        { scales: { y: { stacked: true } } },
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
+
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: Array.from({ length: 8 }, (_, i) => `C${i}`),
+            datasets: [{ data: [] }],
+          },
+        },
+        {},
+        220,
+      ),
+    ).toEqual({ isDense: true, isUltraDense: false });
+
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: { labels: [], datasets: [{ data: [] }] },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
   });
 
   it("expands dense charts to 1100x480 unless explicit width is provided", () => {

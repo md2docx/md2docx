@@ -107,4 +107,192 @@ describe("@m2d/editorial", () => {
     expect(xml).not.toContain("Hidden Author");
     expect(xml).not.toContain('w:sz w:val="26"');
   });
+
+  it("covers section recursion, table captions, object options, and reset branches", async () => {
+    const ast = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          children: [
+            {
+              type: "heading",
+              depth: 1,
+              children: [{ type: "text", value: "Section Title" }],
+            },
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Section lead." }],
+              data: { spacing: { before: 20 } },
+            },
+            {
+              type: "code",
+              lang: "ts",
+              value: "const x = 1;",
+            },
+            {
+              type: "table",
+              children: [
+                {
+                  type: "tableRow",
+                  children: [
+                    {
+                      type: "tableCell",
+                      children: [{ type: "text", value: "A" }],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Table 1: Summary." }],
+              data: {},
+            },
+            {
+              type: "heading",
+              depth: 1,
+              children: [{ type: "text", value: "Second H1" }],
+            },
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Not a lead paragraph." }],
+            },
+          ],
+        },
+        {
+          type: "thematicBreak",
+        },
+      ],
+    } as any;
+
+    const plugin = editorialPlugin({
+      kicker: {
+        text: "Brief",
+        size: 16,
+        color: "#0F766E",
+        bold: false,
+        allCaps: false,
+        characterSpacing: 20,
+      },
+      subtitle: {
+        text: "Detailed Overview",
+        size: 24,
+        color: "#1E293B",
+        italic: true,
+      },
+      byline: { text: "Editorial Team" },
+      leadParagraph: {
+        size: 28,
+        color: "#334155",
+        italic: true,
+        spacingAfter: 240,
+      },
+      caption: {
+        size: 18,
+        color: "#475569",
+        italic: false,
+        alignment: "left",
+        spacing: { before: 60, after: 120 },
+      },
+    });
+
+    await plugin.preprocess?.(ast, {}, {});
+    const secChildren = ast.children[0].children;
+    expect(secChildren[0].children[0].value).toBe("Brief");
+    expect(secChildren[0].data).toMatchObject({
+      size: 16,
+      color: "0F766E",
+      bold: false,
+      allCaps: false,
+      characterSpacing: 20,
+    });
+    expect(secChildren[2].children[0].value).toBe("Detailed Overview");
+    expect(secChildren[2].data).toMatchObject({
+      style: "Subtitle",
+      size: 24,
+      color: "1E293B",
+      italics: true,
+    });
+    expect(secChildren[3].children[0].value).toBe("Editorial Team");
+    expect(secChildren[4].data).toMatchObject({
+      size: 28,
+      color: "334155",
+      italics: true,
+      spacing: { before: 20, after: 240 },
+    });
+    // Table caption applied
+    expect(secChildren[7].data).toMatchObject({
+      style: "Caption",
+      size: 18,
+      color: "475569",
+      alignment: "left",
+      spacing: { before: 60, after: 120 },
+    });
+    // Second H1 did not receive kicker/subtitle/lead
+    expect(secChildren[9].data).toBeUndefined();
+  });
+
+  it("handles frontmatter kicker, string byline, creator fallback, byline: false, and useFrontmatter: false", async () => {
+    const makeAst = (fm: Record<string, unknown>) =>
+      ({
+        type: "root",
+        data: { frontmatter: fm },
+        children: [
+          {
+            type: "heading",
+            depth: 1,
+            children: [{ type: "text", value: "Doc" }],
+          },
+          {
+            type: "paragraph",
+            children: [{ type: "image", url: "https://example.com/a.png" }],
+          },
+          {
+            type: "paragraph",
+            children: [{ type: "text", value: "Img caption." }],
+          },
+        ],
+      }) as any;
+
+    // frontmatter.kicker + string byline + visual-only after H1 arms caption
+    const a1 = makeAst({
+      kicker: "Report",
+      byline: "Custom Byline",
+    });
+    await editorialPlugin().preprocess?.(a1, {}, {});
+    expect(a1.children[0].children[0].value).toBe("Report");
+    expect(a1.children[2].children[0].value).toBe("Custom Byline");
+    expect(a1.children[4].data?.style).toBe("Caption");
+
+    // frontmatter.creator fallback + string opt byline
+    const a2 = makeAst({ creator: "Creator Name" });
+    await editorialPlugin().preprocess?.(a2, {}, {});
+    expect(a2.children[1].children[0].value).toBe("Creator Name");
+
+    // frontmatter.byline: false suppresses author
+    const a3 = makeAst({ author: "Hidden", byline: false });
+    await editorialPlugin().preprocess?.(a3, {}, {});
+    expect(a3.children[0].type).toBe("heading");
+    expect(a3.children[1].type).toBe("paragraph");
+
+    // string byline option overrides frontmatter
+    const a4 = makeAst({ author: "Old" });
+    await editorialPlugin({ byline: "Override Byline" }).preprocess?.(
+      a4,
+      {},
+      {},
+    );
+    expect(a4.children[1].children[0].value).toBe("Override Byline");
+
+    // useFrontmatter: false ignores frontmatter
+    const a5 = makeAst({ kicker: "Ignored", subtitle: "Ignored" });
+    await editorialPlugin({ useFrontmatter: false }).preprocess?.(a5, {}, {});
+    expect(a5.children[0].type).toBe("heading");
+
+    // non-array root.children returns safely
+    const empty = { type: "root" } as any;
+    await editorialPlugin().preprocess?.(empty, {}, {});
+    expect(empty.children).toBeUndefined();
+  });
 });

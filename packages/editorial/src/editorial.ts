@@ -336,18 +336,19 @@ const applyEditorialToChildren = (
       const isVisualOnly = isVisualOnlyParagraph(node);
       if (expectLead && !isVisualOnly && leadEnabled) {
         const existingData = (node.data ?? {}) as Record<string, unknown>;
+        const { spacing: existingSpacing, ...restExistingData } = existingData;
         node.data = {
-          spacing: {
-            ...(typeof existingData.spacing === "object"
-              ? (existingData.spacing as Record<string, unknown>)
-              : {}),
-            after: leadOpts.spacingAfter ?? 200,
-          },
           ...leadOpts.paragraph,
           size: leadOpts.size ?? 26,
           color: stripHexHash(leadOpts.color ?? "475569"),
           ...(leadOpts.italic ? { italics: true } : {}),
-          ...existingData,
+          ...restExistingData,
+          spacing: {
+            after: leadOpts.spacingAfter ?? 200,
+            ...(typeof existingSpacing === "object" && existingSpacing
+              ? (existingSpacing as Record<string, unknown>)
+              : {}),
+          },
         } as Paragraph["data"];
         expectLead = false;
         expectCaption = false;

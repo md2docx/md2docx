@@ -776,5 +776,9 @@ export const frontmatterPlugin = (
         }
       }
     }
+    // 3. Expose parsed frontmatter data on tree.data for downstream plugins (e.g. @m2d/editorial)
+    const treeData = (tree.data ?? {}) as Record<string, unknown>;
+    treeData.frontmatter = { ...data };
+    tree.data = treeData as typeof tree.data;
   },
 });

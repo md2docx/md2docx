@@ -1,5 +1,18 @@
 # @m2d/list
 
+## 2.1.0
+
+### Minor Changes
+
+- [#44](https://github.com/md2docx/md2docx/pull/44) [`f39118a`](https://github.com/md2docx/md2docx/commit/f39118a2cd9e09fa2b437d1e063d2bff97e0af36) Thanks [@mayank1513](https://github.com/mayank1513)! - Fix ordered and bullet list alignment across Word/LibreOffice by adding `hanging` indent, explicit `tabStops` matching `indent.left`, and `LevelSuffix.TAB` on every numbering level.
+  
+  Add optional `indent` (`@default 0.5`) and `indentStep` (`@default 0.25`) options to `IListPluginOptions`, applied to both default ordered and bullet levels.
+
+### Patch Changes
+
+- Updated dependencies [[`bd8941a`](https://github.com/md2docx/md2docx/commit/bd8941ae69f77eba84fd02245acfd7d18b4704de), [`b0dff54`](https://github.com/md2docx/md2docx/commit/b0dff54440d10681c26e6231282ff08d3e4a3593), [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346)]:
+  - @m2d/core@2.6.0
+
 ## 2.0.7
 
 ### Patch Changes

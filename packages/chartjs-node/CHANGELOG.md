@@ -1,5 +1,13 @@
 # @m2d/chartjs-node
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`853afed`](https://github.com/md2docx/md2docx/commit/853afed0395ff8234263432c95dd39567c99dacc), [`bd8941a`](https://github.com/md2docx/md2docx/commit/bd8941ae69f77eba84fd02245acfd7d18b4704de), [`b0dff54`](https://github.com/md2docx/md2docx/commit/b0dff54440d10681c26e6231282ff08d3e4a3593), [`4a6151c`](https://github.com/md2docx/md2docx/commit/4a6151ce8c8b6173fb03156431a715fc9bf1e346)]:
+  - @m2d/chartjs@0.1.3
+  - @m2d/core@2.6.0
+
 ## 0.1.2
 
 ### Patch Changes

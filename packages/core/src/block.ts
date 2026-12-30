@@ -543,6 +543,9 @@ export const createBlockProcessor = (
           ];
         }
         case "thematicBreak": {
+          if (thematicBreak.mode === "none") {
+            return docxNodes;
+          }
           if (thematicBreak.mode === "pageBreak") {
             const { mode: _m, to: _to, ...paraOverrides } = thematicBreak;
             return [

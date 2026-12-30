@@ -373,7 +373,8 @@ export const buildSectionProps = (
   if (
     rawConfig.thematicBreak === "hr" ||
     rawConfig.thematicBreak === "pageBreak" ||
-    rawConfig.thematicBreak === "sectionBreak"
+    rawConfig.thematicBreak === "sectionBreak" ||
+    rawConfig.thematicBreak === "none"
   ) {
     props.thematicBreak = rawConfig.thematicBreak;
   }

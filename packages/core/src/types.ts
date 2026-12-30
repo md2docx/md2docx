@@ -44,7 +44,7 @@ export interface HeaderFooterAstOptions {
 export type HeaderAst = Root | HeaderFooterAstOptions | false;
 export type FooterAst = Root | HeaderFooterAstOptions | false;
 
-export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak";
+export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak" | "none";
 
 export type ThematicBreakHrConfig = {
   mode?: "hr";
@@ -71,7 +71,8 @@ export type ThematicBreakConfig =
 export type ResolvedThematicBreak =
   | ({ mode: "hr" } & Omit<ThematicBreakHrConfig, "mode">)
   | ({ mode: "pageBreak" } & Omit<ThematicBreakPageBreakConfig, "mode">)
-  | ({ mode: "sectionBreak" } & Omit<ThematicBreakSectionBreakConfig, "mode">);
+  | ({ mode: "sectionBreak" } & Omit<ThematicBreakSectionBreakConfig, "mode">)
+  | { mode: "none" };
 
 export type TextDirectionMode = "ltr" | "rtl" | "vertical";
 
@@ -155,6 +156,7 @@ export interface IDefaultMdastToDocxSectionProps
    * - `"hr"`: Horizontal rule paragraph (default: `1pt` `#334155` top border)
    * - `"pageBreak"`: Page break paragraph
    * - `"sectionBreak"`: Splits into a new Word section
+   * - `"none"`: Ignores/omits the thematic break
    * - Or an object extending `IParagraphOptions` (`mode: "hr" | "pageBreak"`) or `ISectionProps` (`mode: "sectionBreak"`).
    * @default "hr"
    */

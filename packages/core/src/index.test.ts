@@ -796,5 +796,15 @@ describe("Phase 2 OpenXML ergonomics", () => {
     })) as Uint8Array;
     const secBreakXml = await readDocXml(secBreakBytes);
     expect(secBreakXml).toContain('w:num="2"');
+
+    const noneBytes = (await toDocx(ast, {
+      sectionProps: { thematicBreak: "none" },
+    })) as Uint8Array;
+    const noneXml = await readDocXml(noneBytes);
+    expect(noneXml).toContain("Above");
+    expect(noneXml).toContain("Below");
+    expect(noneXml).not.toContain('w:color="334155"');
+    expect(noneXml).not.toContain('<w:br w:type="page"/>');
+    expect((noneXml.match(/<w:sectPr\b/g) ?? []).length).toBe(1);
   });
 });

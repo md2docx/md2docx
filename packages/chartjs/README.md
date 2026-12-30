@@ -25,7 +25,7 @@
 - 📊 **JSON & TOML Config Support**: Supports `chartjs`, `chart`, `chart.js`, `chartjs-json`, and `chartjs-toml` code fences.
 - 📐 **Dimension Hints & High-DPI Scaling**: Configure `width`, `height`, and `scale` globally, per-chart, or via fence meta (`width=900 height=500`).
 - 🔢 **Safe Tick Format Presets**: Supports declarative `"currency"`, `"percent"`, `"compact"`, and `"number"` tick callbacks without `eval`.
-- 🧭 **Adaptive Auto-Layout**: Automatically expands and rotates dense (`>= 12` categories or `>= 24` grouped bars) and ultra-wide charts to landscape (or A3 under `layout: "full"`).
+- 🧭 **Adaptive Auto-Layout**: Automatically expands and rotates dense (`>= 12` categories, `>= 28` unstacked grouped bars, or `>= 8` very long/crowded labels) and ultra-wide charts to landscape (or A3 under `layout: "full"`). Low-cardinality charts with long tilted labels, stacked bars, multi-series line charts, multi-line labels, and `pie`/`doughnut`/`polarArea`/`radar`/`scatter`/`bubble` charts stay in portrait.
 - 💾 **IndexedDB & Memory Caching**: Avoids re-rendering unchanged charts using `@m2d/cache`.
 - 🛡️ **Graceful Fallbacks**: Choose `"code"` (preserve monospace block), `"warn"` (emit warning paragraph), or `"silent"` (drop block) on invalid configs.
 

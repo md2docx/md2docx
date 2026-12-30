@@ -146,19 +146,31 @@ export const createBackgroundPlugin = (backgroundColor: string): Plugin => ({
   },
 });
 
+const NON_DENSE_CHART_TYPES = new Set([
+  "pie",
+  "doughnut",
+  "polararea",
+  "radar",
+  "scatter",
+  "bubble",
+]);
+
 /**
  * Infers whether a Chart.js configuration has high horizontal data density
- * (many categories, grouped series, or long X-axis labels) that benefits from landscape rotation.
+ * (many categories, unstacked grouped series, or very crowded X-axis labels)
+ * that benefits from landscape rotation.
+ *
+ * Tilted Chart.js X-axis labels stack diagonally underneath neighboring labels,
+ * so single long labels on low-cardinality charts stay portrait.
  */
 export const analyzeChartDensity = (
   raw: Record<string, unknown>,
   mergedOptions: Record<string, unknown>,
+  canvasWidth = DEFAULT_WIDTH,
 ): { isDense: boolean; isUltraDense: boolean } => {
   const chartType = String(raw["type"] ?? "").toLowerCase();
   if (
-    chartType === "pie" ||
-    chartType === "doughnut" ||
-    chartType === "polararea" ||
+    NON_DENSE_CHART_TYPES.has(chartType) ||
     mergedOptions["indexAxis"] === "y"
   ) {
     return { isDense: false, isUltraDense: false };
@@ -176,19 +188,36 @@ export const analyzeChartDensity = (
 
   const labelCount = labels.length;
   const datasetCount = Math.max(1, datasets.length);
-  let maxLabelLen = 0;
+  let totalLabelLen = 0;
   for (const label of labels) {
-    const text = Array.isArray(label)
-      ? label.map(String).join(" ")
-      : String(label ?? "");
-    if (text.length > maxLabelLen) maxLabelLen = text.length;
+    const lineWidth = Array.isArray(label)
+      ? Math.max(0, ...label.map((part) => String(part ?? "").length))
+      : String(label ?? "").length;
+    totalLabelLen += lineWidth;
   }
+  const avgLabelLen = labelCount > 0 ? totalLabelLen / labelCount : 0;
+
+  const scales = mergedOptions["scales"] as
+    | Record<string, { stacked?: boolean } | undefined>
+    | undefined;
+  const isStacked = Boolean(scales?.x?.stacked) || Boolean(scales?.y?.stacked);
+
+  const isGroupedBar = chartType === "bar" && !isStacked;
+  const effectiveBarSlots = isGroupedBar
+    ? labelCount * datasetCount
+    : labelCount;
+
+  // Estimate usable plot width; tilted labels nest diagonally (~28px stride each)
+  const plotWidth = canvasWidth * 0.85;
+  const estimatedTiltedWidth = labelCount * 28;
 
   const isDense =
     labelCount >= 12 ||
-    labelCount * datasetCount >= 24 ||
-    (labelCount >= 6 && maxLabelLen >= 18);
-  const isUltraDense = labelCount >= 24 || labelCount * datasetCount >= 48;
+    (isGroupedBar && effectiveBarSlots >= 28) ||
+    (labelCount >= 8 && avgLabelLen >= 26) ||
+    (labelCount >= 8 && estimatedTiltedWidth > plotWidth);
+  const isUltraDense =
+    labelCount >= 24 || (isGroupedBar && effectiveBarSlots >= 48);
   return { isDense, isUltraDense };
 };
 
@@ -242,7 +271,11 @@ export const prepareChartInput = (
 
   applyTickFormatPresets(mergedOptions);
 
-  const { isDense, isUltraDense } = analyzeChartDensity(raw, mergedOptions);
+  const { isDense, isUltraDense } = analyzeChartDensity(
+    raw,
+    mergedOptions,
+    width,
+  );
   const layoutCfg = normalizeAutoLayoutOptions(pluginOptions.layout ?? "fit");
 
   if (

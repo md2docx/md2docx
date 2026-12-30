@@ -85,6 +85,118 @@ describe("@m2d/chartjs parser", () => {
       {},
     );
     expect(pie).toEqual({ isDense: false, isUltraDense: false });
+
+    // Low-cardinality bar chart with long labels stays portrait (tilted labels nest diagonally)
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: [
+              "North America West",
+              "South America East",
+              "Europe Central HQ",
+              "Asia Pacific North",
+              "Middle East Africa",
+              "Australia New Zealand",
+            ],
+            datasets: [{ data: [1, 2, 3, 4, 5, 6] }],
+          },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
+
+    // Multi-series line chart and stacked bar chart don't multiply horizontal slots
+    expect(
+      analyzeChartDensity(
+        {
+          type: "line",
+          data: {
+            labels: ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"],
+            datasets: [{ data: [] }, { data: [] }, { data: [] }, { data: [] }],
+          },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
+
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"],
+            datasets: [{ data: [] }, { data: [] }, { data: [] }, { data: [] }],
+          },
+        },
+        { scales: { x: { stacked: true } } },
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
+
+    // Unstacked grouped bar chart rotates when horizontal bar slots crowd
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: ["A", "B", "C", "D", "E", "F", "G"],
+            datasets: [{ data: [] }, { data: [] }, { data: [] }, { data: [] }],
+          },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: true, isUltraDense: false });
+
+    // Multi-line labels measure longest line, not joined text
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: Array.from({ length: 8 }, (_, i) => [
+              `Region Segment ${i + 1}`,
+              `Subgroup Label ${i + 1}`,
+            ]),
+            datasets: [{ data: [] }],
+          },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: false, isUltraDense: false });
+
+    // Radar, scatter, and bubble charts are excluded from categorical X crowding
+    for (const type of ["radar", "scatter", "bubble"]) {
+      expect(
+        analyzeChartDensity(
+          {
+            type,
+            data: {
+              labels: Array.from({ length: 20 }, (_, i) => `L${i}`),
+              datasets: [{ data: [] }, { data: [] }],
+            },
+          },
+          {},
+        ),
+      ).toEqual({ isDense: false, isUltraDense: false });
+    }
+
+    // 8+ labels with very long average label length rotates
+    expect(
+      analyzeChartDensity(
+        {
+          type: "bar",
+          data: {
+            labels: Array.from(
+              { length: 8 },
+              (_, i) => `Very Long Category Label Name ${i + 1}`,
+            ),
+            datasets: [{ data: [] }],
+          },
+        },
+        {},
+      ),
+    ).toEqual({ isDense: true, isUltraDense: false });
   });
 
   it("expands dense charts to 1100x480 unless explicit width is provided", () => {

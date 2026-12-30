@@ -33,6 +33,7 @@ const mdParser = unified()
 
 const DEFAULT_ENABLED_PLUGINS: Record<PluginId, boolean> = {
   frontmatter: true,
+  editorial: false,
   code: true,
   mermaid: true,
   chartjs: true,
@@ -495,6 +496,7 @@ export const PatchDemo = () => {
         onSetAllPlugins={(enable) =>
           setEnabledPlugins({
             frontmatter: enable,
+            editorial: enable,
             code: enable,
             mermaid: enable,
             chartjs: enable,

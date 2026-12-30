@@ -11,6 +11,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
+  editorialPlugin,
   emojiPlugin,
   frontmatterPlugin,
   listPlugin,
@@ -98,6 +99,9 @@ const getServerPlugins = async (
         infoBox: layoutOptions?.infoBox,
       }),
     );
+  }
+  if (enabled?.editorial) {
+    plugins.push(editorialPlugin());
   }
   if (enabled?.code !== false) {
     plugins.push(await resolveServerCodePlugin(codeEngine));

@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpen,
   Calculator,
   Code2,
   FileSpreadsheet,
@@ -358,8 +359,55 @@ graph LR
 \`\`\`
 `;
 
+export const EDITORIAL_SAMPLE = `---
+kicker: "Technical Architecture Brief"
+subtitle: "A Practical Guide to Publication-Grade Markdown-to-DOCX Hierarchy"
+author: "Mayank Chaudhari"
+date: "2026-12-30"
+version: "1.0"
+---
+
+# Designing Editorial Documents with md2docx
+
+This opening lead paragraph is automatically styled larger and slightly muted right after the document title, guiding the reader straight into the core takeaway without bloating \`@m2d/core\`.
+
+Unlike the lead paragraph above, regular body paragraphs remain untouched with standard document typography and spacing. Use the **Editorial (@m2d/editorial)** accordion in the options panel to override the kicker, subtitle, byline, lead font size/color, caption alignment, or frontmatter fallback behavior.
+
+## 1. Visual Captioning
+
+\`\`\`mermaid
+graph LR
+    A["Frontmatter YAML"] --> B["@m2d/frontmatter"]
+    B --> C["@m2d/editorial"]
+    C --> D["Styled DOCX Output"]
+\`\`\`
+
+Figure 1: Pipeline from frontmatter metadata to styled Word OpenXML paragraphs.
+
+Notice how the paragraph immediately following the caption returns to normal body text.
+
+## 2. Table Captioning
+
+| Construct | Source | Word Style / Defaults |
+| :--- | :--- | :--- |
+| Kicker | Config or \`kicker\` / \`eyebrow\` | 9pt bold uppercase, \`#2563EB\` |
+| Subtitle | Config or \`subtitle\` | \`Subtitle\`, 14pt, \`#475569\` |
+| Byline | Config or \`author · date · vX\` | 10pt, \`#64748B\` |
+| Lead Paragraph | First text para after \`# Title\` | 13pt, \`#475569\`, \`after: 200\` |
+| Caption | Para after image, chart, or table | \`Caption\`, 10pt italic centered, \`#64748B\` |
+
+Table 1: Summary of all five editorial typography constructs and defaults.
+
+## 3. Clean Hierarchy
+
+1. Start documents with crisp frontmatter metadata (\`kicker\`, \`subtitle\`, \`author\`, \`date\`, \`version\`).
+2. Write a concise opening lead paragraph directly under your \`# Title\`.
+3. Follow figures, charts, and tables with a short caption paragraph.
+`;
+
 export const PRESETS = [
   { id: "all", label: "Showcase (All Plugins)", sample: ALL_PLUGINS_SAMPLE },
+  { id: "editorial", label: "Editorial Typography", sample: EDITORIAL_SAMPLE },
   { id: "auto-layout", label: "Auto Layout", sample: AUTO_LAYOUT_SAMPLE },
   { id: "tech-spec", label: "Architecture Spec", sample: TECH_SPEC_SAMPLE },
   { id: "academic", label: "Academic Paper", sample: ACADEMIC_SAMPLE },
@@ -405,6 +453,13 @@ export const AVAILABLE_PLUGINS: PluginDefinition[] = [
     fnName: "frontmatterPlugin",
     icon: FileText,
     desc: "YAML/TOML Document Properties",
+  },
+  {
+    id: "editorial",
+    name: "@m2d/editorial",
+    fnName: "editorialPlugin",
+    icon: BookOpen,
+    desc: "Kicker, Subtitle, Byline, Lead & Captions",
   },
   {
     id: "math",
@@ -519,6 +574,7 @@ export const PRESET_PLUGINS: Record<
   all: {
     code: true,
     frontmatter: true,
+    editorial: true,
     math: true,
     mermaid: true,
     chartjs: true,
@@ -528,9 +584,23 @@ export const PRESET_PLUGINS: Record<
     html: true,
     emoji: true,
   },
+  editorial: {
+    code: false,
+    frontmatter: true,
+    editorial: true,
+    math: false,
+    mermaid: true,
+    chartjs: false,
+    image: true,
+    table: true,
+    list: true,
+    html: false,
+    emoji: false,
+  },
   "auto-layout": {
     code: true,
     frontmatter: true,
+    editorial: false,
     math: false,
     mermaid: true,
     chartjs: true,
@@ -543,6 +613,7 @@ export const PRESET_PLUGINS: Record<
   "tech-spec": {
     code: true,
     frontmatter: true,
+    editorial: true,
     math: false,
     mermaid: true,
     chartjs: true,
@@ -555,6 +626,7 @@ export const PRESET_PLUGINS: Record<
   academic: {
     code: false,
     frontmatter: true,
+    editorial: true,
     math: true,
     mermaid: false,
     chartjs: false,
@@ -567,6 +639,7 @@ export const PRESET_PLUGINS: Record<
   executive: {
     code: false,
     frontmatter: true,
+    editorial: true,
     math: false,
     mermaid: false,
     chartjs: true,
@@ -579,6 +652,7 @@ export const PRESET_PLUGINS: Record<
   full: {
     code: true,
     frontmatter: true,
+    editorial: true,
     math: true,
     mermaid: true,
     chartjs: true,
@@ -591,6 +665,7 @@ export const PRESET_PLUGINS: Record<
   math: {
     code: false,
     frontmatter: false,
+    editorial: false,
     math: true,
     mermaid: false,
     chartjs: false,
@@ -603,6 +678,7 @@ export const PRESET_PLUGINS: Record<
   mermaid: {
     code: false,
     frontmatter: false,
+    editorial: false,
     math: false,
     mermaid: true,
     chartjs: false,
@@ -615,6 +691,7 @@ export const PRESET_PLUGINS: Record<
   table: {
     code: false,
     frontmatter: false,
+    editorial: false,
     math: false,
     mermaid: false,
     chartjs: false,

@@ -35,6 +35,7 @@ export interface TargetOption {
 export type PluginId =
   | "code"
   | "frontmatter"
+  | "editorial"
   | "math"
   | "mermaid"
   | "chartjs"
@@ -79,6 +80,7 @@ export interface DemoPluginOptions {
   section?: {
     useTitle?: boolean;
     orientation?: "portrait" | "landscape";
+    pageNumberStart?: "page1" | "page2" | "page2-reset" | "after-toc";
   };
   code?: {
     theme?: string;
@@ -113,6 +115,17 @@ export interface DemoPluginOptions {
     denseRotate?: boolean;
     denseResize?: boolean;
     backgroundColor?: string;
+  };
+  editorial?: {
+    kicker?: string;
+    subtitle?: string;
+    byline?: string;
+    leadParagraph?: boolean;
+    leadSize?: number;
+    leadColor?: string;
+    caption?: boolean;
+    captionAlignment?: "center" | "left" | "right";
+    useFrontmatter?: boolean;
   };
 }
 

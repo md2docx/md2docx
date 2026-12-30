@@ -849,6 +849,9 @@ importers:
       docx:
         specifier: ^9.21.0
         version: 9.21.0
+      jszip:
+        specifier: ^3.10.2
+        version: 3.10.2
       remark-parse:
         specifier: ^11.0.0
         version: 11.0.0(supports-color@7.2.0)
@@ -1253,6 +1256,9 @@ importers:
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
+      '@m2d/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2d/emoji':
         specifier: workspace:*
         version: link:../emoji
@@ -1541,6 +1547,9 @@ importers:
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
+      '@m2d/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2d/emoji':
         specifier: workspace:*
         version: link:../emoji
@@ -1602,6 +1611,9 @@ importers:
       '@m2d/core':
         specifier: workspace:*
         version: link:../core
+      '@m2d/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2d/emoji':
         specifier: workspace:*
         version: link:../emoji

@@ -8,6 +8,7 @@ import type { Parent, Root } from "mdast";
 import { type IPlugin, toDocx } from "mdast2docx";
 import {
   chartjsPlugin,
+  editorialPlugin,
   emojiPlugin,
   htmlPlugin,
   imagePlugin,
@@ -157,6 +158,35 @@ const collectDefinitions = (
   return defs;
 };
 
+/** Builds normalized Editorial plugin options from flat demo overrides. */
+const buildEditorialConfig = (pluginOptions?: DemoPluginOptions) => {
+  const ed = pluginOptions?.editorial;
+  if (!ed) return undefined;
+  return {
+    ...(ed.kicker?.trim() ? { kicker: ed.kicker.trim() } : {}),
+    ...(ed.subtitle?.trim() ? { subtitle: ed.subtitle.trim() } : {}),
+    ...(ed.byline?.trim() ? { byline: ed.byline.trim() } : {}),
+    ...(ed.leadParagraph === false
+      ? { leadParagraph: false }
+      : ed.leadSize !== undefined || ed.leadColor?.trim()
+        ? {
+            leadParagraph: {
+              ...(ed.leadSize !== undefined ? { size: ed.leadSize } : {}),
+              ...(ed.leadColor?.trim() ? { color: ed.leadColor.trim() } : {}),
+            },
+          }
+        : {}),
+    ...(ed.caption === false
+      ? { caption: false }
+      : ed.captionAlignment
+        ? { caption: { alignment: ed.captionAlignment } }
+        : {}),
+    ...(ed.useFrontmatter !== undefined
+      ? { useFrontmatter: ed.useFrontmatter }
+      : {}),
+  };
+};
+
 /** Builds normalized Mermaid plugin options. */
 const buildMermaidConfig = (
   pluginOptions?: DemoPluginOptions,
@@ -229,6 +259,9 @@ export const getActiveClientPlugins = async (
         infoBox: options?.infoBox,
       }),
     );
+  }
+  if (enabledPlugins?.editorial) {
+    list.push(editorialPlugin(buildEditorialConfig(options?.pluginOptions)));
   }
   if (enabledPlugins?.code !== false) {
     list.push(
@@ -329,8 +362,28 @@ export const generateDocxBlob = async ({
     headerAstJson,
     footerAstJson,
   });
+  const pageNumberStart = pluginOptions?.section?.pageNumberStart;
+  const effectiveMarkdown =
+    pageNumberStart === "after-toc" && /<!--\s*toc\b[^>]*-->/i.test(markdown)
+      ? markdown.replace(
+          /(<!--\s*toc\b[^>]*-->)/i,
+          '$1\n\n<!-- section: { "properties": { "page": { "pageNumbers": { "start": 1 } } } } -->',
+        )
+      : markdown;
+  const pageNumberProps =
+    pageNumberStart === "page2" || pageNumberStart === "after-toc"
+      ? { properties: { titlePage: true } }
+      : pageNumberStart === "page2-reset"
+        ? {
+            properties: {
+              titlePage: true,
+              page: { pageNumbers: { start: 0 } },
+            },
+          }
+        : {};
   const sectionProps = {
     ...baseSectionProps,
+    ...pageNumberProps,
     ...(pluginOptions?.section?.useTitle !== undefined
       ? { useTitle: pluginOptions.section.useTitle }
       : {}),
@@ -388,7 +441,7 @@ export const generateDocxBlob = async ({
         .use(remarkMath)
         .use(remarkFrontmatter)
         .use(remarkSection);
-      const ast = processor.runSync(processor.parse(markdown)) as Root;
+      const ast = processor.runSync(processor.parse(effectiveMarkdown)) as Root;
       const definitions = collectDefinitions(ast);
 
       const domPlugins = [];
@@ -464,6 +517,9 @@ export const generateDocxBlob = async ({
     } else {
       pluginProps.frontmatter = { coverPage, infoBox };
     }
+    if (enabledPlugins?.editorial) {
+      pluginProps.editorial = buildEditorialConfig(pluginOptions) ?? true;
+    }
     pluginProps.preferFrontmatter = preferFrontmatter;
 
     // Handle code engine:
@@ -532,7 +588,7 @@ export const generateDocxBlob = async ({
 
     if (target === "md2docx") {
       return (await md2docx(
-        markdown,
+        effectiveMarkdown,
         docxProps,
         sectionProps as Parameters<typeof md2docx>[2],
         "blob",
@@ -553,7 +609,7 @@ export const generateDocxBlob = async ({
         sectionProps as Parameters<typeof remarkDocx>[2],
         pluginProps,
       );
-    const res = await processor.process(markdown);
+    const res = await processor.process(effectiveMarkdown);
     return (await res.result) as Blob;
   }
 
@@ -574,7 +630,7 @@ export const generateDocxBlob = async ({
     .use(remarkMath)
     .use(remarkFrontmatter)
     .use(remarkSection);
-  const ast = processor.runSync(processor.parse(markdown)) as Root;
+  const ast = processor.runSync(processor.parse(effectiveMarkdown)) as Root;
   return (await toDocx(ast, {
     docxProps,
     sectionProps: sectionProps as NonNullable<

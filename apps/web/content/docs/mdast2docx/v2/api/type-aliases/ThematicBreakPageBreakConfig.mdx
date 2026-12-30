@@ -1,0 +1,23 @@
+[**mdast2docx**](../index.mdx)
+
+***
+
+[mdast2docx](../index.mdx) / ThematicBreakPageBreakConfig
+
+# Type Alias: ThematicBreakPageBreakConfig
+
+> **ThematicBreakPageBreakConfig** = `object` & `Omit`\<`DOCX.IParagraphOptions`, `"children"`\>
+
+Defined in: [packages/core/src/types.ts:55](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L55)
+
+## Type Declaration
+
+### mode
+
+> **mode**: `"pageBreak"`
+
+### to?
+
+> `optional` **to?**: `"next"` \| `"odd"` \| `"even"`
+
+Target page parity (`"odd"` / `"even"` maps to section break type in DOCX; `"next"` emits `PageBreak`).

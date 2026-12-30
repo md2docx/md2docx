@@ -1,0 +1,92 @@
+[**@m2d/core**](../index.mdx)
+
+***
+
+[@m2d/core](../index.mdx) / HeaderFooterStyleOptions
+
+# Interface: HeaderFooterStyleOptions
+
+Defined in: [packages/core/src/types.ts:124](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L124)
+
+Styling options for compiled `headerAst` / `footerAst` paragraphs
+(spacing, bottom/top border, and vertical text alignment when paired with inline images).
+
+## Properties
+
+### borderColor?
+
+> `optional` **borderColor?**: `string`
+
+Defined in: [packages/core/src/types.ts:128](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L128)
+
+Border color hex (e.g. `"E2E8F0"` or `"#E2E8F0"`) for header bottom / footer top rule, or `""` to disable.
+
+#### Default
+
+```ts
+"E2E8F0"
+```
+
+***
+
+### borderSize?
+
+> `optional` **borderSize?**: `number`
+
+Defined in: [packages/core/src/types.ts:130](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L130)
+
+Border thickness in eighths of a point. Set to `0` to disable.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### rtl?
+
+> `optional` **rtl?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:134](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L134)
+
+Enable right-to-left (`bidirectional: true`) on compiled header/footer paragraphs.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### spacing?
+
+> `optional` **spacing?**: `number`
+
+Defined in: [packages/core/src/types.ts:126](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L126)
+
+Spacing below header (or above footer) in twips. Set to `0` to disable.
+
+#### Default
+
+```ts
+160 (header) / 120 (footer)
+```
+
+***
+
+### textOffset?
+
+> `optional` **textOffset?**: `number`
+
+Defined in: [packages/core/src/types.ts:132](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L132)
+
+Vertical text offset in half-points when a header/footer paragraph contains an inline image. Set to `0` to disable.
+
+#### Default
+
+```ts
+8
+```

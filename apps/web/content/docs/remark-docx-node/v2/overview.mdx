@@ -114,6 +114,7 @@ const processor = unified().use(
     list: { defaultBullets: true },
     table: {},
     emoji: {},
+    preferFrontmatter: false, // Let frontmatter override caller docxProps/sectionProps
   },
 );
 ```

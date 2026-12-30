@@ -130,6 +130,7 @@ remarkDocx(
     mermaid?: MermaidPluginOptions;
     image?: ImagePluginOptions;
     emoji?: EmojiPluginOptions;
+    preferFrontmatter?: boolean;                           // Let frontmatter override caller docxProps/sectionProps
   }
 );
 ```

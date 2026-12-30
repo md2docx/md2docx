@@ -2,8 +2,8 @@
   "title": "@m2d/code-lowlight",
   "description": "Lowlight Code Highlighting Plugin",
   "tagLine": "Lowlight (highlight.js) syntax highlighting and code block formatting plugin for md2docx.",
-  "lastModified": "2026-12-17T13:25:00.189Z",
-  "version": "2.0.6",
+  "lastModified": "2026-12-30T07:19:09.892Z",
+  "version": "2.0.7",
   "root": true,
   "icon": "Highlighter",
   "pages": [

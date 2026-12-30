@@ -85,7 +85,8 @@ processor.use(remarkSection, {
 | `direction` | `"ltr" \| "rtl" \| "vertical"` | Text direction for the section. |
 | `rtl` | `boolean` | Shorthand for `bidirectional: true` on paragraphs and runs. |
 | `columns` | `number` | Number of page columns in the section. |
-| `thematicBreak` | `"hr" \| "pageBreak" \| "sectionBreak"` | Controls how `---` renders within the section. |
+| `thematicBreak` | `ThematicBreakConfig` | Controls how `---` renders (`"hr"`, `"pageBreak"`, `"sectionBreak"`, or a config object). |
+| `default` | `boolean` | Sets document-wide `tree.data.defaultSectionProps` without emitting an empty leading section (can also be passed as `~~~section default` or `<!-- section default: ... -->`). |
 | `end` | `boolean` | Reverts to the document's default `sectionProps` (can also be passed as `~~~section end` / `~~~layout end`). |
 | `reset` | `boolean` | Breaks Word header/footer inheritance (`headerAst: false`, `footerAst: false` unless overridden) and applies default `sectionProps` (can also be passed as `~~~section reset` / `~~~layout reset`). |
 
@@ -95,6 +96,7 @@ processor.use(remarkSection, {
 
 Because `~~~section` / `~~~layout` fences act as section boundaries, use `end` or `reset` to return to document defaults after a custom section:
 
+- **`default`** (`~~~section default`, `<!-- section default: ... -->`, or `default: true`, as well as leading YAML/TOML frontmatter): Populates `tree.data.defaultSectionProps` for the entire document without creating an empty leading section.
 - **`end`** (`~~~layout end` or `end: true`): Applies the document's default `sectionProps` (e.g. reverts `orientation`, `pageSize`, and `margin` back to root defaults).
 - **`reset`** (`~~~layout reset` or `reset: true`): Explicitly breaks Word's section-to-section header/footer inheritance (`headerAst: false`, `footerAst: false` unless overridden in the same block) and applies default `sectionProps`.
 

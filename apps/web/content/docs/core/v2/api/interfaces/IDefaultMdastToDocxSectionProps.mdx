@@ -1,0 +1,264 @@
+[**@m2d/core**](../index.mdx)
+
+***
+
+[@m2d/core](../index.mdx) / IDefaultMdastToDocxSectionProps
+
+# Interface: IDefaultMdastToDocxSectionProps
+
+Defined in: [packages/core/src/types.ts:140](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L140)
+
+Default configuration for converting MDAST to DOCX, including title handling.
+
+## Extends
+
+- `Omit`\<`DOCX.ISectionOptions`, `"children"`\>
+
+## Properties
+
+### blockquoteStyle?
+
+> `optional` **blockquoteStyle?**: [`BlockquoteStyleOptions`](BlockquoteStyleOptions.mdx)
+
+Defined in: [packages/core/src/types.ts:206](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L206)
+
+Styling options for standard blockquotes (`borderColor`, `borderSize`, `fill`).
+
+***
+
+### columns?
+
+> `optional` **columns?**: `number`
+
+Defined in: [packages/core/src/types.ts:176](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L176)
+
+Number of page columns in the section.
+
+***
+
+### direction?
+
+> `optional` **direction?**: [`TextDirectionMode`](../type-aliases/TextDirectionMode.mdx)
+
+Defined in: [packages/core/src/types.ts:166](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L166)
+
+Text direction for the section (`"ltr"`, `"rtl"`, or `"vertical"`).
+
+***
+
+### footerAst?
+
+> `optional` **footerAst?**: [`FooterAst`](../type-aliases/FooterAst.mdx)
+
+Defined in: [packages/core/src/types.ts:191](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L191)
+
+Pre-parsed MDAST Root for section footers.
+
+***
+
+### footers?
+
+> `readonly` `optional` **footers?**: `object`
+
+Defined in: node\_modules/.pnpm/docx@9.21.0/node\_modules/docx/dist/index.d.ts:7912
+
+Optional footer definitions for the section.
+
+#### default?
+
+> `readonly` `optional` **default?**: `Footer`
+
+Default footer for all pages (when first/even not specified).
+
+#### even?
+
+> `readonly` `optional` **even?**: `Footer`
+
+Footer for even-numbered pages.
+
+#### first?
+
+> `readonly` `optional` **first?**: `Footer`
+
+Footer for the first page of the section.
+
+#### Inherited from
+
+`Omit.footers`
+
+***
+
+### footerStyle?
+
+> `optional` **footerStyle?**: `false` \| [`HeaderFooterStyleOptions`](HeaderFooterStyleOptions.mdx)
+
+Defined in: [packages/core/src/types.ts:201](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L201)
+
+Styling options for `footerAst`, or `false` to disable default footer spacing/border.
+
+***
+
+### footnoteProps?
+
+> `optional` **footnoteProps?**: `Omit`\<[`Mutable`](../type-aliases/Mutable.mdx)\<`IParagraphOptions`\>, `"children"`\> & `object` & [`Mutable`](../type-aliases/Mutable.mdx)\<`Omit`\<`IRunOptions`, `"children"`\>\> & `object`
+
+Defined in: [packages/core/src/types.ts:181](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L181)
+
+Configures paragraph and run styling options specifically for footnote content rendering
+
+#### Type Declaration
+
+##### checked?
+
+> `optional` **checked?**: `boolean` \| `null`
+
+##### pre?
+
+> `optional` **pre?**: `boolean`
+
+##### pre?
+
+> `optional` **pre?**: `boolean`
+
+***
+
+### headerAst?
+
+> `optional` **headerAst?**: [`HeaderAst`](../type-aliases/HeaderAst.mdx)
+
+Defined in: [packages/core/src/types.ts:186](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L186)
+
+Pre-parsed MDAST Root for section headers.
+
+***
+
+### headers?
+
+> `readonly` `optional` **headers?**: `object`
+
+Defined in: node\_modules/.pnpm/docx@9.21.0/node\_modules/docx/dist/index.d.ts:7903
+
+Optional header definitions for the section.
+
+#### default?
+
+> `readonly` `optional` **default?**: `Header`
+
+Default header for all pages (when first/even not specified).
+
+#### even?
+
+> `readonly` `optional` **even?**: `Header`
+
+Header for even-numbered pages.
+
+#### first?
+
+> `readonly` `optional` **first?**: `Header`
+
+Header for the first page of the section.
+
+#### Inherited from
+
+`Omit.headers`
+
+***
+
+### headerStyle?
+
+> `optional` **headerStyle?**: `false` \| [`HeaderFooterStyleOptions`](HeaderFooterStyleOptions.mdx)
+
+Defined in: [packages/core/src/types.ts:196](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L196)
+
+Styling options for `headerAst`, or `false` to disable default header spacing/border.
+
+***
+
+### inheritStyles?
+
+> `optional` **inheritStyles?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:212](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L212)
+
+When `true`, omits hardcoded inline font/color/spacing overrides (e.g. `Consolas` on code)
+so an external `.docx` template's `styles.xml` takes precedence.
+
+***
+
+### properties?
+
+> `readonly` `optional` **properties?**: `ISectionPropertiesOptions`
+
+Defined in: node\_modules/.pnpm/docx@9.21.0/node\_modules/docx/dist/index.d.ts:7921
+
+Section properties such as page size, margins, and orientation.
+
+#### Inherited from
+
+`Omit.properties`
+
+***
+
+### rtl?
+
+> `optional` **rtl?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:171](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L171)
+
+Shorthand to enable right-to-left (`bidirectional: true`) on paragraphs and runs.
+
+***
+
+### styleMap?
+
+> `optional` **styleMap?**: `Partial`\<`Record`\<[`TemplateStyleRole`](../type-aliases/TemplateStyleRole.mdx), `string`\>\>
+
+Defined in: [packages/core/src/types.ts:217](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L217)
+
+Optional semantic role-to-`w:styleId` map resolved from a template's `word/styles.xml`.
+
+***
+
+### thematicBreak?
+
+> `optional` **thematicBreak?**: [`ThematicBreakConfig`](../type-aliases/ThematicBreakConfig.mdx)
+
+Defined in: [packages/core/src/types.ts:161](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L161)
+
+How Markdown `thematicBreak` (`---`) is rendered.
+- `"hr"`: Horizontal rule paragraph (default: `1pt` `#334155` top border)
+- `"pageBreak"`: Page break paragraph
+- `"sectionBreak"`: Splits into a new Word section
+- Or an object extending `IParagraphOptions` (`mode: "hr" | "pageBreak"`) or `ISectionProps` (`mode: "sectionBreak"`).
+
+#### Default
+
+```ts
+"hr"
+```
+
+***
+
+### trimInnerSpaces
+
+> **trimInnerSpaces**: `boolean`
+
+Defined in: [packages/core/src/types.ts:151](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L151)
+
+Should trim multiple white spaces in text nodes? 'a    b' will become 'a b'
+
+***
+
+### useTitle
+
+> **useTitle**: `boolean`
+
+Defined in: [packages/core/src/types.ts:146](https://github.com/md2docx/md2docx/blob/main/packages/core/src/types.ts#L146)
+
+If true, H1 corresponds to the title, H2 to Heading1, etc.
+
+#### Default
+
+```ts
+true
+```

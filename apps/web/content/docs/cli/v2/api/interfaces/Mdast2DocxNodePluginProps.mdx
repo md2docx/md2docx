@@ -94,11 +94,27 @@ Defined in: [packages/remark-docx-node/src/index.ts:43](https://github.com/md2do
 
 ### plugins?
 
-> `optional` **plugins?**: `Optional`\<[`IPlugin`](IPlugin.mdx)\<`EmptyNode`\>\>[]
+> `optional` **plugins?**: `Optional`\<[`IPlugin`](IPlugin.mdx)\<`never`\>\>[]
 
 Defined in: [packages/remark-docx-node/src/index.ts:51](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx-node/src/index.ts#L51)
 
 Additional custom plugins appended after the built-in plugins.
+
+***
+
+### preferFrontmatter?
+
+> `optional` **preferFrontmatter?**: `boolean`
+
+Defined in: [packages/remark-docx-node/src/index.ts:57](https://github.com/md2docx/md2docx/blob/main/packages/remark-docx-node/src/index.ts#L57)
+
+When `true`, YAML/TOML frontmatter metadata and section settings override caller-provided `docxProps` / `sectionProps`.
+
+#### Default
+
+```ts
+false
+```
 
 ***
 

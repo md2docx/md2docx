@@ -69,6 +69,13 @@ and
 pnpm lint:fix
 ```
 
+## Plugin Dependencies & Releases
+
+- All standalone plugins (`@m2d/*`, excluding umbrella packages) declare `@m2d/core` as a **`peerDependency`** (`"^2.0.0"`) and as a **`devDependency`** (`"workspace:*"`), not in `dependencies`.
+- Umbrella packages (`mdast2docx`, `@m2d/remark-docx`, `@m2d/remark-docx-node`, `@m2d/md2docx`, `@m2d/cli`) keep `@m2d/core` in `dependencies`.
+- `.changeset/config.json` enables `"onlyUpdatePeerDependentsWhenOutOfRange": true` so `patch` and `minor` releases of `@m2d/core` do not cascade into unaffected plugins.
+- Any `minor` bump to a package/plugin should also include a `minor` bump for the 5 umbrella packages in its changeset.
+
 ## Useful Resources
 
 Explore more about TurboRepo and Next.js through the following links:

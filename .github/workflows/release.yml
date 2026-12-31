@@ -40,6 +40,9 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
 
+      - name: Sync umbrella changesets
+        run: node --experimental-strip-types tooling/scripts/sync-umbrella-changesets.ts
+
       - name: Create Release PR or Publish
         id: changesets
         uses: changesets/action@v2

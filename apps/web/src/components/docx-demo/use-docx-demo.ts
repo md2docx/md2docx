@@ -206,6 +206,7 @@ export const useDocxDemo = () => {
       code: enable,
       frontmatter: enable,
       editorial: enable,
+      a11y: enable,
       math: enable,
       mermaid: enable,
       chartjs: enable,

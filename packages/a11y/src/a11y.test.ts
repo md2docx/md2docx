@@ -312,4 +312,139 @@ describe("@m2d/a11y", () => {
       false,
     );
   });
+
+  it("covers remaining fallback, opt-out, decorative regex, missing metadata, and contrast branches", () => {
+    // Missing title & lang, deriveTitle: false, useFrontmatter: false
+    const bareTree: Root = {
+      type: "root",
+      children: [
+        null as unknown as Root["children"][number],
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Ignored H1" }],
+        },
+        {
+          type: "paragraph",
+          children: [
+            // Mermaid diagram fallback
+            {
+              type: "svg" as unknown as "text",
+              value: "<svg/>",
+              data: { mermaid: "graph LR\n A-->B" },
+            } as unknown as Root["children"][number] & {
+              type: "text";
+              value: string;
+            },
+            // Chart without title fallback
+            {
+              type: "svg" as unknown as "text",
+              value: "<svg/>",
+              data: { chartType: "pie" },
+            } as unknown as Root["children"][number] & {
+              type: "text";
+              value: string;
+            },
+            // Plain SVG fallback
+            {
+              type: "svg" as unknown as "text",
+              value: "<svg/>",
+              data: {},
+            } as unknown as Root["children"][number] & {
+              type: "text";
+              value: string;
+            },
+            // Decorative via RegExp
+            { type: "image", url: "https://example.com/ornament-line.svg" },
+            // Already has altText via data.altText.description
+            {
+              type: "image",
+              url: "https://example.com/described.png",
+              data: { altText: { description: "Chart description" } },
+            },
+            // Ignored link & empty href when checkLinks: false
+            { type: "link", url: "https://example.com", children: [] },
+          ],
+        },
+        // Table without header cells (skipped cleanly)
+        { type: "table", children: [] },
+      ],
+    };
+    bareTree.data = {
+      frontmatter: { title: "Ignored FM", lang: "de" },
+    } as Root["data"];
+
+    const issues = auditA11y(
+      bareTree,
+      {},
+      {
+        deriveTitle: false,
+        useFrontmatter: false,
+        decorativeUrls: [/ornament/],
+        checkLinks: false,
+        checkTables: false,
+        strict: true, // warnings only — must NOT throw
+        contrastPairs: [
+          { foreground: "#000000", background: "#ffffff", minRatio: 4.5 },
+          { foreground: "#94a3b8", background: "#ffffff", minRatio: 7 },
+        ],
+      },
+    );
+
+    const rules = issues.map((issue) => issue.rule);
+    expect(rules).toContain("missing-title");
+    expect(rules).toContain("missing-lang");
+    expect(rules).toContain("low-contrast");
+    expect(rules).not.toContain("empty-link-text");
+
+    const visuals = (
+      bareTree.children[2] as {
+        children: Array<{ alt?: string; data?: Record<string, unknown> }>;
+      }
+    ).children;
+    expect(visuals[0]?.alt).toBe("Mermaid diagram");
+    expect(visuals[1]?.alt).toBe("pie chart");
+    expect(visuals[2]?.alt).toBe("Embedded vector diagram");
+    expect(visuals[3]?.data?.["decorative"]).toBe(true);
+
+    // SVG with autoAlt: false emits missing-alt with visual node message
+    const svgTree: Root = {
+      type: "root",
+      children: [
+        {
+          type: "svg" as unknown as "text",
+          value: "<svg/>",
+        } as unknown as Root["children"][number],
+      ],
+    };
+    const svgIssues = auditA11y(
+      svgTree,
+      { title: "Doc" },
+      { lang: "en", autoAlt: false },
+    );
+    expect(svgIssues[0]?.rule).toBe("missing-alt");
+    expect(svgIssues[0]?.message).toBe("Visual node is missing alt text.");
+
+    // Valid table header produces no empty-table-header warning
+    const okTable: Root = {
+      type: "root",
+      children: [
+        {
+          type: "table",
+          children: [
+            {
+              type: "tableRow",
+              children: [
+                {
+                  type: "tableCell",
+                  children: [{ type: "text", value: "Name" }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(auditA11y(okTable, { title: "T" }, { lang: "en" })).toEqual([]);
+  });
 });

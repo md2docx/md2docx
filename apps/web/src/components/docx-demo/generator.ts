@@ -7,6 +7,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
 import { type IPlugin, toDocx } from "mdast2docx";
 import {
+  a11yPlugin,
   chartjsPlugin,
   editorialPlugin,
   emojiPlugin,
@@ -187,6 +188,33 @@ const buildEditorialConfig = (pluginOptions?: DemoPluginOptions) => {
   };
 };
 
+/** Builds normalized Accessibility plugin options from flat demo overrides. */
+const buildA11yConfig = (pluginOptions?: DemoPluginOptions) => {
+  const a11y = pluginOptions?.a11y;
+  if (!a11y) return undefined;
+  return {
+    ...(a11y.lang?.trim() ? { lang: a11y.lang.trim() } : {}),
+    ...(a11y.deriveTitle !== undefined
+      ? { deriveTitle: a11y.deriveTitle }
+      : {}),
+    ...(a11y.normalizeHeadings !== undefined
+      ? { normalizeHeadings: a11y.normalizeHeadings }
+      : {}),
+    ...(a11y.autoAlt !== undefined ? { autoAlt: a11y.autoAlt } : {}),
+    ...(a11y.allowBareUrls !== undefined
+      ? { allowBareUrls: a11y.allowBareUrls }
+      : {}),
+    ...(a11y.maxUrlLength !== undefined
+      ? { maxUrlLength: a11y.maxUrlLength }
+      : {}),
+    ...(a11y.checkLinks !== undefined ? { checkLinks: a11y.checkLinks } : {}),
+    ...(a11y.checkTables !== undefined
+      ? { checkTables: a11y.checkTables }
+      : {}),
+    ...(a11y.strict !== undefined ? { strict: a11y.strict } : {}),
+  };
+};
+
 /** Builds normalized Mermaid plugin options. */
 const buildMermaidConfig = (
   pluginOptions?: DemoPluginOptions,
@@ -262,6 +290,9 @@ export const getActiveClientPlugins = async (
   }
   if (enabledPlugins?.editorial) {
     list.push(editorialPlugin(buildEditorialConfig(options?.pluginOptions)));
+  }
+  if (enabledPlugins?.a11y) {
+    list.push(a11yPlugin(buildA11yConfig(options?.pluginOptions)));
   }
   if (enabledPlugins?.code !== false) {
     list.push(
@@ -519,6 +550,9 @@ export const generateDocxBlob = async ({
     }
     if (enabledPlugins?.editorial) {
       pluginProps.editorial = buildEditorialConfig(pluginOptions) ?? true;
+    }
+    if (enabledPlugins?.a11y) {
+      pluginProps.a11y = buildA11yConfig(pluginOptions) ?? true;
     }
     pluginProps.preferFrontmatter = preferFrontmatter;
 

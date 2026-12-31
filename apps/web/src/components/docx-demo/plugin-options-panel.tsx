@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Accessibility,
   BarChart3,
   BookOpen,
   Check,
@@ -666,6 +667,113 @@ export const PluginOptionsPanel = ({
                   onChange({
                     ...options,
                     editorial: { ...options.editorial, useFrontmatter },
+                  })
+                }
+              />
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            id="a11y"
+            title="Accessibility (@m2d/a11y)"
+            icon={Accessibility}
+            isOpen={Boolean(openAccordions.a11y)}
+            onToggle={toggleAccordion}
+            disabled={!enabledPlugins.a11y}
+          >
+            <div className="space-y-2.5">
+              <OptionTextInput
+                label="Document Language (BCP-47)"
+                placeholder="en-US"
+                value={options.a11y?.lang ?? ""}
+                onChange={(lang) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, lang },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Derive Title from First H1"
+                checked={options.a11y?.deriveTitle ?? true}
+                onChange={(deriveTitle) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, deriveTitle },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Normalize Skipped Headings"
+                checked={options.a11y?.normalizeHeadings ?? false}
+                onChange={(normalizeHeadings) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, normalizeHeadings },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Auto-Generate Diagram Alt Text"
+                checked={options.a11y?.autoAlt ?? true}
+                onChange={(autoAlt) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, autoAlt },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Allow Bare URLs (Skip Cleanup)"
+                checked={options.a11y?.allowBareUrls ?? false}
+                onChange={(allowBareUrls) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, allowBareUrls },
+                  })
+                }
+              />
+              <OptionNumberInput
+                label="Max Cleaned URL Length"
+                min={16}
+                max={120}
+                step={4}
+                placeholder="48"
+                value={options.a11y?.maxUrlLength}
+                onChange={(maxUrlLength) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, maxUrlLength },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Check Links"
+                checked={options.a11y?.checkLinks ?? true}
+                onChange={(checkLinks) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, checkLinks },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Check Table Headers"
+                checked={options.a11y?.checkTables ?? true}
+                onChange={(checkTables) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, checkTables },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Strict Mode (Throw on Errors)"
+                checked={options.a11y?.strict ?? false}
+                onChange={(strict) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, strict },
                   })
                 }
               />

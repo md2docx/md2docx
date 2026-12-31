@@ -1,4 +1,5 @@
 import {
+  Accessibility,
   BarChart3,
   BookOpen,
   Calculator,
@@ -405,9 +406,52 @@ Table 1: Summary of all five editorial typography constructs and defaults.
 3. Follow figures, charts, and tables with a short caption paragraph.
 `;
 
+export const A11Y_SAMPLE = `---
+lang: "en_US"
+author: "Accessibility Team"
+---
+
+# Accessibility Audit & Auto-Fix Showcase
+
+This preset exercises every \`@m2d/a11y\` enrichment and audit rule in a single document. Notice that frontmatter has no \`title\` (derived from H1) and uses \`lang: "en_US"\` (normalized to \`en-US\`).
+
+### 1. Heading Hierarchy Jump (H1 -> H3)
+
+With **Normalize Skipped Headings** disabled, this emits a \`skipped-heading\` warning. Enable it in the options panel to clamp this heading to H2 automatically.
+
+## 2. Link Hygiene & Bare URL Cleanup
+
+- Short bare URL: https://ok.com/
+- Email autolink: <mailto:hello@ok.com>
+- Long bare URL (auto-truncated to \`maxUrlLength\`): https://example.com/docs/v2/architecture/very-long-resource-name-here
+- Redundant title + whitespace: [  Read Docs  ](https://docs.example.com "Read Docs")
+- Generic label (warning): [click here](https://example.com/details)
+
+## 3. Images & Diagrams
+
+![IMG_1234.png](https://picsum.photos/seed/a11y-shot/640/280)
+
+![](https://picsum.photos/seed/a11y-missing/640/240)
+
+\`\`\`mermaid
+flowchart LR
+    A["MDAST"] --> B["@m2d/a11y"]
+    B --> C["Accessible DOCX"]
+\`\`\`
+
+## 4. Table Header Check
+
+| Check | Status |  |
+| :--- | :--- | :--- |
+| Document language (\`w:lang\`) | Auto-normalized | \`en-US\` |
+| Bare URL cleanup | Auto-cleaned | Preserves \`href\` |
+| Empty header cell | Warning | Column 3 |
+`;
+
 export const PRESETS = [
   { id: "all", label: "Showcase (All Plugins)", sample: ALL_PLUGINS_SAMPLE },
   { id: "editorial", label: "Editorial Typography", sample: EDITORIAL_SAMPLE },
+  { id: "a11y", label: "Accessibility (A11y)", sample: A11Y_SAMPLE },
   { id: "auto-layout", label: "Auto Layout", sample: AUTO_LAYOUT_SAMPLE },
   { id: "tech-spec", label: "Architecture Spec", sample: TECH_SPEC_SAMPLE },
   { id: "academic", label: "Academic Paper", sample: ACADEMIC_SAMPLE },
@@ -460,6 +504,13 @@ export const AVAILABLE_PLUGINS: PluginDefinition[] = [
     fnName: "editorialPlugin",
     icon: BookOpen,
     desc: "Kicker, Subtitle, Byline, Lead & Captions",
+  },
+  {
+    id: "a11y",
+    name: "@m2d/a11y",
+    fnName: "a11yPlugin",
+    icon: Accessibility,
+    desc: "WCAG Audit, w:lang, Alt Text & Bare URL Cleanup",
   },
   {
     id: "math",
@@ -575,6 +626,7 @@ export const PRESET_PLUGINS: Record<
     code: true,
     frontmatter: true,
     editorial: true,
+    a11y: false,
     math: true,
     mermaid: true,
     chartjs: true,
@@ -588,6 +640,21 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: true,
     editorial: true,
+    a11y: false,
+    math: false,
+    mermaid: true,
+    chartjs: false,
+    image: true,
+    table: true,
+    list: true,
+    html: false,
+    emoji: false,
+  },
+  a11y: {
+    code: false,
+    frontmatter: true,
+    editorial: false,
+    a11y: true,
     math: false,
     mermaid: true,
     chartjs: false,
@@ -601,6 +668,7 @@ export const PRESET_PLUGINS: Record<
     code: true,
     frontmatter: true,
     editorial: false,
+    a11y: false,
     math: false,
     mermaid: true,
     chartjs: true,
@@ -614,6 +682,7 @@ export const PRESET_PLUGINS: Record<
     code: true,
     frontmatter: true,
     editorial: true,
+    a11y: false,
     math: false,
     mermaid: true,
     chartjs: true,
@@ -627,6 +696,7 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: true,
     editorial: true,
+    a11y: false,
     math: true,
     mermaid: false,
     chartjs: false,
@@ -640,6 +710,7 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: true,
     editorial: true,
+    a11y: false,
     math: false,
     mermaid: false,
     chartjs: true,
@@ -653,6 +724,7 @@ export const PRESET_PLUGINS: Record<
     code: true,
     frontmatter: true,
     editorial: true,
+    a11y: false,
     math: true,
     mermaid: true,
     chartjs: true,
@@ -666,6 +738,7 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: false,
     editorial: false,
+    a11y: false,
     math: true,
     mermaid: false,
     chartjs: false,
@@ -679,6 +752,7 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: false,
     editorial: false,
+    a11y: false,
     math: false,
     mermaid: true,
     chartjs: false,
@@ -692,6 +766,7 @@ export const PRESET_PLUGINS: Record<
     code: false,
     frontmatter: false,
     editorial: false,
+    a11y: false,
     math: false,
     mermaid: false,
     chartjs: false,

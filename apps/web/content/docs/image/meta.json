@@ -2,8 +2,8 @@
   "title": "@m2d/image",
   "description": "MDAST Image Resolution Plugin",
   "tagLine": "MDAST to DOCX plugin for resolving and embedding images. Supports base64, URLs, and custom resolvers for seamless DOCX image integration.",
-  "lastModified": "2026-12-30T12:55:06.418Z",
-  "version": "2.1.7",
+  "lastModified": "2026-12-31T08:20:30.048Z",
+  "version": "2.1.8",
   "root": true,
   "icon": "Image",
   "pages": [

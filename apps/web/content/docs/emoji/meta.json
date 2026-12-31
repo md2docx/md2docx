@@ -2,8 +2,8 @@
   "title": "@m2d/emoji",
   "description": "Emoji Shortcode Plugin",
   "tagLine": "A plugin for @m2d/core that parses emoji shortcodes like :smile: and replaces them with their corresponding Unicode emoji characters for DOCX output.",
-  "lastModified": "2026-12-30T12:55:06.413Z",
-  "version": "2.0.8",
+  "lastModified": "2026-12-31T08:20:30.044Z",
+  "version": "2.0.9",
   "root": true,
   "icon": "Sparkles",
   "pages": [

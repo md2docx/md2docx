@@ -43,11 +43,20 @@ const getApiBase = (): string =>
 
 /** Resolves effective `@m2d/core` auto-layout config from demo options without overriding library defaults. */
 const resolveDemoAutoLayout = (pluginOptions: DemoPluginOptions) => {
-  const { preset, keepWithPrevious, mergeAdjacent } =
-    pluginOptions.autoLayout ?? {};
+  const {
+    preset,
+    keepWithPrevious,
+    mergeAdjacent,
+    autoDropMargins,
+    autoDropHeader,
+    autoDropFooter,
+  } = pluginOptions.autoLayout ?? {};
   const shared = {
     ...(keepWithPrevious !== undefined ? { keepWithPrevious } : {}),
     ...(mergeAdjacent !== undefined ? { mergeAdjacent } : {}),
+    ...(autoDropMargins !== undefined ? { autoDropMargins } : {}),
+    ...(autoDropHeader !== undefined ? { autoDropHeader } : {}),
+    ...(autoDropFooter !== undefined ? { autoDropFooter } : {}),
   };
   if (preset === "off") return false as const;
   if (preset) {

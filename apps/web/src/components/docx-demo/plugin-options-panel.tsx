@@ -229,6 +229,36 @@ export const PluginOptionsPanel = ({
                   })
                 }
               />
+              <OptionCheckbox
+                label="Auto-Drop Margins (Overflow Pages)"
+                checked={options.autoLayout?.autoDropMargins ?? false}
+                onChange={(autoDropMargins) =>
+                  onChange({
+                    ...options,
+                    autoLayout: { ...options.autoLayout, autoDropMargins },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Auto-Drop Header (Overflow Pages)"
+                checked={options.autoLayout?.autoDropHeader ?? false}
+                onChange={(autoDropHeader) =>
+                  onChange({
+                    ...options,
+                    autoLayout: { ...options.autoLayout, autoDropHeader },
+                  })
+                }
+              />
+              <OptionCheckbox
+                label="Auto-Drop Footer (Overflow Pages)"
+                checked={options.autoLayout?.autoDropFooter ?? false}
+                onChange={(autoDropFooter) =>
+                  onChange({
+                    ...options,
+                    autoLayout: { ...options.autoLayout, autoDropFooter },
+                  })
+                }
+              />
             </div>
           </AccordionSection>
 

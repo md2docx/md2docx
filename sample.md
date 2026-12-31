@@ -445,6 +445,157 @@ sequenceDiagram
     Server API-->>Client: 200 OK (application/vnd.openxmlformats...)
 ```
 
+### Complex Wide Sequence Diagram (Auto-Rotate Stress Test)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    box Client & Ingress Layer
+      actor Client as Client App
+      participant Gateway as API Gateway
+      participant IAM as IAM Service
+    end
+    box Core Transaction Engine & Ledger
+      participant Engine as Settlement Engine
+      participant Risk as Risk & Fraud Service
+      participant Ledger as Ledger Database
+    end
+    box External Clearing & Event Bus
+      participant Clearing as Clearing Network
+      participant Bus as Event Stream Topic
+    end
+
+    Client->>Gateway: POST /v2/settlement (Payment Payload)
+    Gateway->>IAM: Verify mTLS & OAuth2 Token
+    IAM-->>Gateway: Token OK (Scopes: Write:Settle)
+    Gateway->>Engine: Dispatch Settlement Event
+    Engine->>Risk: Evaluate Real-Time Risk Score
+    alt Risk Score <= Threshold (Approved)
+      Risk-->>Engine: Risk Approved (Confidence: 99.8%)
+      Engine->>Clearing: Send ISO 20022 Clearing Message
+      Clearing-->>Engine: Clearing Ack (UTR Confirmed)
+      Engine->>Ledger: Atomic Ledger Balance Update
+      Ledger-->>Engine: Commit OK (TxID Recorded)
+      Engine->>Bus: Publish SettlementCompleted Event
+      Engine-->>Gateway: 200 OK (Settlement Confirmation)
+      Gateway-->>Client: 200 OK (Transaction Receipt JSON)
+    else Risk Score > Threshold (Declined)
+      Risk-->>Engine: Risk Alert: Score Exceeded
+      Engine->>Bus: Publish FraudIncident Event
+      Engine-->>Gateway: 403 Forbidden (Risk Rejected)
+      Gateway-->>Client: 403 Payment Declined
+    end
+```
+
+### Multi-Tier Agentic RAG & Guardrail Pipeline (Sequence Diagram)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    box User & Front-End Agent
+      actor UI as Analyst UI
+      participant Orch as Agent Orchestrator
+    end
+    box Enterprise Knowledge & Retrieval
+      participant Guard as Guardrail Service
+      participant Vec as Vector Database
+      participant Store as Document Store
+    end
+    box Model Gateway & Foundation LLMs
+      participant Proxy as Enterprise Gateway
+      participant LLM as Foundation LLM
+    end
+
+    UI->>Orch: Query: "Summarize Q3 regulatory exposure"
+    Orch->>Guard: Scan Prompt for PII & Policy Violations
+    Guard-->>Orch: Guardrail Passed (Sanitized Prompt)
+    Orch->>Vec: Vector Search (Embeddings + Metadata Filters)
+    Vec-->>Orch: Top-K Document Chunks (IDs & Scores)
+    Orch->>Store: Fetch Full Document Text & Provenance
+    Store-->>Orch: Document Text & Access Validation OK
+    Note over Orch: Synthesize System Prompt + Context
+    Orch->>Proxy: POST /v1/chat/completions (stream=true)
+    Proxy->>LLM: Inference Request with Policies
+    loop Token Generation Stream
+      LLM-->>Proxy: Stream Token Chunk (delta)
+      Proxy-->>Orch: Forward Token Chunk to Pipeline
+      Orch-->>UI: Render Streamed Token in UI
+    end
+    Orch->>Guard: Validate Output for Grounding & Accuracy
+    Guard-->>Orch: Verification Passed (Confidence 99.4%)
+```
+
+### Entity-Relationship Diagram (ER Diagram)
+
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ WORKSPACE : owns
+    WORKSPACE ||--o{ DOCUMENT : contains
+    DOCUMENT ||--|{ REVISION : tracks
+    DOCUMENT ||--o{ ASSET : embeds
+    USER ||--o{ REVISION : authors
+    USER }o--o{ WORKSPACE : collaborates
+```
+
+### Tall & Wide Full-Lifecycle Diagram (`dropMargins` & `dropHeaderFooter` Stress Test)
+
+> Best viewed with `autoLayout: { autoRotate: true, dropMargins: true, dropHeaderFooter: true }` so the rotated landscape page maximizes vertical height for all participants and stages.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Customer as Customer Portal
+    participant CDN as Edge CDN
+    participant APIGW as API Gateway
+    participant Auth as Auth Service
+    participant Orders as Order Service
+    participant Inventory as Inventory Service
+    participant Pricing as Pricing Engine
+    participant Payments as Payment Service
+    participant Queue as Event Broker
+    participant Notify as Notification Service
+
+    Customer->>CDN: Submit Checkout Request
+    CDN->>APIGW: Forward TLS Request
+    APIGW->>Auth: Validate Session & Scopes
+    Auth-->>APIGW: Token Valid (Claims Attached)
+    APIGW->>Orders: Create Draft Order
+    Orders->>Pricing: Compute Taxes, Discounts & Shipping
+    Pricing-->>Orders: Final Quote Summary
+    Orders->>Inventory: Reserve Line Items (TTL 10m)
+    Inventory-->>Orders: Stock Reserved (Reservation ID)
+    Orders->>Payments: Authorize Payment Intent
+    alt Payment Authorized
+      Payments-->>Orders: Authorization Approved
+      Orders->>Inventory: Commit Reservation
+      Inventory-->>Orders: Inventory Deducted
+      Orders->>Queue: Publish OrderConfirmed Event
+      Queue->>Notify: Trigger Email & SMS Receipt
+      Notify-->>Customer: Delivery Confirmation Sent
+      Orders-->>APIGW: 201 Created (Order Confirmation)
+      APIGW-->>CDN: 201 Created
+      CDN-->>Customer: Checkout Complete
+    else Payment Declined
+      Payments-->>Orders: Authorization Failed
+      Orders->>Inventory: Release Reservation
+      Inventory-->>Orders: Stock Released
+      Orders->>Queue: Publish OrderFailed Event
+      Queue->>Notify: Send Decline Notice
+      Orders-->>APIGW: 402 Payment Required
+      APIGW-->>Customer: Checkout Declined
+    end
+    Note over Orders,Payments: Asynchronous Reconciliation & Audit Phase
+    Orders->>Queue: Publish AuditRecord Event
+    Queue->>Payments: Verify Settlement Reconciliation
+    Payments-->>Queue: Reconciliation Matched
+    Queue->>Pricing: Archive Applied Discount Snapshot
+    Pricing-->>Queue: Snapshot Stored
+    Queue->>Auth: Revoke Short-Lived Checkout Scope
+    Auth-->>Queue: Scope Revoked
+    Queue->>Notify: Dispatch Final Invoice PDF
+    Notify-->>Customer: Invoice Delivered
+```
+
 ### Class Diagrams
 
 ```mermaid

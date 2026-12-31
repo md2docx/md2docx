@@ -76,6 +76,9 @@ export interface DemoPluginOptions {
     preset?: AutoLayoutPresetChoice;
     keepWithPrevious?: boolean;
     mergeAdjacent?: boolean;
+    autoDropMargins?: boolean;
+    autoDropHeader?: boolean;
+    autoDropFooter?: boolean;
   };
   section?: {
     useTitle?: boolean;

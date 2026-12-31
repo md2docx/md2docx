@@ -1,0 +1,86 @@
+{
+  "name": "@m2d/a11y",
+  "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
+  "private": false,
+  "version": "0.0.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Opt-in accessibility plugin for @m2d/core: document language (w:lang), title derivation, heading hierarchy checks/normalization, diagram alt text, decorative marking, link/table audits, and WCAG contrast checks.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/md2docx/md2docx.git",
+    "directory": "packages/a11y"
+  },
+  "bugs": "https://github.com/md2docx/md2docx/issues",
+  "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/a11y/README.md",
+  "sideEffects": false,
+  "files": [
+    "dist/**",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch"
+  },
+  "peerDependencies": {
+    "@m2d/core": "^2.0.0"
+  },
+  "devDependencies": {
+    "@m2d/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "latest",
+    "remark-parse": "^11.0.0",
+    "tsup": "latest",
+    "typescript": "latest",
+    "unified": "^11.0.5"
+  },
+  "forge": {
+    "aliases": [
+      "@md2docx/a11y",
+      "@mdast2docx/a11y"
+    ],
+    "icon": "Accessibility",
+    "description": "Accessibility Audit & Enrichment Plugin"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/md2docx"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/mayank1513"
+    }
+  ],
+  "keywords": [
+    "@m2d/a11y",
+    "md2docx",
+    "mdast",
+    "docx",
+    "accessibility",
+    "a11y",
+    "wcag",
+    "screen-reader",
+    "section-508"
+  ]
+}

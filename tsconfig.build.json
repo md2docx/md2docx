@@ -4,6 +4,7 @@
     "ignoreDeprecations": "6.0",
     "rootDir": "../../",
     "paths": {
+      "@m2d/a11y": ["./packages/a11y/src", "./packages/a11y/dist"],
       "@m2d/cache": ["./packages/cache/src", "./packages/cache/dist"],
       "@m2d/chartjs": ["./packages/chartjs/src", "./packages/chartjs/dist"],
       "@m2d/chartjs-node": [

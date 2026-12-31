@@ -4,6 +4,7 @@ import { remarkSection } from "@m2d/remark-section";
 import type { Parent, Root } from "mdast";
 import { toDocx } from "mdast2docx";
 import {
+  a11yPlugin,
   editorialPlugin,
   emojiPlugin,
   imagePlugin,
@@ -85,6 +86,9 @@ const buildWorkerPlugins = async (req: DocxWorkerRequest) => {
   }
   if (enabledPlugins?.editorial) {
     plugins.push(editorialPlugin());
+  }
+  if (enabledPlugins?.a11y) {
+    plugins.push(a11yPlugin());
   }
   if (enabledPlugins?.code !== false) {
     plugins.push(await resolveCodePlugin(codeEngine));

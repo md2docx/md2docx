@@ -36,6 +36,7 @@ export type PluginId =
   | "code"
   | "frontmatter"
   | "editorial"
+  | "a11y"
   | "math"
   | "mermaid"
   | "chartjs"
@@ -129,6 +130,17 @@ export interface DemoPluginOptions {
     caption?: boolean;
     captionAlignment?: "center" | "left" | "right";
     useFrontmatter?: boolean;
+  };
+  a11y?: {
+    lang?: string;
+    deriveTitle?: boolean;
+    normalizeHeadings?: boolean;
+    autoAlt?: boolean;
+    allowBareUrls?: boolean;
+    maxUrlLength?: number;
+    checkLinks?: boolean;
+    checkTables?: boolean;
+    strict?: boolean;
   };
 }
 

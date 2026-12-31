@@ -21,6 +21,7 @@ import { remarkSection } from "@m2d/remark-section";
 import { createLogger, deepMerge, type LogLevel } from "@turboforge/cli-kit";
 import type { OutputByType, OutputType, PatchDocumentOutputType } from "docx";
 import {
+  a11yPlugin,
   codePlugin,
   editorialPlugin,
   emojiPlugin,
@@ -106,6 +107,10 @@ const buildDefaultNodePlugins = (
     [
       pluginProps?.editorial === true ? {} : (pluginProps?.editorial ?? false),
       editorialPlugin,
+    ],
+    [
+      pluginProps?.a11y === true ? {} : (pluginProps?.a11y ?? false),
+      a11yPlugin,
     ],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, nodeHtmlPlugin],

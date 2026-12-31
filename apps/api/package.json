@@ -15,8 +15,7 @@
     "@m2d/code-shiki": "workspace:*",
     "@m2d/remark-docx-node": "workspace:*",
     "@m2d/remark-section": "workspace:*",
-    "hono": "^5.0.5",
-    "mdast": "^3.0.0",
+    "hono": "^5.0.7",
     "mdast2docx": "workspace:*",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
@@ -28,7 +27,7 @@
     "@hono/node-server": "^2.2.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "latest"
   }
 }

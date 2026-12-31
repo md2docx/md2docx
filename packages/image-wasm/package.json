@@ -43,15 +43,16 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/core": "workspace:*",
     "@m2d/image": "workspace:*",
     "@svg-fns/resvg-wasm": "^0.1.0"
   },
   "peerDependencies": {
+    "@m2d/core": "^2.0.0",
     "@resvg/resvg-wasm": "^2.6.2",
     "docx": "^9.15.3"
   },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
     "@resvg/resvg-wasm": "^2.6.2",
     "@types/node": "^26.6.12",
     "docx": "^9.21.0",

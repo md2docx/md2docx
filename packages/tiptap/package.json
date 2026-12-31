@@ -43,10 +43,10 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/core": "workspace:*",
     "@m2d/md2docx": "workspace:*"
   },
   "peerDependencies": {
+    "@m2d/core": "^2.0.0",
     "@tiptap/core": "^2.0.0 || ^3.0.0"
   },
   "peerDependenciesMeta": {
@@ -55,6 +55,7 @@
     }
   },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
     "@tiptap/core": "^3.35.3",
     "@types/node": "latest",
     "tsup": "latest",

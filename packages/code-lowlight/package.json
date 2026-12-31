@@ -44,13 +44,14 @@
   },
   "dependencies": {
     "@m2d/code": "workspace:*",
-    "@m2d/core": "workspace:*",
     "lowlight": "^3.3.0"
   },
   "peerDependencies": {
+    "@m2d/core": "^2.0.0",
     "docx": "^9.15.3"
   },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",

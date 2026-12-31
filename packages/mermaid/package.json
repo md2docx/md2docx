@@ -44,14 +44,15 @@
   },
   "dependencies": {
     "@m2d/cache": "workspace:*",
-    "@m2d/core": "workspace:*",
     "@m2d/mdast": "workspace:*"
   },
   "peerDependencies": {
+    "@m2d/core": "^2.0.0",
     "docx": "^9.15.3",
     "mermaid": "^12.4.1"
   },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
     "@types/node": "^26.6.12",
     "docx": "^9.21.0",
     "mermaid": "^13.0.0",

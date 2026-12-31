@@ -43,13 +43,14 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/cache": "workspace:*",
-    "@m2d/core": "workspace:*"
+    "@m2d/cache": "workspace:*"
   },
   "peerDependencies": {
+    "@m2d/core": "^2.0.0",
     "docx": "^9.15.3"
   },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "docx": "^9.21.0",

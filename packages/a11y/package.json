@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Opt-in accessibility plugin for @m2d/core: document language (w:lang), title derivation, heading hierarchy checks/normalization, diagram alt text, decorative marking, link/table audits, and WCAG contrast checks.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -34,22 +34,33 @@
   "homepage": "https://github.com/md2docx/md2docx/blob/main/packages/a11y/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
-    "build": "tsup && gzip -c dist/index.js | wc -c",
+    "build": "tsup",
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "peerDependencies": {
+    "@m2d/core": "^2.0.0"
+  },
   "devDependencies": {
+    "@m2d/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "remark-parse": "^11.0.0",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "unified": "^11.0.5"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2docx/a11y",
+      "@mdast2docx/a11y"
+    ],
+    "icon": "Accessibility",
+    "description": "Accessibility Audit & Enrichment Plugin"
   },
   "funding": [
     {
@@ -63,6 +74,13 @@
   ],
   "keywords": [
     "@m2d/a11y",
-    "turboforge"
+    "md2docx",
+    "mdast",
+    "docx",
+    "accessibility",
+    "a11y",
+    "wcag",
+    "screen-reader",
+    "section-508"
   ]
 }

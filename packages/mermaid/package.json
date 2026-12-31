@@ -2,7 +2,7 @@
   "name": "@m2d/mermaid",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "2.2.4",
+  "version": "2.3.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -47,7 +47,7 @@
     "@m2d/mdast": "workspace:*"
   },
   "peerDependencies": {
-    "@m2d/core": "^2.0.0",
+    "@m2d/core": "^2.7.1",
     "docx": "^9.15.3",
     "mermaid": "^12.4.1"
   },

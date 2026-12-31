@@ -2,7 +2,7 @@
   "name": "@m2d/math",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "2.0.9",
+  "version": "2.1.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -46,7 +46,7 @@
     "latex-math": "^0.0.2"
   },
   "peerDependencies": {
-    "@m2d/core": "^2.0.0",
+    "@m2d/core": "^2.7.1",
     "docx": "^9.15.3",
     "remark-math": "^6.0.0"
   },

@@ -1,5 +1,12 @@
 # @m2d/editorial
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c)]:
+  - @m2d/core@2.7.1
+
 ## 0.1.1
 
 ### Patch Changes

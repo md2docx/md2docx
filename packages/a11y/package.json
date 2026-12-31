@@ -2,7 +2,7 @@
   "name": "@m2d/a11y",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -43,7 +43,7 @@
     "dev": "tsup --watch"
   },
   "peerDependencies": {
-    "@m2d/core": "^2.0.0"
+    "@m2d/core": "^2.7.1"
   },
   "peerDependenciesMeta": {
     "@m2d/core": {

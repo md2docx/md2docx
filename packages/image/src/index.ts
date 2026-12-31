@@ -734,22 +734,55 @@ export const imagePlugin: (options?: IImagePluginOptions) => IPlugin = (
             | {
                 transformation?: { width?: number; height?: number };
                 naturalTransformation?: { width?: number; height?: number };
+                svgFontSize?: number;
+                isDiagram?: boolean;
               }
             | undefined;
           const nat = data?.naturalTransformation;
+          const natWidth = nat?.width;
+          const natHeight = nat?.height;
           const natAspect =
-            nat?.width && nat?.height ? nat.width / nat.height : 0;
+            typeof natWidth === "number" &&
+            typeof natHeight === "number" &&
+            natHeight > 0
+              ? natWidth / natHeight
+              : 0;
           const portraitMaxPx = options.maxW * options.dpi;
-          // Only trigger landscape rotation for genuinely wide panoramic diagrams that would shrink too small in portrait
-          const refDim =
-            typeof nat?.width === "number" &&
-            natAspect >= 2.8 &&
-            nat.width > portraitMaxPx * 1.5
-              ? nat
-              : data?.transformation;
+          const landscapeMaxPx = portraitMaxPx * 1.55;
+          const isDiagramNode =
+            imgNode.type === "svg" ||
+            Boolean(data?.isDiagram) ||
+            typeof data?.svgFontSize === "number";
+
+          const isPanoramic =
+            typeof natWidth === "number" &&
+            ((isDiagramNode && natAspect >= 2.0 && natWidth >= 900) ||
+              (natAspect >= 2.8 && natWidth > portraitMaxPx * 1.5));
+
+          // For diagrams/SVGs, rotate when scaling to portrait shrinks label text below ~9.5px
+          // while keeping aspect ratio wide enough that landscape provides real breathing room.
+          const effectiveFontPx =
+            typeof data?.svgFontSize === "number" && data.svgFontSize > 0
+              ? data.svgFontSize
+              : 14;
+          const isUnreadableInPortrait =
+            isDiagramNode &&
+            typeof natWidth === "number" &&
+            natWidth > portraitMaxPx &&
+            natAspect >= 1.25 &&
+            effectiveFontPx * Math.min(1, portraitMaxPx / natWidth) < 9.5 &&
+            Math.min(1, landscapeMaxPx / natWidth) /
+              Math.min(1, portraitMaxPx / natWidth) >=
+              1.2;
+
+          const shouldUseNatural = isPanoramic || isUnreadableInPortrait;
+          const refDim = shouldUseNatural ? nat : data?.transformation;
           if (typeof refDim?.width !== "number") return undefined;
 
-          const widthTwips = (refDim.width / options.dpi) * 1440;
+          const baseWidthTwips = (refDim.width / options.dpi) * 1440;
+          const widthTwips = shouldUseNatural
+            ? Math.max(baseWidthTwips, 10000)
+            : baseWidthTwips;
           const aspectRatio = refDim.height
             ? refDim.width / refDim.height
             : undefined;

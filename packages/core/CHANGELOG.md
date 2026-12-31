@@ -1,5 +1,11 @@
 # @m2d/core
 
+## 2.7.0
+
+### Minor Changes
+
+- [`9a46700`](https://github.com/md2docx/md2docx/commit/9a467001970d0e5653bdc9fb28c30875a2a7cdf4) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `autoDropMargins`, `autoDropHeader`, and `autoDropFooter` options (all default `false`) to `AutoLayoutOptions` for reclaiming space on rotated/resized overflow pages.
+
 ## 2.6.0
 
 ### Minor Changes

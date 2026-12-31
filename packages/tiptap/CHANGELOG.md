@@ -1,5 +1,13 @@
 # @m2d/tiptap
 
+## 2.0.10
+
+### Patch Changes
+
+- Updated dependencies [[`9a46700`](https://github.com/md2docx/md2docx/commit/9a467001970d0e5653bdc9fb28c30875a2a7cdf4)]:
+  - @m2d/core@2.7.0
+  - @m2d/md2docx@2.4.0
+
 ## 2.0.9
 
 ### Patch Changes

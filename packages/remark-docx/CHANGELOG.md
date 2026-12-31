@@ -1,5 +1,27 @@
 # @m2d/remark-docx
 
+## 2.4.0
+
+### Minor Changes
+
+- [`9a46700`](https://github.com/md2docx/md2docx/commit/9a467001970d0e5653bdc9fb28c30875a2a7cdf4) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `autoDropMargins`, `autoDropHeader`, and `autoDropFooter` options (all default `false`) to `AutoLayoutOptions` for reclaiming space on rotated/resized overflow pages.
+
+### Patch Changes
+
+- Updated dependencies [[`9a46700`](https://github.com/md2docx/md2docx/commit/9a467001970d0e5653bdc9fb28c30875a2a7cdf4), [`57c54e5`](https://github.com/md2docx/md2docx/commit/57c54e5ab6d42f4277f3dcf82e275c84189db82b)]:
+  - @m2d/core@2.7.0
+  - @m2d/image@2.1.8
+  - @m2d/chartjs@0.1.4
+  - @m2d/code@2.1.8
+  - @m2d/editorial@0.1.1
+  - @m2d/emoji@2.0.9
+  - @m2d/frontmatter@2.1.1
+  - @m2d/html@2.0.9
+  - @m2d/list@2.1.1
+  - @m2d/math@2.0.9
+  - @m2d/mermaid-pele@0.1.4
+  - @m2d/table@2.0.9
+
 ## 2.3.0
 
 ### Minor Changes

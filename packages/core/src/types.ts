@@ -405,6 +405,12 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
   autoRotate?: boolean;
   /** Step up page dimensions (e.g. A4 → A3) if Landscape still overflows. */
   autoResize?: boolean;
+  /** Reduce page margins on auto-rotated/resized overflow pages (`true` = `360` twips / `0.25in`, or explicit twips). @default false */
+  autoDropMargins?: boolean | number;
+  /** Suppress the page header on auto-rotated/resized overflow pages to maximize printable height. @default false */
+  autoDropHeader?: boolean;
+  /** Suppress the page footer on auto-rotated/resized overflow pages to maximize printable height. @default false */
+  autoDropFooter?: boolean;
   /** Keep preceding heading (and optional short intro paragraph/blockquote) on the same page as the rotated/resized element. @default true */
   keepWithPrevious?: boolean | { maxChars?: number };
   /** Merge adjacent compatible auto-rotated sections and attach short trailing notes/captions (`maxCaptionChars` default `280`). @default true */

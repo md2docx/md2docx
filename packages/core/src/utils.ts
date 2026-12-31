@@ -432,12 +432,31 @@ export const resolveAutoLayout = <TNode extends RootContent>(
     const orientationChanged =
       Boolean(orientation) && orientation !== page?.size?.orientation;
 
+    const dropMarginTwips =
+      typeof effective.autoDropMargins === "number"
+        ? effective.autoDropMargins
+        : effective.autoDropMargins
+          ? 360
+          : undefined;
+    const effectiveHeaderAst =
+      effective.headerAst !== undefined
+        ? effective.headerAst
+        : effective.autoDropHeader
+          ? false
+          : undefined;
+    const effectiveFooterAst =
+      effective.footerAst !== undefined
+        ? effective.footerAst
+        : effective.autoDropFooter
+          ? false
+          : undefined;
+
     suggestedProps = {
-      ...(effective.headerAst !== undefined
-        ? { headerAst: effective.headerAst }
+      ...(effectiveHeaderAst !== undefined
+        ? { headerAst: effectiveHeaderAst }
         : {}),
-      ...(effective.footerAst !== undefined
-        ? { footerAst: effective.footerAst }
+      ...(effectiveFooterAst !== undefined
+        ? { footerAst: effectiveFooterAst }
         : {}),
       properties: {
         ...currentSectionProps.properties,
@@ -447,6 +466,16 @@ export const resolveAutoLayout = <TNode extends RootContent>(
           : {}),
         page: {
           ...page,
+          ...(dropMarginTwips !== undefined
+            ? {
+                margin: {
+                  top: dropMarginTwips,
+                  right: dropMarginTwips,
+                  bottom: dropMarginTwips,
+                  left: dropMarginTwips,
+                },
+              }
+            : {}),
           size: {
             width: targetW,
             height: targetH,

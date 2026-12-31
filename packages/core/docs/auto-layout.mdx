@@ -21,6 +21,14 @@ description: Automatically scale fonts, rotate to landscape, or resize to A3 whi
 - **`keepWithPrevious`** *(default `true`)*: Pulls the preceding `heading` (and optional short intro paragraph/blockquote up to 200 chars) into the rotated/resized `SectionNode` so headings are never orphaned on portrait pages.
 - **`mergeAdjacent`** *(default `true`)*: Merges consecutive compatible auto-generated `SectionNode`s and attaches trailing `blockquote` or caption (`Note:`, `Source:`) paragraphs.
 
+## Maximizing Space on Rotated / Resized Pages
+
+All three options default to `false` and can be set globally on `autoLayout` or overridden per plugin:
+
+- **`autoDropMargins`** (`boolean | number`, default `false`): Shrinks margins on rotated/resized overflow pages (`true` uses `360` twips / `0.25in`, or pass explicit twips).
+- **`autoDropHeader`** (`boolean`, default `false`): Suppresses the header (`headerAst: false`) on rotated/resized overflow pages.
+- **`autoDropFooter`** (`boolean`, default `false`): Suppresses the footer (`footerAst: false`) on rotated/resized overflow pages.
+
 ## Custom Override (`computeSectionProps`)
 
 ```typescript

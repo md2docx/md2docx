@@ -1,5 +1,11 @@
 # @m2d/core
 
+## 2.7.1
+
+### Patch Changes
+
+- [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c) Thanks [@mayank1513](https://github.com/mayank1513)! - Remove unused `@m2d/cache` dependency.
+
 ## 2.7.0
 
 ### Minor Changes

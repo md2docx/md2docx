@@ -1,5 +1,17 @@
 # @m2d/code-lowlight
 
+## 2.1.0
+
+### Minor Changes
+
+- [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c) Thanks [@mayank1513](https://github.com/mayank1513)! - Move `@m2d/core` from `dependencies` to `peerDependencies` (`^2.0.0`) to prevent redundant cascading releases and guarantee a single `@m2d/core` instance across consumers.
+
+### Patch Changes
+
+- Updated dependencies [[`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c), [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c)]:
+  - @m2d/code@2.2.0
+  - @m2d/core@2.7.1
+
 ## 2.0.9
 
 ### Patch Changes

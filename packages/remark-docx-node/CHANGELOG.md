@@ -1,5 +1,30 @@
 # @m2d/remark-docx-node
 
+## 2.5.0
+
+### Minor Changes
+
+- [#48](https://github.com/md2docx/md2docx/pull/48) [`5d5bc73`](https://github.com/md2docx/md2docx/commit/5d5bc73bb598f4aace387a9b80119f2085771c96) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `@m2d/a11y` accessibility plugin for document language (`w:lang`), title derivation, heading hierarchy checks/normalization, fallback diagram `altText`, decorative image marking, link/table audits, and WCAG 2.1 contrast checks, wired through all higher-level packages.
+
+- [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c) Thanks [@mayank1513](https://github.com/mayank1513)! - Move `@m2d/core` from `dependencies` to `peerDependencies` (`^2.0.0`) to prevent redundant cascading releases and guarantee a single `@m2d/core` instance across consumers.
+
+### Patch Changes
+
+- Updated dependencies [[`5d5bc73`](https://github.com/md2docx/md2docx/commit/5d5bc73bb598f4aace387a9b80119f2085771c96), [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c), [`0bf2069`](https://github.com/md2docx/md2docx/commit/0bf20698cf92a9301e54722dc6a1dd8dd723ac9c)]:
+  - @m2d/a11y@0.1.0
+  - @m2d/chartjs-node@0.2.0
+  - @m2d/code@2.2.0
+  - @m2d/emoji@2.1.0
+  - @m2d/frontmatter@2.2.0
+  - @m2d/html-node@2.1.0
+  - @m2d/image-node@2.2.0
+  - @m2d/list@2.2.0
+  - @m2d/math@2.1.0
+  - @m2d/mermaid-pele@0.2.0
+  - @m2d/table@2.1.0
+  - @m2d/core@2.7.1
+  - @m2d/editorial@0.1.2
+
 ## 2.4.0
 
 ### Minor Changes

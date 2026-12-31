@@ -2,8 +2,8 @@
   "title": "@m2d/code-to-image",
   "description": "Generic Code-to-Image Plugin",
   "tagLine": "Generic code-to-image plugin for @m2d/core. Converts fenced code blocks (Graphviz, D2, Vega-Lite, PlantUML, etc.) to images with fallthrough on null.",
-  "lastModified": "2026-12-31T08:20:30.041Z",
-  "version": "0.1.4",
+  "lastModified": "2026-12-31T14:50:41.641Z",
+  "version": "0.2.0",
   "root": true,
   "icon": "Image",
   "pages": [

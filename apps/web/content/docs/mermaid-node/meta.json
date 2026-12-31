@@ -2,8 +2,8 @@
   "title": "@m2d/mermaid-node",
   "description": "Server-Side Mermaid Plugin",
   "tagLine": "Server-side Node.js Mermaid diagram plugin for @m2d/core using beautiful-mermaid.",
-  "lastModified": "2026-12-31T08:20:30.058Z",
-  "version": "2.2.4",
+  "lastModified": "2026-12-31T14:50:41.663Z",
+  "version": "2.3.0",
   "root": true,
   "icon": "GitGraph",
   "pages": [

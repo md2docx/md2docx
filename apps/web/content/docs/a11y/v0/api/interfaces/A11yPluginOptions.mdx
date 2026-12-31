@@ -1,0 +1,210 @@
+[**@m2d/a11y**](../index.mdx)
+
+***
+
+[@m2d/a11y](../index.mdx) / A11yPluginOptions
+
+# Interface: A11yPluginOptions
+
+Defined in: [a11y.ts:56](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L56)
+
+Configuration options for [a11yPlugin](../functions/a11yPlugin.mdx) and [auditA11y](../functions/auditA11y.mdx).
+
+## Properties
+
+### allowBareUrls?
+
+> `optional` **allowBareUrls?**: `boolean`
+
+Defined in: [a11y.ts:80](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L80)
+
+Keep raw bare URLs / `mailto:` / `tel:` autolinks untouched and suppress `bare-url-link` notices.
+When `false`, cleans visible display text (e.g. `https://ok.com/` → `ok.com`) and truncates long URLs.
+
+#### Default
+
+`false`
+
+***
+
+### autoAlt?
+
+> `optional` **autoAlt?**: `boolean`
+
+Defined in: [a11y.ts:70](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L70)
+
+Auto-populate fallback `altText` on generated visuals (SVG, Mermaid, Chart.js) when missing.
+
+#### Default
+
+`true`
+
+***
+
+### checkLinks?
+
+> `optional` **checkLinks?**: `boolean`
+
+Defined in: [a11y.ts:74](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L74)
+
+Check links for empty text, generic labels, and bare URLs.
+
+#### Default
+
+`true`
+
+***
+
+### checkTables?
+
+> `optional` **checkTables?**: `boolean`
+
+Defined in: [a11y.ts:85](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L85)
+
+Check data tables for empty first-row header cells.
+
+#### Default
+
+`true`
+
+***
+
+### contrastPairs?
+
+> `optional` **contrastPairs?**: [`ContrastPair`](ContrastPair.mdx)[]
+
+Defined in: [a11y.ts:87](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L87)
+
+Custom foreground/background hex color pairs to validate against WCAG contrast thresholds.
+
+***
+
+### decorativeUrls?
+
+> `optional` **decorativeUrls?**: (`string` \| `RegExp`)[]
+
+Defined in: [a11y.ts:72](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L72)
+
+Image URL patterns to mark as decorative (exempt from `"missing-alt"`).
+
+***
+
+### deriveTitle?
+
+> `optional` **deriveTitle?**: `boolean`
+
+Defined in: [a11y.ts:63](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L63)
+
+Derive missing `docxProps.title` from the first H1 heading.
+
+#### Default
+
+`true`
+
+***
+
+### lang?
+
+> `optional` **lang?**: `string`
+
+Defined in: [a11y.ts:61](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L61)
+
+Default BCP-47 language tag (e.g. `"en-US"`, `"fr-FR"`).
+Written to `docxProps.styles.default.document.run.language` when unset.
+
+***
+
+### maxUrlLength?
+
+> `optional` **maxUrlLength?**: `number`
+
+Defined in: [a11y.ts:83](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L83)
+
+Maximum visible length for auto-cleaned bare URL link text before truncating with `…`.
+
+#### Default
+
+`48`
+
+***
+
+### normalizeHeadings?
+
+> `optional` **normalizeHeadings?**: `boolean`
+
+Defined in: [a11y.ts:68](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L68)
+
+When `true`, clamps skipped heading levels (`h1` → `h3` becomes `h1` → `h2`).
+When `false`, emits a `"skipped-heading"` warning instead.
+
+#### Default
+
+`false`
+
+***
+
+### onIssue?
+
+> `optional` **onIssue?**: (`issue`) => `void`
+
+Defined in: [a11y.ts:93](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L93)
+
+Callback invoked for each detected issue.
+
+#### Parameters
+
+##### issue
+
+[`A11yIssue`](A11yIssue.mdx)
+
+#### Returns
+
+`void`
+
+***
+
+### onReport?
+
+> `optional` **onReport?**: (`issues`) => `void`
+
+Defined in: [a11y.ts:95](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L95)
+
+Callback invoked once per document with all collected issues.
+
+#### Parameters
+
+##### issues
+
+[`A11yIssue`](A11yIssue.mdx)[]
+
+#### Returns
+
+`void`
+
+***
+
+### strict?
+
+> `optional` **strict?**: `boolean`
+
+Defined in: [a11y.ts:91](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L91)
+
+Throw an Error when any `"error"`-severity issue is detected.
+
+#### Default
+
+`false`
+
+***
+
+### useFrontmatter?
+
+> `optional` **useFrontmatter?**: `boolean`
+
+Defined in: [a11y.ts:89](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L89)
+
+Read `lang`, `language`, and `title` from `tree.data.frontmatter` when present.
+
+#### Default
+
+`true`

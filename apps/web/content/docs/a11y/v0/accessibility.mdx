@@ -1,0 +1,49 @@
+---
+title: Accessibility & Compliance
+description: Enrich DOCX accessibility metadata and audit Markdown trees against WCAG and Word Accessibility Checker rules with @m2d/a11y.
+---
+
+`@m2d/a11y` combines **automatic metadata/AST enhancements** with **structured auditing** before DOCX generation.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A["MDAST + Frontmatter"] --> B["a11yPlugin.preprocess()"]
+    B --> C["Enrich: w:lang, title, altText, headings"]
+    B --> D["Audit: links, tables, contrast, missing alt"]
+    C --> E["toDocx() -> Accessible DOCX"]
+    D --> F["onIssue / onReport / strict throw"]
+```
+
+## Rules Reported
+
+| Rule ID | Default Severity | Trigger |
+| :--- | :--- | :--- |
+| `missing-title` | `warning` | `docxProps.title` is unset after frontmatter / H1 derivation |
+| `missing-lang` | `warning` | Neither `options.lang` nor frontmatter `lang`/`language` is set |
+| `skipped-heading` | `warning` | Heading level jumps by more than 1 (when `normalizeHeadings: false`) |
+| `empty-heading` | `warning` | Heading has no visible text |
+| `missing-alt` | `error` | Image or visual lacks alt text and is not marked decorative |
+| `filename-alt` | `warning` | Image alt text looks like a raw filename (e.g. `IMG_1234.png`) |
+| `empty-link-text` | `error` | Link has no visible text |
+| `generic-link-text` | `warning` | Link uses vague labels (`"click here"`, `"here"`, `"read more"`, etc.) |
+| `bare-url-link` | `info` | Deep/truncated bare URL link (suppressed with `allowBareUrls: true`) |
+| `empty-table-header` | `warning` | First row of a table contains an empty cell |
+| `low-contrast` | `warning` | Configured `contrastPairs` entry fails its WCAG ratio (`4.5:1` default) |
+
+## Using with Umbrella Packages
+
+Pass `a11y: true` or an `A11yPluginOptions` object in `pluginProps`:
+
+```ts
+import { remarkDocx } from "@m2d/remark-docx";
+
+processor.use(remarkDocx, "blob", {}, {}, {
+  a11y: {
+    lang: "en-US",
+    normalizeHeadings: true,
+    strict: false,
+  },
+});
+```

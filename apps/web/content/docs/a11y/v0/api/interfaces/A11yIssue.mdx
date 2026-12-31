@@ -1,0 +1,51 @@
+[**@m2d/a11y**](../index.mdx)
+
+***
+
+[@m2d/a11y](../index.mdx) / A11yIssue
+
+# Interface: A11yIssue
+
+Defined in: [a11y.ts:28](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L28)
+
+A single accessibility finding detected during AST auditing.
+
+## Properties
+
+### message
+
+> **message**: `string`
+
+Defined in: [a11y.ts:34](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L34)
+
+Human-readable remediation guidance.
+
+***
+
+### nodeType?
+
+> `optional` **nodeType?**: `string`
+
+Defined in: [a11y.ts:36](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L36)
+
+MDAST node type associated with the issue, if applicable.
+
+***
+
+### rule
+
+> **rule**: [`A11yRuleId`](../type-aliases/A11yRuleId.mdx)
+
+Defined in: [a11y.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L30)
+
+Rule identifier that triggered this finding.
+
+***
+
+### severity
+
+> **severity**: [`A11ySeverity`](../type-aliases/A11ySeverity.mdx)
+
+Defined in: [a11y.ts:32](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L32)
+
+Severity classification.

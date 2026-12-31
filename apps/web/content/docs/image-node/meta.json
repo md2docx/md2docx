@@ -2,8 +2,8 @@
   "title": "@m2d/image-node",
   "description": "Server-Side Image Plugin",
   "tagLine": "Server-side Node.js image and SVG rasterization plugin for @m2d/core using sharp.",
-  "lastModified": "2026-12-31T08:20:30.050Z",
-  "version": "2.1.8",
+  "lastModified": "2026-12-31T14:50:41.652Z",
+  "version": "2.2.0",
   "root": true,
   "icon": "Image",
   "pages": [

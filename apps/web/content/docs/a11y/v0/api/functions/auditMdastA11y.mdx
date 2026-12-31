@@ -1,0 +1,32 @@
+[**@m2d/a11y**](../index.mdx)
+
+***
+
+[@m2d/a11y](../index.mdx) / auditMdastA11y
+
+# Function: auditMdastA11y()
+
+> **auditMdastA11y**(`tree`, `meta?`, `options?`): [`A11yIssue`](../interfaces/A11yIssue.mdx)[]
+
+Defined in: [a11y.ts:553](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L553)
+
+Runs target-agnostic accessibility checks and optional AST/metadata enhancements
+against an MDAST tree, populating `meta.title` and normalized `meta.lang`.
+
+## Parameters
+
+### tree
+
+`Root`
+
+### meta?
+
+[`A11yDocumentMeta`](../interfaces/A11yDocumentMeta.mdx)
+
+### options?
+
+[`A11yPluginOptions`](../interfaces/A11yPluginOptions.mdx) = `{}`
+
+## Returns
+
+[`A11yIssue`](../interfaces/A11yIssue.mdx)[]

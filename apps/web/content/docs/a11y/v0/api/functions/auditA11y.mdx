@@ -1,0 +1,32 @@
+[**@m2d/a11y**](../index.mdx)
+
+***
+
+[@m2d/a11y](../index.mdx) / auditA11y
+
+# Function: auditA11y()
+
+> **auditA11y**(`tree`, `docxProps?`, `options?`): [`A11yIssue`](../interfaces/A11yIssue.mdx)[]
+
+Defined in: [a11y.ts:647](https://github.com/md2docx/md2docx/blob/main/packages/a11y/src/a11y.ts#L647)
+
+Runs accessibility checks and optional AST/metadata enhancements against an MDAST tree,
+writing resolved `title` and `w:lang` onto `docxProps`.
+
+## Parameters
+
+### tree
+
+`Root`
+
+### docxProps?
+
+`IDocxProps`
+
+### options?
+
+[`A11yPluginOptions`](../interfaces/A11yPluginOptions.mdx) = `{}`
+
+## Returns
+
+[`A11yIssue`](../interfaces/A11yIssue.mdx)[]

@@ -1,0 +1,12 @@
+{
+  "title": "@m2d/a11y",
+  "description": "Accessibility Audit & Enrichment Plugin",
+  "tagLine": "Opt-in accessibility plugin for @m2d/core: document language (w:lang), title derivation, heading hierarchy checks/normalization, diagram alt text, decorative marking, link/table audits, and WCAG contrast checks.",
+  "lastModified": "2026-12-31T14:50:41.632Z",
+  "version": "0.1.0",
+  "root": true,
+  "icon": "Accessibility",
+  "pages": [
+    "v0"
+  ]
+}

@@ -2,8 +2,8 @@
   "title": "@m2d/table",
   "description": "MDAST Table Formatting Plugin",
   "tagLine": "Plugin to convert Markdown tables (MDAST) to DOCX with support for rich formatting and seamless integration into mdast2docx.",
-  "lastModified": "2026-12-31T08:20:30.065Z",
-  "version": "2.0.9",
+  "lastModified": "2026-12-31T14:50:41.671Z",
+  "version": "2.1.0",
   "root": true,
   "icon": "Table",
   "pages": [

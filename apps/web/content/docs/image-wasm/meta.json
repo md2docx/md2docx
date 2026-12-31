@@ -2,8 +2,8 @@
   "title": "@m2d/image-wasm",
   "description": "Universal WASM Image & SVG Plugin",
   "tagLine": "Universal WebAssembly image and SVG rasterization plugin for @m2d/core powered by @resvg/resvg-wasm. Works in browsers, Edge Workers, and Node.js without native sharp or DOM dependencies.",
-  "lastModified": "2026-12-31T08:20:30.050Z",
-  "version": "0.1.10",
+  "lastModified": "2026-12-31T14:50:41.652Z",
+  "version": "0.2.0",
   "root": true,
   "icon": "Cpu",
   "pages": [

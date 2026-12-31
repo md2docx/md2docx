@@ -137,8 +137,8 @@ describe("@m2d/a11y", () => {
             },
             {
               type: "link",
-              url: "https://c.com",
-              children: [{ type: "text", value: "https://c.com" }],
+              url: "https://c.com/docs",
+              children: [{ type: "text", value: "https://c.com/docs" }],
             },
           ],
         },
@@ -197,5 +197,119 @@ describe("@m2d/a11y", () => {
     );
     expect(onIssue).toHaveBeenCalled();
     expect(onReport).toHaveBeenCalled();
+  });
+
+  it("cleans and truncates bare URLs, normalizes lang, trims/dedupes links, and flags filename alt & empty headings", () => {
+    const longUrl =
+      "https://example.com/docs/v2/architecture/very-long-resource-name-here";
+    const tree: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Doc" }],
+        },
+        { type: "heading", depth: 2, children: [] },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "https://example.com/IMG_1234.png",
+              alt: "IMG_1234.png",
+            },
+            {
+              type: "link",
+              url: "https://ok.com/",
+              children: [{ type: "text", value: "https://ok.com/" }],
+            },
+            {
+              type: "link",
+              url: longUrl,
+              children: [{ type: "text", value: longUrl }],
+            },
+            {
+              type: "link",
+              url: "https://docs.example.com",
+              title: "Read Docs",
+              children: [{ type: "text", value: "  Read Docs  " }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const docxProps: IDocxProps = {};
+    const issues = auditA11y(tree, docxProps, {
+      lang: "en_US",
+      maxUrlLength: 32,
+    });
+
+    expect(
+      (
+        docxProps.styles?.default?.document?.run as {
+          language?: { value?: string };
+        }
+      )?.language?.value,
+    ).toBe("en-US");
+
+    const paraChildren = (
+      tree.children[2] as {
+        children: Array<{
+          title?: string;
+          children?: Array<{ value?: string }>;
+        }>;
+      }
+    ).children;
+    expect(paraChildren[1]?.children?.[0]?.value).toBe("ok.com");
+    expect(paraChildren[2]?.children?.[0]?.value).toMatch(
+      /^example\.com\/.*…$/,
+    );
+    expect(paraChildren[2]?.children?.[0]?.value?.length).toBe(32);
+    expect(paraChildren[3]?.children?.[0]?.value).toBe("Read Docs");
+    expect(paraChildren[3]?.title).toBeUndefined();
+
+    const rules = issues.map((issue) => issue.rule);
+    expect(rules).toContain("empty-heading");
+    expect(rules).toContain("filename-alt");
+    expect(rules).toContain("bare-url-link");
+
+    // allowBareUrls keeps raw URL and suppresses bare-url-link
+    const rawTree: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Doc" }],
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "link",
+              url: "https://ok.com/",
+              children: [{ type: "text", value: "https://ok.com/" }],
+            },
+          ],
+        },
+      ],
+    };
+    const rawIssues = auditA11y(
+      rawTree,
+      {},
+      { lang: "en", allowBareUrls: true },
+    );
+    expect(
+      (
+        rawTree.children[1] as {
+          children: Array<{ children: Array<{ value: string }> }>;
+        }
+      ).children[0]?.children[0]?.value,
+    ).toBe("https://ok.com/");
+    expect(rawIssues.some((issue) => issue.rule === "bare-url-link")).toBe(
+      false,
+    );
   });
 });

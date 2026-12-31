@@ -7,8 +7,10 @@ import type { Heading, Image, Link, Root, RootContent, Table } from "mdast";
 export type A11yRuleId =
   | "missing-title"
   | "missing-lang"
+  | "empty-heading"
   | "skipped-heading"
   | "missing-alt"
+  | "filename-alt"
   | "empty-link-text"
   | "generic-link-text"
   | "bare-url-link"
@@ -70,6 +72,15 @@ export interface A11yPluginOptions {
   decorativeUrls?: Array<string | RegExp>;
   /** Check links for empty text, generic labels, and bare URLs. @default `true` */
   checkLinks?: boolean;
+  /**
+   * Keep raw bare URLs / `mailto:` / `tel:` autolinks untouched and suppress `bare-url-link` notices.
+   * When `false`, cleans visible display text (e.g. `https://ok.com/` → `ok.com`) and truncates long URLs.
+   * @default `false`
+   */
+  allowBareUrls?: boolean;
+  // promptshield-ignore
+  /** Maximum visible length for auto-cleaned bare URL link text before truncating with `…`. @default `48` */
+  maxUrlLength?: number;
   /** Check data tables for empty first-row header cells. @default `true` */
   checkTables?: boolean;
   /** Custom foreground/background hex color pairs to validate against WCAG contrast thresholds. */
@@ -94,7 +105,30 @@ const GENERIC_LINK_LABELS = new Set([
   "this link",
 ]);
 
-const BARE_URL_RE = /^https?:\/\/\S+$/i;
+const BARE_URL_RE = /^(?:https?:\/\/|mailto:|tel:)\S+$/i;
+const FILENAME_ALT_RE =
+  /^(?:img|image|dsc|screenshot|shot|photo|pic|fig|figure)?[_-]?[a-z0-9_-]*\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?)$/i;
+const DEFAULT_MAX_URL_LENGTH = 48;
+
+/**
+ * Formats a bare URL, `mailto:`, or `tel:` autolink into concise, screen-reader-friendly text.
+ */
+const formatBareUrlLabel = (rawUrl: string, maxLength: number): string => {
+  let label = rawUrl
+    .replace(/^https?:\/\/(?:www\.)?/i, "")
+    .replace(/^(?:mailto|tel):/i, "")
+    .replace(/\/+$/, "");
+  if (maxLength > 1 && label.length > maxLength) {
+    label = `${label.slice(0, maxLength - 1)}…`;
+  }
+  return label;
+};
+
+/**
+ * Normalizes a BCP-47 language tag by trimming whitespace and replacing underscores with hyphens.
+ */
+const normalizeLangTag = (lang: string): string =>
+  lang.trim().replace(/_/g, "-");
 
 /**
  * Extracts concatenated plain text from any MDAST node.
@@ -174,11 +208,11 @@ const resolveLanguage = (
   options: A11yPluginOptions,
   frontmatter?: Record<string, unknown>,
 ): string | undefined => {
-  if (options.lang?.trim()) return options.lang.trim();
+  if (options.lang?.trim()) return normalizeLangTag(options.lang);
   if (options.useFrontmatter === false || !frontmatter) return undefined;
   const fmLang = frontmatter["lang"] ?? frontmatter["language"];
   return typeof fmLang === "string" && fmLang.trim()
-    ? fmLang.trim()
+    ? normalizeLangTag(fmLang)
     : undefined;
 };
 
@@ -267,7 +301,16 @@ const processHeading = (
   issues: A11yIssue[],
 ): void => {
   const text = getPlainText(heading).trim();
-  if (heading.depth === 1 && !state.firstH1Title && text) {
+  if (!text) {
+    recordIssue(issues, options, {
+      rule: "empty-heading",
+      severity: "warning",
+      nodeType: "heading",
+      message: `Empty H${heading.depth} heading found. Add descriptive text or remove the heading.`,
+    });
+    return;
+  }
+  if (heading.depth === 1 && !state.firstH1Title) {
     state.firstH1Title = text;
   }
 
@@ -330,11 +373,19 @@ const processVisualNode = (
   }
 
   if (currentAlt) {
+    if (FILENAME_ALT_RE.test(currentAlt)) {
+      recordIssue(issues, options, {
+        rule: "filename-alt",
+        severity: "warning",
+        nodeType: node.type,
+        message: `Alt text "${currentAlt}" looks like a raw filename. Provide a meaningful description instead.`,
+      });
+    }
     return;
   }
 
   if (options.autoAlt !== false) {
-    const fallback = resolveFallbackVisualAlt(node);
+    const fallback = resolveFallbackVisualAlt({ type: node.type, data });
     if (fallback) {
       node.alt = fallback;
       data["altText"] = {
@@ -365,8 +416,27 @@ const processLinkNode = (
   options: A11yPluginOptions,
   issues: A11yIssue[],
 ): void => {
-  if (options.checkLinks === false) return;
+  if (Array.isArray(link.children) && link.children.length > 0) {
+    const firstChild = link.children[0];
+    const lastChild = link.children[link.children.length - 1];
+    if (firstChild?.type === "text") {
+      firstChild.value = firstChild.value.trimStart();
+    }
+    if (lastChild?.type === "text") {
+      lastChild.value = lastChild.value.trimEnd();
+    }
+  }
+
   const text = getPlainText(link).trim();
+  if (
+    link.title &&
+    text &&
+    link.title.trim().toLowerCase() === text.toLowerCase()
+  ) {
+    delete link.title;
+  }
+
+  if (options.checkLinks === false) return;
   if (!text) {
     recordIssue(issues, options, {
       rule: "empty-link-text",
@@ -386,12 +456,26 @@ const processLinkNode = (
     return;
   }
   if (BARE_URL_RE.test(text)) {
-    recordIssue(issues, options, {
-      rule: "bare-url-link",
-      severity: "info",
-      nodeType: "link",
-      message: `Link uses a bare URL ("${text}") as visible text. Consider descriptive link text.`,
-    });
+    if (options.allowBareUrls) return;
+    const cleaned = formatBareUrlLabel(
+      text,
+      options.maxUrlLength ?? DEFAULT_MAX_URL_LENGTH,
+    );
+    if (
+      link.children.length === 1 &&
+      link.children[0]?.type === "text" &&
+      cleaned
+    ) {
+      link.children[0].value = cleaned;
+    }
+    if (cleaned.includes("/") || cleaned.endsWith("…")) {
+      recordIssue(issues, options, {
+        rule: "bare-url-link",
+        severity: "info",
+        nodeType: "link",
+        message: `Link uses a bare URL ("${text}") as visible text (shortened to "${cleaned}"). Consider descriptive link text.`,
+      });
+    }
   }
 };
 

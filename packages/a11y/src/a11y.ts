@@ -536,11 +536,23 @@ const walkNodes = (
 };
 
 /**
- * Runs accessibility checks and optional AST/metadata enhancements against an MDAST tree.
+ * Target-agnostic document metadata enriched by {@link auditMdastA11y}.
+ * Works directly with `@m2p/core` `IPdfProps` and adapted `@m2d/core` `IDocxProps`.
  */
-export const auditA11y = (
+export interface A11yDocumentMeta {
+  /** Document title metadata. */
+  title?: string;
+  /** BCP-47 document language tag (e.g. `"en-US"`). */
+  lang?: string;
+}
+
+/**
+ * Runs target-agnostic accessibility checks and optional AST/metadata enhancements
+ * against an MDAST tree, populating `meta.title` and normalized `meta.lang`.
+ */
+export const auditMdastA11y = (
   tree: Root,
-  docxProps?: IDocxProps,
+  meta?: A11yDocumentMeta,
   options: A11yPluginOptions = {},
 ): A11yIssue[] => {
   const issues: A11yIssue[] = [];
@@ -556,7 +568,6 @@ export const auditA11y = (
     walkNodes(tree.children, state, options, issues);
   }
 
-  const mutableDocxProps = docxProps as { title?: string } | undefined;
   const fmTitle =
     options.useFrontmatter !== false &&
     typeof frontmatter?.["title"] === "string" &&
@@ -564,26 +575,32 @@ export const auditA11y = (
       ? frontmatter["title"].trim()
       : undefined;
 
-  if (mutableDocxProps && !mutableDocxProps.title) {
+  if (meta && !meta.title) {
     const derived =
       fmTitle ??
       (options.deriveTitle !== false ? state.firstH1Title : undefined);
     if (derived) {
-      mutableDocxProps.title = derived;
+      meta.title = derived;
     }
   }
 
-  if (docxProps && !mutableDocxProps?.title) {
+  if (meta && !meta.title) {
     recordIssue(issues, options, {
       rule: "missing-title",
       severity: "warning",
-      message: "Document is missing a title (`docxProps.title`).",
+      message: "Document is missing a title metadata field.",
     });
   }
 
-  const lang = resolveLanguage(options, frontmatter);
+  const resolvedLang = resolveLanguage(options, frontmatter);
+  const existingLang = meta?.lang?.trim()
+    ? normalizeLangTag(meta.lang)
+    : undefined;
+  const lang = resolvedLang ?? existingLang;
   if (lang) {
-    applyLanguageToDocxProps(docxProps, lang);
+    if (meta && !existingLang) {
+      meta.lang = lang;
+    }
   } else {
     recordIssue(issues, options, {
       rule: "missing-lang",
@@ -617,6 +634,49 @@ export const auditA11y = (
           .map((err) => `- [${err.rule}] ${err.message}`)
           .join("\n")}`,
       );
+    }
+  }
+
+  return issues;
+};
+
+/**
+ * Runs accessibility checks and optional AST/metadata enhancements against an MDAST tree,
+ * writing resolved `title` and `w:lang` onto `docxProps`.
+ */
+export const auditA11y = (
+  tree: Root,
+  docxProps?: IDocxProps,
+  options: A11yPluginOptions = {},
+): A11yIssue[] => {
+  const mutableDocxProps = docxProps as
+    | {
+        title?: string;
+        styles?: {
+          default?: {
+            document?: {
+              run?: { language?: { value?: string } };
+            };
+          };
+        };
+      }
+    | undefined;
+
+  const meta: A11yDocumentMeta | undefined = docxProps
+    ? {
+        title: mutableDocxProps?.title,
+        lang: mutableDocxProps?.styles?.default?.document?.run?.language?.value,
+      }
+    : undefined;
+
+  const issues = auditMdastA11y(tree, meta, options);
+
+  if (mutableDocxProps && meta) {
+    if (!mutableDocxProps.title && meta.title) {
+      mutableDocxProps.title = meta.title;
+    }
+    if (meta.lang) {
+      applyLanguageToDocxProps(docxProps, meta.lang);
     }
   }
 

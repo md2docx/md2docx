@@ -4,9 +4,11 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { describe, expect, it, vi } from "vitest";
 import {
+  type A11yDocumentMeta,
   type A11yIssue,
   a11yPlugin,
   auditA11y,
+  auditMdastA11y,
   computeContrastRatio,
 } from "./index";
 
@@ -446,5 +448,14 @@ describe("@m2d/a11y", () => {
       ],
     };
     expect(auditA11y(okTable, { title: "T" }, { lang: "en" })).toEqual([]);
+  });
+
+  it("supports target-agnostic auditMdastA11y metadata bag for downstream adapters", () => {
+    const meta: A11yDocumentMeta = { lang: "en_GB" };
+    const issues = auditMdastA11y(parseMd("# Shared Audit Title"), meta);
+
+    expect(meta.title).toBe("Shared Audit Title");
+    expect(meta.lang).toBe("en_GB");
+    expect(issues).toEqual([]);
   });
 });

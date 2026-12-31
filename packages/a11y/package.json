@@ -45,6 +45,11 @@
   "peerDependencies": {
     "@m2d/core": "^2.0.0"
   },
+  "peerDependenciesMeta": {
+    "@m2d/core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@m2d/core": "workspace:*",
     "@types/mdast": "^4.0.4",

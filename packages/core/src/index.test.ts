@@ -11,7 +11,7 @@ import { unified } from "unified";
 import { describe, expect, it, vi } from "vitest";
 import { toDocx } from "."; // Adjust path based on your setup
 import { toSections } from "./section";
-import { mergeSections, warnOnce } from "./utils";
+import { mergeSections, resolveAutoLayout, warnOnce } from "./utils";
 
 let lastDocumentOptions: any = null;
 let lastDocumentInstance: any = null;
@@ -840,5 +840,80 @@ describe("Phase 2 OpenXML ergonomics", () => {
     })) as Uint8Array;
     const fbXml = await readDocXml(fallbackBytes, "word/header1.xml");
     expect(fbXml).toContain('w:sz w:val="14"');
+  });
+
+  it("applies autoDropMargins, autoDropHeader, and autoDropFooter on overflow pages", ({
+    expect,
+  }) => {
+    const headerAst = unified().use(remarkParse).parse("Header");
+    const footerAst = unified().use(remarkParse).parse("Footer");
+    const node = { type: "table", children: [] } as any;
+    const baseSectionProps = {
+      properties: {
+        page: {
+          size: {
+            width: 11906,
+            height: 16838,
+            orientation: "portrait" as const,
+          },
+        },
+      },
+    };
+
+    const resolvedDefault = resolveAutoLayout(
+      node,
+      { widthTwips: 15000, availableWidthTwips: 9026 },
+      { enabled: true, autoRotate: true },
+      baseSectionProps,
+    );
+    expect(resolvedDefault.sectionProps?.headerAst).toBeUndefined();
+    expect(resolvedDefault.sectionProps?.footerAst).toBeUndefined();
+    expect(
+      resolvedDefault.sectionProps?.properties?.page?.margin,
+    ).toBeUndefined();
+
+    const resolvedDropped = resolveAutoLayout(
+      node,
+      { widthTwips: 15000, availableWidthTwips: 9026 },
+      {
+        enabled: true,
+        autoRotate: true,
+        autoDropMargins: true,
+        autoDropHeader: true,
+        autoDropFooter: true,
+      },
+      baseSectionProps,
+    );
+    expect(resolvedDropped.sectionProps?.headerAst).toBe(false);
+    expect(resolvedDropped.sectionProps?.footerAst).toBe(false);
+    expect(resolvedDropped.sectionProps?.properties?.page?.margin).toEqual({
+      top: 360,
+      right: 360,
+      bottom: 360,
+      left: 360,
+    });
+
+    const resolvedExplicit = resolveAutoLayout(
+      node,
+      { widthTwips: 15000, availableWidthTwips: 9026 },
+      {
+        enabled: true,
+        autoRotate: true,
+        autoDropMargins: 240,
+        autoDropHeader: true,
+        autoDropFooter: true,
+        headerAst,
+        footerAst,
+      },
+      baseSectionProps,
+    );
+    expect(resolvedExplicit.sectionProps?.headerAst).toBe(headerAst);
+    expect(resolvedExplicit.sectionProps?.footerAst).toBe(footerAst);
+    expect(resolvedExplicit.sectionProps?.properties?.page?.margin).toEqual({
+      top: 240,
+      right: 240,
+      bottom: 240,
+      left: 240,
+    });
   });
 });

@@ -655,4 +655,73 @@ describe("imagePlugin svgRasterizer & layout", () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it("auto-rotates SVG diagrams when portrait scaling shrinks labels below 9.5px while protecting photos", async ({
+    expect,
+  }) => {
+    const svgRasterizer = vi.fn<SvgRasterizer>(async () => ({
+      data: new ArrayBuffer(16),
+      width: 1000,
+      height: 600,
+    }));
+    const plugin = imagePlugin({
+      maxW: 6,
+      svgRasterizer,
+      cache: {},
+      cacheConfig: { cacheMode: "memory" },
+    });
+
+    // Wide sequence diagram: 1000x600 (W/H=1.67), 14px text -> 14*(576/1000)=8.06px < 9.5px
+    const diagramAst: any = {
+      type: "root",
+      children: [
+        {
+          type: "svg",
+          value:
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600"><text font-size="14px">Seq</text></svg>',
+          data: {
+            imageBuffer: new Uint8Array([137, 80, 78, 71]),
+            imageType: "png",
+            naturalTransformation: { width: 1000, height: 600 },
+            transformation: { width: 576, height: 346 },
+            svgFontSize: 14,
+          },
+        },
+      ],
+    };
+    await plugin.preprocess?.(
+      diagramAst,
+      {},
+      {},
+      { enabled: true, autoRotate: true },
+    );
+    expect(diagramAst.children[0].type).toBe("section");
+    expect(
+      diagramAst.children[0].data?.properties?.page?.size?.orientation,
+    ).toBe("landscape");
+
+    // Regular raster photo: 1000x600 (W/H=1.67 < 2.8) — should stay in portrait (not wrapped)
+    const photoAst: any = {
+      type: "root",
+      children: [
+        {
+          type: "image",
+          url: "data:image/png;base64,iVBORw0KGgo=",
+          data: {
+            imageBuffer: new Uint8Array([137, 80, 78, 71]),
+            imageType: "png",
+            naturalTransformation: { width: 1000, height: 600 },
+            transformation: { width: 576, height: 346 },
+          },
+        },
+      ],
+    };
+    await plugin.preprocess?.(
+      photoAst,
+      {},
+      {},
+      { enabled: true, autoRotate: true },
+    );
+    expect(photoAst.children[0].type).toBe("image");
+  });
 });

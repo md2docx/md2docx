@@ -11,6 +11,5 @@
     "**/*.test.*",
     "**/tsup.config.ts",
     "**/.changeset/**"
-  ],
-  "reporters": ["ai"]
+  ]
 }

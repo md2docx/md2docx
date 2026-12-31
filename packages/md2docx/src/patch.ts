@@ -9,6 +9,7 @@ import type { Mdast2DocxPluginProps } from "@m2d/remark-docx";
 import { remarkSection } from "@m2d/remark-section";
 import type { OutputByType, PatchDocumentOutputType } from "docx";
 import {
+  a11yPlugin,
   chartjsPlugin,
   codePlugin,
   editorialPlugin,
@@ -63,6 +64,10 @@ const buildDefaultBrowserPlugins = (
     [
       pluginProps?.editorial === true ? {} : (pluginProps?.editorial ?? false),
       editorialPlugin,
+    ],
+    [
+      pluginProps?.a11y === true ? {} : (pluginProps?.a11y ?? false),
+      a11yPlugin,
     ],
     [pluginProps?.code, codePlugin],
     [pluginProps?.html, htmlPlugin],

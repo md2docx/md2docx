@@ -78,12 +78,12 @@
     "@m2d/mermaid": "workspace:*",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
-    "docx": "^9.22.0",
+    "docx": "^9.23.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "tsup": "latest",
     "typescript": "latest",
-    "unified": "^11.0.5",
+    "unified": "^11.0.6",
     "xxhash-wasm": "^1.1.0"
   },
   "forge": {

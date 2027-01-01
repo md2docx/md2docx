@@ -57,7 +57,7 @@
     "remark-parse": "^11.0.0",
     "tsup": "latest",
     "typescript": "latest",
-    "unified": "^11.0.5"
+    "unified": "^11.0.6"
   },
   "forge": {
     "aliases": [

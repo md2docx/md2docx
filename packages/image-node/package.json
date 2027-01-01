@@ -53,13 +53,13 @@
   "devDependencies": {
     "@m2d/core": "workspace:*",
     "@types/node": "^26.6.12",
-    "docx": "^9.22.0",
+    "docx": "^9.23.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "sharp": "^0.35.6",
     "tsup": "latest",
     "typescript": "latest",
-    "unified": "^11.0.5"
+    "unified": "^11.0.6"
   },
   "forge": {
     "aliases": [

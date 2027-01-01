@@ -1,5 +1,12 @@
 # @m2d/md2docx
 
+## 2.5.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - mdast2docx@2.4.1
+
 ## 2.5.0
 
 ### Minor Changes

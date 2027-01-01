@@ -28,6 +28,7 @@
 - ⚛️ **React Server Components (RSC) Ready**: Zero-hook server imports (`@m2d/react-markdown`) safe for Next.js App Router and server rendering.
 - 🔁 **Client-Side Reactivity & Memoization**: Dedicated `@m2d/react-markdown/client` entry for interactive editors with AST caching.
 - 🌳 **Direct AST Capture (`astRef`)**: Retains parsed MDAST/HAST representations so you can trigger instant Word (`.docx`) exports without re-parsing.
+- 🧩 **Unified AST Flattening (`flattenToUnifiedAst`)**: Converts deeply nested JSX + Markdown trees into a single MDAST `Root` via `toAst`/`toMdString` hooks, `clientOnly` diagnostics, and `{ type: "html", value }` delegation to `@m2d/html`.
 - 🧱 **Arbitrary JSX Support (`<Mdx>`)**: Renders embedded Markdown strings nested within arbitrary React JSX structures.
 - 🎨 **Component Overrides & Helpers**: Seamless tag replacements and built-in utilities like `Unwrap` and `Omit`.
 

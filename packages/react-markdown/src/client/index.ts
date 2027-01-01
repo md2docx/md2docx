@@ -6,6 +6,12 @@
  * i.e., server component re-exported from file with "use client" will behave as client component
  */
 
+export {
+  type AstSerializableComponent,
+  type FlattenDiagnostic,
+  type FlattenToUnifiedAstOptions,
+  flattenToUnifiedAst,
+} from "../flatten";
 export type {
   AstArrayElement,
   AstRef,

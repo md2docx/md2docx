@@ -1,5 +1,11 @@
 # @m2d/mermaid
 
+## 2.3.1
+
+### Patch Changes
+
+- [`2e26160`](https://github.com/md2docx/md2docx/commit/2e26160c028062c37b09fc57878f0a02038d6600) Thanks [@mayank1513](https://github.com/mayank1513)! - Widen `mermaid` peer dependency range to `^12.4.1 || ^13.0.0` to support Mermaid v13.
+
 ## 2.3.0
 
 ### Minor Changes

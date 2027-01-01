@@ -1,5 +1,27 @@
 # @m2d/react-markdown
 
+## 2.1.0
+
+### Minor Changes
+
+- [`f24a0c2`](https://github.com/md2docx/md2docx/commit/f24a0c2f660a7bbcae741d65c931039f9ac61227) Thanks [@mayank1513](https://github.com/mayank1513)! - Add `flattenToUnifiedAst()` helper to convert deeply nested mixed JSX + Markdown trees into a single unified MDAST `Root` node for `mdast2docx`:
+  
+  - Supports `Component.toAst(props)` and `Component.toMdString(props)` serialization hooks (with shared `unified()` processor reuse)
+  - Preserves intrinsic HTML wrappers as opening/closing `{ type: "html", value }` nodes for `@m2d/html` (configurable via `preserveIntrinsicWrappers`)
+  - Unwraps `React.Fragment` directly into its children
+  - Detects `clientOnly` components and `react.client.reference` boundaries, recording structured `FlattenDiagnostic` entries and supporting `onFallback`
+  - Delegates components without hooks to optional `renderHtml` (e.g. `renderToStaticMarkup`) as raw `{ type: "html", value }` nodes for `@m2d/html`
+
+### Patch Changes
+
+- [`f24a0c2`](https://github.com/md2docx/md2docx/commit/f24a0c2f660a7bbcae741d65c931039f9ac61227) Thanks [@mayank1513](https://github.com/mayank1513)! - - Reuse a single `unified()` processor across chunks via `createProcessor()` and the optional `processor` prop on `Markdown`
+  - Fix premature `astRef.current` truncation by deferring cleanup to `<AstRefTruncator />` after child chunks render
+  - Return `index` after `parent.children.splice(index, 1)` in `unist-util-visit` to avoid skipping consecutive `raw` nodes
+  - Scope `src ||= null` normalization to `<img>` elements only
+  - Enable `supportArrays` in client `<Md>` and narrow `memo` comparison to skip `astRef` and `processor` reference churn
+  - Guard `console.warn` in `Omit` and `Unwrap` behind `process.env.NODE_ENV !== "production"`
+  - Widen `MdxProps.components` type from `FC<ComponentProps>` to `ComponentType<ComponentProps>`
+
 ## 2.0.0
 
 ### Major Changes

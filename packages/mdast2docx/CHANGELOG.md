@@ -1,5 +1,13 @@
 # mdast2docx
 
+## 2.4.1
+
+### Patch Changes
+
+- Updated dependencies [[`2e26160`](https://github.com/md2docx/md2docx/commit/2e26160c028062c37b09fc57878f0a02038d6600)]:
+  - @m2d/mermaid@2.3.1
+  - @m2d/image@2.2.0
+
 ## 2.4.0
 
 ### Minor Changes

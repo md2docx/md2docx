@@ -1,5 +1,12 @@
 # @m2d/cli
 
+## 2.4.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - mdast2docx@2.4.1
+
 ## 2.4.0
 
 ### Minor Changes

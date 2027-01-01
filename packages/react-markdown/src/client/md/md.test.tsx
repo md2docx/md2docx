@@ -61,4 +61,16 @@ describe.concurrent("md", () => {
     );
     expect(screen.getByTestId("fn").textContent).toBe("Bold");
   });
+
+  test("parses markdown inside array children", ({ expect }) => {
+    const testId = `md-${uuid()}`;
+    render(
+      <Md data-testid={testId}>
+        {["**First**", <span key="s"> _Second_</span>]}
+      </Md>,
+    );
+    const el = screen.getByTestId(testId);
+    expect(el.innerHTML).toContain("<strong>First</strong>");
+    expect(el.innerHTML).toContain("<em>Second</em>");
+  });
 });

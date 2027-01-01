@@ -184,5 +184,19 @@ describe.concurrent("Md", () => {
     expect(ref.current?.[0]?.mdast.children[0]).toMatchObject({
       type: "paragraph",
     });
+
+    // Re-render with fewer chunks: astRef truncates accurately
+    rerender(
+      <Mdx astRef={ref}>
+        <div>
+          <span>Only one chunk</span>
+        </div>
+      </Mdx>,
+    );
+
+    expect(ref.current?.length).toBe(1);
+    expect(ref.current?.[0]?.hast.children[0]).not.toHaveProperty(
+      "properties.src",
+    );
   });
 });

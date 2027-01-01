@@ -2,6 +2,7 @@ import type { Element, Root as HastRoot } from "hast";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { Root } from "mdast";
 import {
+  type ComponentType,
   type FC,
   type HTMLProps,
   isValidElement,
@@ -77,7 +78,9 @@ export interface MdxProps extends HTMLProps<HTMLDivElement> {
   /**
    * Custom React components to override specific HTML tags.
    */
-  components?: Partial<Record<keyof JSX.IntrinsicElements, FC<ComponentProps>>>;
+  components?: Partial<
+    Record<keyof JSX.IntrinsicElements, ComponentType<ComponentProps>>
+  >;
 
   /**
    * If true, skips raw HTML rendering in markdown content.
@@ -88,6 +91,26 @@ export interface MdxProps extends HTMLProps<HTMLDivElement> {
 export interface MdProps extends MdxProps {
   children?: string;
 }
+
+/**
+ * Builds a reusable unified markdown-to-HAST processor.
+ */
+export const createProcessor = (
+  remarkPlugins: PluggableList = [],
+  rehypePlugins: PluggableList = [],
+  remarkRehypeOptions?: Options,
+  skipHtml?: boolean,
+) =>
+  unified()
+    .use(remarkParse)
+    .use(remarkPlugins)
+    .use(remarkRehype, {
+      ...remarkRehypeOptions,
+      allowDangerousHtml: !skipHtml,
+    })
+    .use(rehypePlugins);
+
+export type MarkdownProcessor = ReturnType<typeof createProcessor>;
 
 /**
  * Internal component that parses markdown string into MDAST and HAST,
@@ -102,18 +125,19 @@ export const Markdown = ({
   chunkIndex = 0,
   components,
   skipHtml,
-}: MdProps & { chunkIndex?: number }) => {
-  const processor = unified()
-    .use(remarkParse)
-    .use(remarkPlugins)
-    .use(remarkRehype, {
-      ...remarkRehypeOptions,
-      allowDangerousHtml: !skipHtml,
-    })
-    .use(rehypePlugins);
+  processor,
+}: MdProps & { chunkIndex?: number; processor?: MarkdownProcessor }) => {
+  const activeProcessor =
+    processor ??
+    createProcessor(
+      remarkPlugins,
+      rehypePlugins,
+      remarkRehypeOptions,
+      skipHtml,
+    );
 
-  const mdast = processor.parse(children ?? "");
-  const hast = processor.runSync(mdast);
+  const mdast = activeProcessor.parse(children ?? "");
+  const hast = activeProcessor.runSync(mdast);
   if (astRef) {
     if (!astRef.current) astRef.current = [];
     astRef.current[chunkIndex] = { mdast, hast };
@@ -123,12 +147,13 @@ export const Markdown = ({
     if (node.type === "raw" && parent && typeof index === "number") {
       if (skipHtml) {
         parent.children.splice(index, 1);
-      } else {
-        parent.children[index] = { type: "text", value: node.value };
+        return index;
       }
+      parent.children[index] = { type: "text", value: node.value };
     }
-    if (node.type === "element")
+    if (node.type === "element" && node.tagName === "img") {
       (node.properties as Record<string, unknown>).src ||= null;
+    }
   });
 
   return toJsxRuntime(hast, {
@@ -181,24 +206,49 @@ export interface MarkdownRecursiveProps {
   children: ReactNode;
   markdownProps: Omit<MdxProps, "wrapper">;
   cursor: { index: number };
+  processor: MarkdownProcessor;
 }
+
+/**
+ * Truncates `astRef.current` to the final rendered chunk count.
+ * Must render as a sibling after `<Recursive />` so `cursor.index` reflects all chunks.
+ */
+export const AstRefTruncator = ({
+  astRef,
+  cursor,
+}: {
+  astRef: AstRef;
+  cursor: { index: number };
+}) => {
+  if (astRef.current) {
+    astRef.current.length = cursor.index;
+  }
+  return null;
+};
 
 /**
  * Creates a recursive markdown renderer that traverses React children
  * and replaces string content with rendered markdown.
  */
 export const createMarkdownRecursive = (
-  MarkdownComponent: FC<MdProps & { chunkIndex?: number }>,
+  MarkdownComponent: FC<
+    MdProps & { chunkIndex?: number; processor?: MarkdownProcessor }
+  >,
   supportArrays = false,
 ) => {
   const Recursive: FC<MarkdownRecursiveProps> = ({
     children,
     markdownProps,
     cursor,
+    processor,
   }: MarkdownRecursiveProps): ReactNode => {
     if (typeof children === "string") {
       return (
-        <MarkdownComponent {...markdownProps} chunkIndex={cursor.index++}>
+        <MarkdownComponent
+          {...markdownProps}
+          chunkIndex={cursor.index++}
+          processor={processor}
+        >
           {children}
         </MarkdownComponent>
       );
@@ -212,6 +262,7 @@ export const createMarkdownRecursive = (
             key={childKey}
             markdownProps={markdownProps}
             cursor={cursor}
+            processor={processor}
           >
             {child}
           </Recursive>
@@ -225,7 +276,11 @@ export const createMarkdownRecursive = (
 
       return (
         <Tag {...(innerProps as IntrinsicProps)}>
-          <Recursive markdownProps={markdownProps} cursor={cursor}>
+          <Recursive
+            markdownProps={markdownProps}
+            cursor={cursor}
+            processor={processor}
+          >
             {(innerProps as IntrinsicProps).children}
           </Recursive>
         </Tag>
@@ -249,13 +304,24 @@ export const renderRecursiveMarkdown = (
 ) =>
   renderWithWrapper(props, (markdownProps) => {
     const cursor = { index: 0 };
-    const content = (
-      <Recursive markdownProps={markdownProps} cursor={cursor}>
-        {children}
-      </Recursive>
+    const processor = createProcessor(
+      markdownProps.remarkPlugins,
+      markdownProps.rehypePlugins,
+      markdownProps.remarkRehypeOptions,
+      markdownProps.skipHtml,
     );
-    if (props.astRef?.current) {
-      props.astRef.current.length = cursor.index;
-    }
-    return content;
+    return (
+      <>
+        <Recursive
+          markdownProps={markdownProps}
+          cursor={cursor}
+          processor={processor}
+        >
+          {children}
+        </Recursive>
+        {props.astRef ? (
+          <AstRefTruncator astRef={props.astRef} cursor={cursor} />
+        ) : null}
+      </>
+    );
   });

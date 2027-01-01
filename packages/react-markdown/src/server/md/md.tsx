@@ -1,4 +1,10 @@
-import { Markdown, type MdProps, renderWithWrapper } from "../../utils";
+import {
+  AstRefTruncator,
+  createProcessor,
+  Markdown,
+  type MdProps,
+  renderWithWrapper,
+} from "../../utils";
 
 /**
  * The Markdown renderer component.
@@ -10,13 +16,20 @@ import { Markdown, type MdProps, renderWithWrapper } from "../../utils";
  */
 export const Md = ({ children, ...props }: MdProps) =>
   renderWithWrapper(props, (markdownProps) => {
-    const content = (
-      <Markdown {...markdownProps} chunkIndex={0}>
-        {children}
-      </Markdown>
+    const processor = createProcessor(
+      markdownProps.remarkPlugins,
+      markdownProps.rehypePlugins,
+      markdownProps.remarkRehypeOptions,
+      markdownProps.skipHtml,
     );
-    if (props.astRef?.current) {
-      props.astRef.current.length = 1;
-    }
-    return content;
+    return (
+      <>
+        <Markdown {...markdownProps} chunkIndex={0} processor={processor}>
+          {children}
+        </Markdown>
+        {props.astRef ? (
+          <AstRefTruncator astRef={props.astRef} cursor={{ index: 1 }} />
+        ) : null}
+      </>
+    );
   });

@@ -2,7 +2,7 @@
   "title": "@m2d/mermaid-pele",
   "description": "Zero-DOM Pele Mermaid Plugin",
   "tagLine": "Isomorphic zero-DOM Mermaid diagram plugin for @m2d/core powered by pele (33 diagram types, works in Browser, Workers, and Node.js).",
-  "lastModified": "2026-12-31T14:50:41.663Z",
+  "lastModified": "2027-01-01T15:18:40.710Z",
   "version": "0.2.0",
   "root": true,
   "icon": "GitGraph",

@@ -1,0 +1,39 @@
+[**@m2d/react-markdown**](../index.mdx)
+
+***
+
+[@m2d/react-markdown](../index.mdx) / FlattenDiagnostic
+
+# Interface: FlattenDiagnostic
+
+Defined in: [packages/react-markdown/src/flatten.ts:26](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L26)
+
+## Properties
+
+### component
+
+> **component**: `string`
+
+Defined in: [packages/react-markdown/src/flatten.ts:28](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L28)
+
+Component display name or tag name.
+
+***
+
+### message?
+
+> `optional` **message?**: `string`
+
+Defined in: [packages/react-markdown/src/flatten.ts:32](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L32)
+
+Optional error message when `reason === "render-error"`.
+
+***
+
+### reason
+
+> **reason**: `"client-only"` \| `"no-renderer"` \| `"render-error"`
+
+Defined in: [packages/react-markdown/src/flatten.ts:30](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L30)
+
+Why fallback serialization could not produce full AST content.

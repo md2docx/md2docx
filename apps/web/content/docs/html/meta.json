@@ -2,7 +2,7 @@
   "title": "@m2d/html",
   "description": "HTML to MDAST Plugin",
   "tagLine": "Extend MDAST by parsing embedded HTML in Markdown. Converts HTML into structured MDAST nodes compatible with @m2d/core for DOCX generation.",
-  "lastModified": "2026-12-31T14:50:41.648Z",
+  "lastModified": "2027-01-01T15:18:40.703Z",
   "version": "2.1.0",
   "root": true,
   "icon": "Code",

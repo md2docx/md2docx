@@ -2,8 +2,8 @@
   "title": "@m2d/md2docx",
   "description": "The simplest way to convert Markdown to DOCX. Batteries-included wrapper around all @m2d/remark-docx package and Unified.",
   "tagLine": "The simplest way to convert Markdown to DOCX. Batteries-included wrapper around all @m2d/remark-docx package and Unified. One import, one call — full Markdown → Word conversion with HTML, images, math, tables, and more.",
-  "lastModified": "2026-12-31T14:50:41.659Z",
-  "version": "2.5.0",
+  "lastModified": "2027-01-01T15:18:40.709Z",
+  "version": "2.5.1",
   "root": true,
   "icon": "LibraryBig",
   "pages": [

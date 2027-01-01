@@ -1,0 +1,69 @@
+[**@m2d/react-markdown**](../index.mdx)
+
+***
+
+[@m2d/react-markdown](../index.mdx) / AstSerializableComponent
+
+# Interface: AstSerializableComponent\<P\>
+
+Defined in: [packages/react-markdown/src/flatten.ts:10](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L10)
+
+Optional static serialization hooks attached to custom React components
+so `flattenToUnifiedAst` can convert them cleanly into a single MDAST tree.
+
+## Type Parameters
+
+### P
+
+`P` = `Record`\<`string`, `unknown`\>
+
+## Properties
+
+### clientOnly?
+
+> `optional` **clientOnly?**: `boolean`
+
+Defined in: [packages/react-markdown/src/flatten.ts:23](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L23)
+
+Explicit hint marking a component as strictly client-only so fallback
+`renderHtml` is skipped safely on the server.
+
+***
+
+### toAst?
+
+> `optional` **toAst?**: (`props`) => `Root` \| `RootContent` \| `RootContent`[]
+
+Defined in: [packages/react-markdown/src/flatten.ts:14](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L14)
+
+Return MDAST node(s) directly (preferred for `mdast2docx` export).
+
+#### Parameters
+
+##### props
+
+`P`
+
+#### Returns
+
+`Root` \| `RootContent` \| `RootContent`[]
+
+***
+
+### toMdString?
+
+> `optional` **toMdString?**: (`props`) => `string`
+
+Defined in: [packages/react-markdown/src/flatten.ts:18](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L18)
+
+Return a Markdown string parsed via the shared `unified()` processor.
+
+#### Parameters
+
+##### props
+
+`P`
+
+#### Returns
+
+`string`

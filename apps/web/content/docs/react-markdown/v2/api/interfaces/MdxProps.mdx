@@ -6,7 +6,7 @@
 
 # Interface: MdxProps
 
-Defined in: [packages/react-markdown/src/utils.tsx:51](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L51)
+Defined in: [packages/react-markdown/src/utils.tsx:52](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L52)
 
 Props accepted by the main `<Md />` component for rendering Markdown.
 
@@ -1009,7 +1009,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.4/node\_modules/@types/react/i
 
 > `optional` **astRef?**: [`AstRef`](../type-aliases/AstRef.mdx)
 
-Defined in: [packages/react-markdown/src/utils.tsx:75](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L75)
+Defined in: [packages/react-markdown/src/utils.tsx:76](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L76)
 
 Optional reference to access the parsed MDAST and HAST trees.
 
@@ -1257,9 +1257,9 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.4/node\_modules/@types/react/i
 
 ### components?
 
-> `optional` **components?**: `Partial`\<`Record`\<keyof `IntrinsicElements`, `FC`\<[`ComponentProps`](../type-aliases/ComponentProps.mdx)\>\>\>
+> `optional` **components?**: `Partial`\<`Record`\<keyof `IntrinsicElements`, `ComponentType`\<[`ComponentProps`](../type-aliases/ComponentProps.mdx)\>\>\>
 
-Defined in: [packages/react-markdown/src/utils.tsx:80](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L80)
+Defined in: [packages/react-markdown/src/utils.tsx:81](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L81)
 
 Custom React components to override specific HTML tags.
 
@@ -4373,7 +4373,7 @@ Once the component unmounts, React will set `ref.current` to `null`
 
 > `optional` **rehypePlugins?**: `PluggableList`
 
-Defined in: [packages/react-markdown/src/utils.tsx:65](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L65)
+Defined in: [packages/react-markdown/src/utils.tsx:66](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L66)
 
 Optional `rehype` plugins used during markdown-to-HTML conversion.
 
@@ -4395,7 +4395,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.4/node\_modules/@types/react/i
 
 > `optional` **remarkPlugins?**: `PluggableList`
 
-Defined in: [packages/react-markdown/src/utils.tsx:60](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L60)
+Defined in: [packages/react-markdown/src/utils.tsx:61](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L61)
 
 Optional `remark` plugins used during markdown parsing.
 
@@ -4405,7 +4405,7 @@ Optional `remark` plugins used during markdown parsing.
 
 > `optional` **remarkRehypeOptions?**: `Options`
 
-Defined in: [packages/react-markdown/src/utils.tsx:70](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L70)
+Defined in: [packages/react-markdown/src/utils.tsx:71](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L71)
 
 Options passed to `remark-rehype` for controlling transformation.
 
@@ -4631,7 +4631,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.4/node\_modules/@types/react/i
 
 > `optional` **skipHtml?**: `boolean`
 
-Defined in: [packages/react-markdown/src/utils.tsx:85](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L85)
+Defined in: [packages/react-markdown/src/utils.tsx:88](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L88)
 
 If true, skips raw HTML rendering in markdown content.
 
@@ -4953,6 +4953,6 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.4/node\_modules/@types/react/i
 
 > `optional` **wrapper?**: keyof IntrinsicElements
 
-Defined in: [packages/react-markdown/src/utils.tsx:55](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L55)
+Defined in: [packages/react-markdown/src/utils.tsx:56](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/utils.tsx#L56)
 
 Optional wrapper element. Defaults to `<div>` if additional props are passed, otherwise uses `Fragment`.

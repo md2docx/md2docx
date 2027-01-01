@@ -103,14 +103,14 @@ const docx = await toDocx(tree, {
 
 ## ⚙️ Options (`EditorialPluginOptions`)
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `kicker` | `string \| KickerOptions \| false` | frontmatter `kicker` / `eyebrow` | Label rendered above `# Title`. |
-| `subtitle` | `string \| SubtitleOptions \| false` | frontmatter `subtitle` | Subtitle rendered below `# Title` (`Subtitle` style). |
-| `byline` | `string \| BylineOptions \| false` | frontmatter `byline` or `author · date · vX` | Metadata strip below `# Title` / `subtitle`. |
-| `leadParagraph` | `boolean \| LeadParagraphStyleOptions` | `true` | Styles the first text paragraph after `# Title` (`13pt`, `#475569`). |
-| `caption` | `boolean \| CaptionStyleOptions` | `true` | Styles text immediately after an image, diagram, chart, or table (`10pt`, italic, centered, `#64748B`). |
-| `useFrontmatter` | `boolean` | `true` | Whether to read defaults from `root.data.frontmatter`. |
+| Option           | Type                                   | Default                                      | Description                                                                                             |
+| :--------------- | :------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `kicker`         | `string \| KickerOptions \| false`     | frontmatter `kicker` / `eyebrow`             | Label rendered above `# Title`.                                                                         |
+| `subtitle`       | `string \| SubtitleOptions \| false`   | frontmatter `subtitle`                       | Subtitle rendered below `# Title` (`Subtitle` style).                                                   |
+| `byline`         | `string \| BylineOptions \| false`     | frontmatter `byline` or `author · date · vX` | Metadata strip below `# Title` / `subtitle`.                                                            |
+| `leadParagraph`  | `boolean \| LeadParagraphStyleOptions` | `true`                                       | Styles the first text paragraph after `# Title` (`13pt`, `#475569`).                                    |
+| `caption`        | `boolean \| CaptionStyleOptions`       | `true`                                       | Styles text immediately after an image, diagram, chart, or table (`10pt`, italic, centered, `#64748B`). |
+| `useFrontmatter` | `boolean`                              | `true`                                       | Whether to read defaults from `root.data.frontmatter`.                                                  |
 
 ---
 

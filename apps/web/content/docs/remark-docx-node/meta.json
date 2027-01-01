@@ -2,7 +2,7 @@
   "title": "@m2d/remark-docx-node",
   "description": "Server-side Remark DOCX Compiler Plugin with native image & Mermaid diagram support",
   "tagLine": "Unified compiler plugin to convert MDAST trees to DOCX on Node.js with native image rasterization and Mermaid diagram rendering.",
-  "lastModified": "2026-12-31T14:50:41.668Z",
+  "lastModified": "2027-01-01T15:18:40.713Z",
   "version": "2.5.0",
   "root": true,
   "icon": "FileCheck",

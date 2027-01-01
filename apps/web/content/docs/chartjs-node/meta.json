@@ -2,7 +2,7 @@
   "title": "@m2d/chartjs-node",
   "description": "Server-Side Chart.js Plugin",
   "tagLine": "Server-side Node.js Chart.js plugin for @m2d/core powered by @napi-rs/canvas and smol-toml. Renders JSON and TOML Chart.js configs to high-DPI PNG images with zero DOM or Puppeteer overhead.",
-  "lastModified": "2026-12-31T14:50:41.631Z",
+  "lastModified": "2027-01-01T15:18:40.695Z",
   "version": "0.2.0",
   "root": true,
   "icon": "BarChart3",

@@ -1,0 +1,38 @@
+[**@m2d/react-markdown**](../index.mdx)
+
+***
+
+[@m2d/react-markdown](../index.mdx) / flattenToUnifiedAst
+
+# Function: flattenToUnifiedAst()
+
+> **flattenToUnifiedAst**(`children`, `options?`): `Root`
+
+Defined in: [packages/react-markdown/src/flatten.ts:183](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L183)
+
+Recursively flattens a mixed React (JSX + Markdown string) tree into a
+single unified MDAST `Root` node suitable for `mdast2docx`.
+
+Resolution priority for custom components:
+1. `Component.toAst(props)` — returns MDAST node(s) directly
+2. `Component.toMdString(props)` — parsed via the shared `unified()` processor
+3. `clientOnly` / React client reference — skipped or handled by `onFallback`
+4. `options.renderHtml(element)` — emitted as `{ type: "html", value }` for `@m2d/html`
+
+Intrinsic HTML elements are preserved as open/close `{ type: "html", value }`
+wrapper nodes around recursively flattened children, keeping full Markdown
+semantics intact at arbitrary nesting depth.
+
+## Parameters
+
+### children
+
+`ReactNode`
+
+### options?
+
+[`FlattenToUnifiedAstOptions`](../interfaces/FlattenToUnifiedAstOptions.mdx) = `{}`
+
+## Returns
+
+`Root`

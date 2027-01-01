@@ -73,3 +73,51 @@ export default async function Page() {
   );
 }
 ```
+
+---
+
+## Single Unified AST (`flattenToUnifiedAst`)
+
+When a `<Mdx>` tree contains deeply nested JSX elements and custom components, `astRef` captures one AST per string chunk. To export the entire mixed tree as **one unified MDAST `Root`** for `mdast2docx`, use `flattenToUnifiedAst`:
+
+```tsx
+import {
+  type AstSerializableComponent,
+  type FlattenDiagnostic,
+  flattenToUnifiedAst,
+} from "@m2d/react-markdown";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const LinkPreview: ((props: { url: string; title: string }) => JSX.Element) &
+  AstSerializableComponent<{ url: string; title: string }> = ({
+  url,
+  title,
+}) => <a href={url}>{title}</a>;
+
+// Option 1: Return Markdown parsed through the shared unified() processor
+LinkPreview.toMdString = ({ url, title }) => `> **${title}** — ${url}`;
+
+const diagnostics: FlattenDiagnostic[] = [];
+const unifiedMdast = flattenToUnifiedAst(
+  <article>
+    <section>
+      {"# Spec\n\nIntro with **bold** text."}
+      <LinkPreview url="https://md2docx.dev/docs" title="Docs" />
+    </section>
+  </article>,
+  {
+    renderHtml: renderToStaticMarkup,
+    preserveIntrinsicWrappers: true, // emits { type: "html", value } for @m2d/html
+    diagnostics,
+  },
+);
+```
+
+### Custom Component Resolution Order
+
+1. **`Component.toAst(props)`** — Inserts returned MDAST node(s) directly (preferred for `mdast2docx`).
+2. **`Component.toMdString(props)`** — Parses the returned Markdown through the shared `unified()` processor.
+3. **`clientOnly` / React client reference** — Skips SSR fallback, records a `FlattenDiagnostic`, and invokes optional `onFallback(diagnostic)`.
+4. **`options.renderHtml(element)`** — Renders fallback components to HTML and emits `{ type: "html", value }` nodes directly for `@m2d/html` to handle (zero extra HTML-parsing dependencies).
+
+> **Note on raw HTML:** When `skipHtml` is `false` (default) during React rendering, raw HTML nodes are converted to text nodes (escaped, XSS-safe). Set `skipHtml` to `true` to strip raw HTML nodes entirely.

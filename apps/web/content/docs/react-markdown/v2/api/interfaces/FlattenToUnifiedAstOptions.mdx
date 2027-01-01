@@ -1,0 +1,96 @@
+[**@m2d/react-markdown**](../index.mdx)
+
+***
+
+[@m2d/react-markdown](../index.mdx) / FlattenToUnifiedAstOptions
+
+# Interface: FlattenToUnifiedAstOptions
+
+Defined in: [packages/react-markdown/src/flatten.ts:35](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L35)
+
+## Properties
+
+### diagnostics?
+
+> `optional` **diagnostics?**: [`FlattenDiagnostic`](FlattenDiagnostic.mdx)[]
+
+Defined in: [packages/react-markdown/src/flatten.ts:61](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L61)
+
+If true, collects skipped client-only or failing component diagnostics.
+
+***
+
+### onFallback?
+
+> `optional` **onFallback?**: (`diagnostic`) => `RootContent` \| `null`
+
+Defined in: [packages/react-markdown/src/flatten.ts:66](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L66)
+
+Optional override for placeholder generation when a component is client-only
+or fails SSR fallback. Return `null` to omit the node completely.
+
+#### Parameters
+
+##### diagnostic
+
+[`FlattenDiagnostic`](FlattenDiagnostic.mdx)
+
+#### Returns
+
+`RootContent` \| `null`
+
+***
+
+### preserveIntrinsicWrappers?
+
+> `optional` **preserveIntrinsicWrappers?**: `boolean`
+
+Defined in: [packages/react-markdown/src/flatten.ts:57](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L57)
+
+If true, emits opening/closing `{ type: "html", value }` wrapper nodes
+around intrinsic HTML elements (`div`, `section`, `article`, etc.) that
+contain Markdown children. Defaults to `true`.
+
+***
+
+### processor?
+
+> `optional` **processor?**: `Processor`\<`Root`, `Root`, `Root`, `undefined`, `undefined`\>
+
+Defined in: [packages/react-markdown/src/flatten.ts:40](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L40)
+
+Optional pre-configured unified processor. If omitted, a processor is
+created once from `remarkPlugins` and reused across all string chunks.
+
+***
+
+### remarkPlugins?
+
+> `optional` **remarkPlugins?**: `PluggableList`
+
+Defined in: [packages/react-markdown/src/flatten.ts:44](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L44)
+
+Optional `remark` plugins used when constructing the shared processor.
+
+***
+
+### renderHtml?
+
+> `optional` **renderHtml?**: (`node`) => `string`
+
+Defined in: [packages/react-markdown/src/flatten.ts:51](https://github.com/md2docx/md2docx/blob/main/packages/react-markdown/src/flatten.ts#L51)
+
+Optional HTML renderer (e.g. `renderToStaticMarkup` from `react-dom/server`)
+used as a fallback for custom components that implement neither `toAst` nor
+`toMdString`. Output is emitted as `{ type: "html", value }` MDAST nodes
+for `@m2d/html` to handle.
+
+#### Parameters
+
+##### node
+
+`ReactNode`
+
+#### Returns
+
+`string`

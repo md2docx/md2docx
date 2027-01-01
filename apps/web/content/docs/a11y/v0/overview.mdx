@@ -56,21 +56,30 @@ $ yarn add @m2d/core @m2d/a11y
 import { toDocx } from "@m2d/core";
 import { a11yPlugin } from "@m2d/a11y";
 
-const bytes = await toDocx(mdast, {}, {}, {
-  plugins: [
-    a11yPlugin({
-      lang: "en-US",
-      normalizeHeadings: true,
-      decorativeUrls: [/divider\.svg$/],
-      contrastPairs: [
-        { foreground: "#475569", background: "#ffffff", label: "body caption" },
-      ],
-      onReport: (issues) => {
-        if (issues.length > 0) console.warn("A11y issues:", issues);
-      },
-    }),
-  ],
-});
+const bytes = await toDocx(
+  mdast,
+  {},
+  {},
+  {
+    plugins: [
+      a11yPlugin({
+        lang: "en-US",
+        normalizeHeadings: true,
+        decorativeUrls: [/divider\.svg$/],
+        contrastPairs: [
+          {
+            foreground: "#475569",
+            background: "#ffffff",
+            label: "body caption",
+          },
+        ],
+        onReport: (issues) => {
+          if (issues.length > 0) console.warn("A11y issues:", issues);
+        },
+      }),
+    ],
+  },
+);
 ```
 
 ### Standalone Auditing
@@ -83,17 +92,17 @@ const issues = auditA11y(mdast, docxProps, { lang: "en-US" });
 
 ## What It Does
 
-| Feature | Type | Default |
-| :--- | :--- | :--- |
-| Document language (`w:lang`) from option or frontmatter | Auto-enrich + Warn | Enabled |
-| Derive missing `docxProps.title` from first H1 / frontmatter | Auto-enrich + Warn | `deriveTitle: true` |
-| Heading hierarchy (`h1` → `h3`) | Warn or Normalize | `normalizeHeadings: false` |
-| Fallback `altText` for generated visuals (SVG, Mermaid, Chart.js) | Auto-enrich | `autoAlt: true` |
-| Decorative image exemption (`decorativeUrls`) | Auto-enrich | Disabled |
-| Empty, generic, or bare-URL link text | Audit | `checkLinks: true` |
-| Empty table header cells | Audit | `checkTables: true` |
-| WCAG 2.1 contrast ratio checks (`contrastPairs`) | Audit | Optional |
-| Fail build on `"error"` issues (`strict`) | Enforce | `strict: false` |
+| Feature                                                           | Type               | Default                    |
+| :---------------------------------------------------------------- | :----------------- | :------------------------- |
+| Document language (`w:lang`) from option or frontmatter           | Auto-enrich + Warn | Enabled                    |
+| Derive missing `docxProps.title` from first H1 / frontmatter      | Auto-enrich + Warn | `deriveTitle: true`        |
+| Heading hierarchy (`h1` → `h3`)                                   | Warn or Normalize  | `normalizeHeadings: false` |
+| Fallback `altText` for generated visuals (SVG, Mermaid, Chart.js) | Auto-enrich        | `autoAlt: true`            |
+| Decorative image exemption (`decorativeUrls`)                     | Auto-enrich        | Disabled                   |
+| Empty, generic, or bare-URL link text                             | Audit              | `checkLinks: true`         |
+| Empty table header cells                                          | Audit              | `checkTables: true`        |
+| WCAG 2.1 contrast ratio checks (`contrastPairs`)                  | Audit              | Optional                   |
+| Fail build on `"error"` issues (`strict`)                         | Enforce            | `strict: false`            |
 
 ## License
 

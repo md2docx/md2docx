@@ -15,6 +15,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: "Documentation", url: "/docs" },
       { text: "Playground", url: "/playground" },
+      { text: "React Markdown", url: "/react-markdown" },
       { text: "Template Patcher", url: "/patch" },
       { text: "Benchmarks", url: "/benchmarks" },
       { text: "Blog", url: "/blog" },

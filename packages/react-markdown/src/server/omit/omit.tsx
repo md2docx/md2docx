@@ -22,7 +22,7 @@ export type OmitProps = ComponentProps & {
  * Acts like `disallowedElements` (fully stripped). Use `noWarning` to suppress dev-time messages.
  */
 export const Omit = ({ noWarning, node: { tagName } }: OmitProps) => {
-  if (!noWarning) {
+  if (!noWarning && process.env.NODE_ENV !== "production") {
     console.warn(
       `The <${tagName}> element has been omitted along with its content. ` +
         `Use 'noWarning' to suppress this message.`,

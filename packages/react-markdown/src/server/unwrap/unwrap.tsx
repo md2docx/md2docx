@@ -27,7 +27,7 @@ export const Unwrap = ({
   noWarning,
   node: { tagName },
 }: UnwrapProps) => {
-  if (!noWarning) {
+  if (!noWarning && process.env.NODE_ENV !== "production") {
     console.warn(
       `The <${tagName}> element has been unwrapped. Only its children will be rendered; all attributes are ignored. ` +
         `Use 'noWarning' to suppress this message.`,
